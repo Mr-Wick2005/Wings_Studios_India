@@ -15,15 +15,15 @@ The development focuses on delivering a **visually immersive portfolio experienc
 
 ## 🛠️ Tech Stack
 
-- **Frontend Framework:** React 18 with TypeScript
-- **Build Tool:** Vite 6
-- **Styling:** Tailwind CSS 4
-- **Animations:** 
+**Frontend Framework:** React 18 with TypeScript
+**Build Tool:** Vite 6
+**Styling:** Tailwind CSS 4
+**Animations:** 
   - GSAP (GreenSock Animation Platform)
   - Motion (Framer Motion)
-- **UI Components:** Radix UI Primitives + shadcn/ui
-- **Icons:** Lucide React
-- **Email Service:** EmailJS
+**UI Components:** Radix UI Primitives + shadcn/ui
+**Icons:** Lucide React
+**Email Service:** EmailJS
 
 ---
 
