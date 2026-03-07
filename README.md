@@ -1,6 +1,6 @@
 ![Wings Studios India - Cinematic Portfolio](https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1200&h=400&fit=crop)
 
-<h1 align="center">🎬 Wings Studios India</h1>
+<h1 align="center">🎬 Wings Studios India</h1>(https://www.wingsstudiosindia.net)
 <h3 align="center">A Fully Integrated Film & Digital Production House</h3>
 
 <p align="center">
@@ -26,7 +26,7 @@ The development focuses on delivering a **visually immersive portfolio experienc
 
 ---
 
-## 📽️ About Wings Studios India  (https://www.wingsstudiosindia.net)
+## 📽️ About Wings Studios India  
 
 Wings Studios India is a **fully integrated film and digital production company** based in Mumbai, delivering end-to-end solutions from concept development to final delivery.
 
