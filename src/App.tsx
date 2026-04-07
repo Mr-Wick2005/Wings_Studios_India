@@ -9,6 +9,7 @@ import { Team } from "./components/Team";
 import { Vision } from "./components/Vision";
 import { Contact } from "./components/Contact";
 import { Footer } from "./components/Footer";
+import { ReactLenis } from "lenis/react";
 
 export default function App() {
   // Service data
@@ -85,12 +86,6 @@ export default function App() {
       category: "Ads",
       image: "/assets/2.png",
     },
-    // {
-    //   id: 5,
-    //   title: "Mussc",
-    //   category: "Ads",
-    //   image: "/assets/tech-tomorrow.jpg",
-    // },
     // Music
     {
       id: 3,
@@ -128,23 +123,23 @@ export default function App() {
       role: "VFX artist & editor",
       image: "/assets/shiva.jpg",
     },
-    // { name: "Anand Roy", role: "VFX Supervisor", image: "/assets/anand.jpg" },
   ];
 
   return (
-    <div className="min-h-screen bg-[#0B0B0B] overflow-x-hidden">
-      <Navbar />
-      <Hero backgroundVideo="/assets/background_video.mp4" /> 
-      {/* backgroundVideo="/assets/background_video.mp4" */}
-      <About image="/assets/logowings.jpg"/>
-      <Pillars />
-      <Services services={services} />
-      <AIFeature image="https://images.unsplash.com/photo-1761223976379-04c361d3068a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxBSSUyMHRlY2hub2xvZ3klMjB2aXN1YWxpemF0aW9ufGVufDF8fHx8MTc2NTY0ODE4N3ww&ixlib=rb-4.1.0&q=80&w=1080" />
-      <Projects projects={projects} />
-      <Team founder={founder} members={teamMembers} />
-      <Vision />
-      <Contact />
-      <Footer />
-    </div>
+    <ReactLenis root>
+      <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#1a140a] via-[#0B0B0B] to-[#0B0B0B] overflow-x-hidden">
+        <Navbar />
+        <Hero backgroundVideo="/assets/background_video.mp4" /> 
+        <About image="/assets/logowings.jpg"/>
+        <Pillars />
+        <Services services={services} />
+        <AIFeature image="https://images.unsplash.com/photo-1761223976379-04c361d3068a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxBSSUyMHRlY2hub2xvZ3klMjB2aXN1YWxpemF0aW9ufGVufDF8fHx8MTc2NTY0ODE4N3ww&ixlib=rb-4.1.0&q=80&w=1080" />
+        <Projects projects={projects} />
+        <Team founder={founder} members={teamMembers} />
+        <Vision />
+        <Contact />
+        <Footer />
+      </div>
+    </ReactLenis>
   );
 }

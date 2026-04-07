@@ -58,11 +58,19 @@ export function Services({ services }: ServicesProps) {
               key={service.title}
               initial={{ opacity: 0, y: 50 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.8, delay: 0.2 + index * 0.1, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ 
+                scale: 1.02,
+                rotateY: index % 2 === 0 ? 2 : -2,
+                rotateX: 2,
+                boxShadow: "0px 20px 40px rgba(0,0,0,0.4)"
+              }}
+              transition={{ duration: 0.8, delay: inView ? 0 : 0.2 + index * 0.1, ease: [0.22, 1, 0.36, 1] }}
               onHoverStart={() => setHoveredIndex(index)}
               onHoverEnd={() => setHoveredIndex(null)}
               className="group relative h-[500px] overflow-hidden cursor-pointer"
               style={{
+                perspective: 1500,
+                transformStyle: "preserve-3d",
                 filter: hoveredIndex !== null && hoveredIndex !== index ? 'blur(4px) brightness(0.5)' : 'none',
                 transition: 'filter 0.5s ease',
               }}

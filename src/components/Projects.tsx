@@ -38,7 +38,6 @@ export function Projects({ projects }: ProjectsProps) {
 
   //Support image and video both
   const VIDEO_EXTENSIONS = ["mp4", "webm", "mov", "m4v"];
-  const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "svg", "avif", "gif"];
 
   const getMediaType = (src: string): MediaType => {
     const ext = src.split(".").pop()?.toLowerCase();
@@ -48,7 +47,6 @@ export function Projects({ projects }: ProjectsProps) {
 
   // Transform projects to gallery items format with title showing "Title - Category"
   const galleryItems = projects.map((project) => {
-    const src = project.image; // rename if needed
     return {
       src: project.image,
       text: `${project.title} - ${project.category}`,
@@ -97,17 +95,6 @@ export function Projects({ projects }: ProjectsProps) {
           />
         </motion.div>
 
-        {/* Interaction Hint */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.6 }}
-          className="text-center mt-12"
-        >
-          <p className="text-[#999999] text-sm tracking-wider uppercase">
-            Drag or scroll to explore our portfolio
-          </p>
-        </motion.div>
       </div>
     </section>
   );
