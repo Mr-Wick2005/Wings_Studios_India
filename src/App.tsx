@@ -130,7 +130,7 @@ export default function App() {
       <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#1a140a] via-[#0B0B0B] to-[#0B0B0B] overflow-x-hidden">
         <Navbar />
         <Hero backgroundVideo="/assets/background_video.mp4" /> 
-        <About image="/assets/logowings.jpg"/>
+        <About image="/assets/logowings.png"/>
         <Pillars />
         <Services services={services} />
         <AIFeature image="https://images.unsplash.com/photo-1761223976379-04c361d3068a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxBSSUyMHRlY2hub2xvZ3klMjB2aXN1YWxpemF0aW9ufGVufDF8fHx8MTc2NTY0ODE4N3ww&ixlib=rb-4.1.0&q=80&w=1080" />

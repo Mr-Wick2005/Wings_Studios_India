@@ -153,9 +153,9 @@ export function About({ image }: AboutProps) {
             className="relative lg:pr-10"
             style={{ perspective: 1200 }}
           >
-            <div className="relative overflow-hidden aspect-[4/5]">
+            <div className="relative overflow-hidden aspect-[4/5] flex items-center justify-center bg-[#0B0B0B]">
               {/* Image */}
-              <Media src={image} className="w-full h-full object-fill" />
+              <Media src={image} alt="Wings Studios India Logo" className="w-full h-auto max-h-full object-contain p-6" />
 
               {/* Gradient Overlay */}
               <div className="absolute inset-0 bg-gradient-to-tr from-[#C9A24D]/20 via-transparent to-transparent" />

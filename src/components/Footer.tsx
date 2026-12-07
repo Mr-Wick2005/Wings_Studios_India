@@ -16,7 +16,7 @@ export function Footer() {
             transition={{ duration: 0.8 }}
             className="flex items-center gap-3"
           >
-            <img src="/assets/logowings.jpg" alt="Wings Studios Logo" className="w-10 h-10 object-cover" loading="lazy" />
+            <img src="/assets/logowings.png" alt="Wings Studios Logo" className="h-10 w-auto object-contain" loading="lazy" />
             <span className="text-white font-['Playfair_Display'] tracking-wide">
               WINGS STUDIOS
             </span>
