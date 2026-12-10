@@ -52,7 +52,7 @@ export function Pillars() {
           className="text-center mb-20"
         >
           <span className="text-[#C9A24D] text-xl tracking-[0.3em] uppercase mb-4 block">What Defines Us</span>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-['Playfair_Display'] text-white">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-display text-white">
             Our Core Principles
           </h2>
         </motion.div>
@@ -78,7 +78,7 @@ export function Pillars() {
                 </div>
 
                 {/* Title */}
-                <h3 className="text-2xl lg:text-3xl font-['Playfair_Display'] text-white mb-4">
+                <h3 className="text-2xl lg:text-3xl font-display text-white mb-4">
                   {pillar.title}
                 </h3>
 

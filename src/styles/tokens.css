@@ -1,0 +1,297 @@
+/* ==========================================================================
+   WINGS STUDIOS INDIA — DESIGN SYSTEM TOKENS (Tailwind CSS v4)
+   Obsidian & Anamorphic Gold · Cinema Optics Aesthetic
+   ========================================================================== */
+
+:root,
+.dark {
+  color-scheme: dark;
+
+  /* ------------------------------------------------------------------------
+     1. PRIMITIVE PALETTE
+     ------------------------------------------------------------------------ */
+  --palette-obsidian: #0b0b0b;
+  --palette-obsidian-deep: #060606;
+  --palette-surface-1: #121212;
+  --palette-surface-2: #181818;
+  --palette-surface-3: #222222;
+  --palette-surface-glass: rgba(18, 18, 18, 0.8);
+
+  --palette-gold-300: #e2c478;
+  --palette-gold-400: #d4b15f;
+  --palette-gold-500: #c9a24d;
+  --palette-gold-600: #a88334;
+  --palette-gold-700: #7c5e1f;
+
+  --palette-ink-100: #f5f5f5;
+  --palette-ink-200: #d0d0d0;
+  --palette-ink-400: #999999;
+  --palette-ink-600: #666666;
+  --palette-ink-950: #0b0b0b;
+
+  /* ------------------------------------------------------------------------
+     2. SEMANTIC COLOUR TOKENS
+     ------------------------------------------------------------------------ */
+  --background: var(--palette-obsidian);
+  --foreground: var(--palette-ink-100);
+
+  --surface-1: var(--palette-surface-1);
+  --surface-2: var(--palette-surface-2);
+  --surface-3: var(--palette-surface-3);
+  --surface-glass: var(--palette-surface-glass);
+
+  --card: var(--palette-surface-1);
+  --card-foreground: var(--palette-ink-100);
+
+  --popover: var(--palette-surface-1);
+  --popover-foreground: var(--palette-ink-100);
+
+  --primary: var(--palette-gold-500);
+  --primary-hover: var(--palette-gold-400);
+  --primary-active: var(--palette-gold-600);
+  --primary-foreground: var(--palette-ink-950);
+
+  --secondary: var(--palette-surface-2);
+  --secondary-foreground: var(--palette-ink-100);
+
+  --muted: var(--palette-surface-2);
+  --muted-foreground: var(--palette-ink-400);
+
+  --accent: var(--palette-gold-500);
+  --accent-muted: rgba(201, 162, 77, 0.14);
+  --accent-foreground: var(--palette-ink-950);
+
+  --destructive: #d63b4b;
+  --destructive-muted: rgba(214, 59, 75, 0.16);
+  --destructive-foreground: #ffffff;
+
+  --success: #3ba776;
+  --success-muted: rgba(59, 167, 118, 0.16);
+  --success-foreground: #06180f;
+
+  --warning: #d99b38;
+  --warning-muted: rgba(217, 155, 56, 0.16);
+  --warning-foreground: #191003;
+
+  --info: #5d8bb8;
+  --info-muted: rgba(93, 139, 184, 0.16);
+  --info-foreground: #07131e;
+
+  --border: rgba(201, 162, 77, 0.16);
+  --border-subtle: rgba(245, 245, 245, 0.08);
+  --border-strong: rgba(201, 162, 77, 0.48);
+
+  --input: rgba(201, 162, 77, 0.2);
+  --input-background: var(--palette-surface-1);
+  --ring: var(--palette-gold-500);
+
+  /* ------------------------------------------------------------------------
+     3. TYPOGRAPHY TOKENS
+     ------------------------------------------------------------------------ */
+  --font-display-family: "Space Grotesk Variable", "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans-family: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  /* ------------------------------------------------------------------------
+     4. SPACING & LAYOUT RHYTHM TOKENS
+     ------------------------------------------------------------------------ */
+  --space-2xs: 0.25rem;   /* 4px */
+  --space-xs: 0.5rem;     /* 8px */
+  --space-sm: 0.75rem;    /* 12px */
+  --space-md: 1rem;       /* 16px */
+  --space-lg: 1.5rem;     /* 24px */
+  --space-xl: 2rem;       /* 32px */
+  --space-2xl: 3rem;      /* 48px */
+  --space-3xl: 4.5rem;    /* 72px */
+  --space-4xl: 6rem;      /* 96px */
+  --space-5xl: 8rem;      /* 128px */
+
+  --section-py-sm: clamp(3rem, 5vw, 4.5rem);
+  --section-py-md: clamp(4.5rem, 8vw, 7rem);
+  --section-py-lg: clamp(6rem, 11vw, 9.5rem);
+
+  --container-gutter: clamp(1.25rem, 4vw, 3rem);
+  --container-narrow: 64rem;    /* 1024px */
+  --container-default: 87.5rem; /* 1400px */
+  --container-wide: 105rem;     /* 1680px */
+
+  /* ------------------------------------------------------------------------
+     5. RADIUS TOKENS (Machined Optical Chamfers)
+     ------------------------------------------------------------------------ */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
+  --radius-full: 9999px;
+
+  /* ------------------------------------------------------------------------
+     6. SHADOW & OPTICAL GLOW TOKENS
+     ------------------------------------------------------------------------ */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.52);
+  --shadow-md: 0 12px 30px -6px rgba(0, 0, 0, 0.7);
+  --shadow-lg: 0 24px 56px -12px rgba(0, 0, 0, 0.85);
+  --shadow-cinema: 0 32px 80px -16px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(201, 162, 77, 0.14);
+  --shadow-gold-glow: 0 0 28px -4px rgba(201, 162, 77, 0.28);
+  --shadow-gold-rim: inset 0 0 0 1px rgba(201, 162, 77, 0.22);
+
+  /* ------------------------------------------------------------------------
+     7. Z-INDEX STACKING TOKENS
+     ------------------------------------------------------------------------ */
+  --z-behind: -1;
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 30;
+  --z-nav: 40;
+  --z-overlay: 50;
+  --z-modal: 60;
+  --z-popover: 70;
+  --z-toast: 80;
+  --z-grain: 90;
+
+  /* ------------------------------------------------------------------------
+     8. MOTION DURATION & EASING TOKENS (Blueprint §5.1)
+     ------------------------------------------------------------------------ */
+  --duration-instant: 90ms;
+  --duration-micro: 180ms;
+  --duration-ui: 360ms;
+  --duration-reveal: 780ms;
+  --duration-editorial: 1050ms;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  .dark {
+    --duration-ui: 150ms;
+    --duration-reveal: 180ms;
+    --duration-editorial: 200ms;
+  }
+}
+
+/* ==========================================================================
+   TAILWIND CSS v4 @theme WIRING
+   Exposes semantic classes: bg-background, bg-surface-1, text-primary,
+   text-gold-400, border-border-strong, font-display, shadow-gold-glow,
+   ease-cinematic, duration-micro, z-modal, rounded-md, etc.
+   ========================================================================== */
+@theme inline {
+  /* Fonts */
+  --font-display: var(--font-display-family);
+  --font-sans: var(--font-sans-family);
+  --font-mono: var(--font-mono-family);
+
+  /* Semantic Colours */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-obsidian: var(--palette-obsidian);
+  --color-obsidian-deep: var(--palette-obsidian-deep);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-glass: var(--surface-glass);
+
+  --color-gold-300: var(--palette-gold-300);
+  --color-gold-400: var(--palette-gold-400);
+  --color-gold-500: var(--palette-gold-500);
+  --color-gold-600: var(--palette-gold-600);
+  --color-gold-700: var(--palette-gold-700);
+
+  --color-ink-primary: var(--palette-ink-100);
+  --color-ink-secondary: var(--palette-ink-200);
+  --color-ink-muted: var(--palette-ink-400);
+  --color-ink-subtle: var(--palette-ink-600);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-muted: var(--accent-muted);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-muted: var(--destructive-muted);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-success: var(--success);
+  --color-success-muted: var(--success-muted);
+  --color-success-foreground: var(--success-foreground);
+
+  --color-warning: var(--warning);
+  --color-warning-muted: var(--warning-muted);
+  --color-warning-foreground: var(--warning-foreground);
+
+  --color-info: var(--info);
+  --color-info-muted: var(--info-muted);
+  --color-info-foreground: var(--info-foreground);
+
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-ring: var(--ring);
+
+  /* Radii */
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+
+  /* Shadows */
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-cinema: var(--shadow-cinema);
+  --shadow-gold-glow: var(--shadow-gold-glow);
+  --shadow-gold-rim: var(--shadow-gold-rim);
+
+  /* Easing Curves */
+  --ease-standard: var(--ease-standard);
+  --ease-cinematic: var(--ease-cinematic);
+  --ease-editorial: var(--ease-editorial);
+  --ease-exit: var(--ease-exit);
+
+  /* Transition Durations */
+  --transition-duration-instant: var(--duration-instant);
+  --transition-duration-micro: var(--duration-micro);
+  --transition-duration-ui: var(--duration-ui);
+  --transition-duration-reveal: var(--duration-reveal);
+  --transition-duration-editorial: var(--duration-editorial);
+
+  /* Z-Index Utilities (z-behind, z-base, z-raised, z-sticky, z-nav, z-overlay, z-modal, z-popover, z-toast, z-grain) */
+  --z-index-behind: var(--z-behind);
+  --z-index-base: var(--z-base);
+  --z-index-raised: var(--z-raised);
+  --z-index-sticky: var(--z-sticky);
+  --z-index-nav: var(--z-nav);
+  --z-index-overlay: var(--z-overlay);
+  --z-index-modal: var(--z-modal);
+  --z-index-popover: var(--z-popover);
+  --z-index-toast: var(--z-toast);
+  --z-index-grain: var(--z-grain);
+}

@@ -95,12 +95,12 @@ export function Hero({ backgroundVideo }: HeroProps) {
         <div className="flex flex-col sm:flex-row justify-center items-center gap-0 sm:gap-4 mb-6">
           <LoopingSplitText
             text="WINGS STUDIOS"
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-['Playfair_Display'] text-white tracking-tight max-w-5xl text-center"
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-display text-white tracking-tight max-w-5xl text-center"
             repeatDelay={5}
           />
           <LoopingSplitText
             text="INDIA"
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-['Playfair_Display'] text-white tracking-tight max-w-5xl text-center"
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-display text-white tracking-tight max-w-5xl text-center"
             repeatDelay={5}
           />
         </div>
@@ -131,7 +131,7 @@ export function Hero({ backgroundVideo }: HeroProps) {
           transition={{ duration: 1, delay: 1.5, ease: [0.22, 1, 0.36, 1] }}
           className="text-sm lg:text-base text-[#999999] tracking-[0.3em] uppercase"
         >
-          Film & Digital Production · Mumbai
+          Film & Digital Production Â· Mumbai
         </motion.p>
       </div>
 

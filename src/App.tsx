@@ -1,3 +1,4 @@
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Navbar } from "./components/Navbar";
 import { Hero } from "./components/Hero";
 import { About } from "./components/About";
@@ -9,15 +10,52 @@ import { Team } from "./components/Team";
 import { Vision } from "./components/Vision";
 import { Contact } from "./components/Contact";
 import { Footer } from "./components/Footer";
+import { Toaster } from "./components/ui";
 import { ReactLenis } from "lenis/react";
 
+const DevDesignSystemPage = import.meta.env.DEV
+  ? lazy(() => import("./pages/DesignSystemPage"))
+  : null;
+
 export default function App() {
+  const [pathname, setPathname] = useState(() =>
+    typeof window !== "undefined" ? window.location.pathname : "/",
+  );
+
+  useEffect(() => {
+    const onPopState = () => setPathname(window.location.pathname);
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  // Dev-only /design route â€” dead-code eliminated in production builds
+  if (
+    import.meta.env.DEV &&
+    DevDesignSystemPage &&
+    pathname.replace(/\/+$/, "") === "/design"
+  ) {
+    return (
+      <>
+        <Suspense
+          fallback={
+            <div className="flex min-h-screen items-center justify-center bg-background font-sans text-sm text-muted-foreground">
+              Loading Design System...
+            </div>
+          }
+        >
+          <DevDesignSystemPage />
+        </Suspense>
+        <Toaster />
+      </>
+    );
+  }
+
   // Service data
   const services = [
     {
       title: "Pre-Production",
       description:
-        "From concept to script to storyboard—we lay the foundation for successful productions with meticulous planning.",
+        "From concept to script to storyboardâ€”we lay the foundation for successful productions with meticulous planning.",
       image: "/assets/pre-production.png",
       features: [
         "Concept Development",
@@ -29,7 +67,7 @@ export default function App() {
     {
       title: "Production",
       description:
-        "State-of-the-art equipment, experienced crew, and seamless execution on set—bringing your vision to life.",
+        "State-of-the-art equipment, experienced crew, and seamless execution on setâ€”bringing your vision to life.",
       image: "/assets/production.png",
       features: [
         "Cinematography",
@@ -41,7 +79,7 @@ export default function App() {
     {
       title: "Post-Production",
       description:
-        "Where the magic happens—editing, color grading, VFX, sound design, and final delivery.",
+        "Where the magic happensâ€”editing, color grading, VFX, sound design, and final delivery.",
       image: "/assets/post-production.png",
       features: [
         "Video Editing",
@@ -66,7 +104,6 @@ export default function App() {
 
   // Project data
   const projects = [
-    // Films
     {
       id: 1,
       title: "Lankasur",
@@ -79,21 +116,18 @@ export default function App() {
       category: "Ads",
       image: "/assets/1.png",
     },
-    // Ads
     {
       id: 2,
       title: "Flexy",
       category: "Ads",
       image: "/assets/2.png",
     },
-    // Music
     {
       id: 3,
       title: "Mussc",
       category: "Ads",
       image: "/assets/4.png",
     },
-    // Digital/Others
     {
       id: 6,
       title: "Capuf-Embedded",
@@ -112,7 +146,11 @@ export default function App() {
   };
 
   const teamMembers = [
-    { name: "Hari Nagendrababu ", role: "VFX artist & editor", image: "/assets/hari.jpg" },
+    {
+      name: "Hari Nagendrababu ",
+      role: "VFX artist & editor",
+      image: "/assets/hari.jpg",
+    },
     {
       name: "Vaishali P jadhav ",
       role: "Business development Executive",
@@ -127,18 +165,19 @@ export default function App() {
 
   return (
     <ReactLenis root>
-      <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#1a140a] via-[#0B0B0B] to-[#0B0B0B] overflow-x-hidden">
+      <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#1a140a] via-background to-background overflow-x-hidden">
         <Navbar />
-        <Hero backgroundVideo="/assets/background_video.mp4" /> 
-        <About image="/assets/logowings.png"/>
+        <Hero backgroundVideo="/assets/background_video.mp4" />
+        <About image="/assets/logowings.png" />
         <Pillars />
         <Services services={services} />
-        <AIFeature image="https://images.unsplash.com/photo-1761223976379-04c361d3068a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxBSSUyMHRlY2hub2xvZ3klMjB2aXN1YWxpemF0aW9ufGVufDF8fHx8MTc2NTY0ODE4N3ww&ixlib=rb-4.1.0&q=80&w=1080" />
+        <AIFeature image="/assets/ai-film.png" />
         <Projects projects={projects} />
         <Team founder={founder} members={teamMembers} />
         <Vision />
         <Contact />
         <Footer />
+        <Toaster />
       </div>
     </ReactLenis>
   );

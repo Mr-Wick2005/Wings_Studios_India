@@ -1,18 +1,30 @@
 import * as React from "react";
 
-import { cn } from "./utils";
+import { cn } from "@/lib/utils";
 
-function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
-  return (
-    <textarea
-      data-slot="textarea"
-      className={cn(
-        "resize-none border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:bg-input/30 flex field-sizing-content min-h-16 w-full rounded-md border bg-input-background px-3 py-2 text-base transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
+export type TextareaProps = React.TextareaHTMLAttributes<HTMLTextAreaElement>;
+
+const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
+  ({ className, ...props }, ref) => {
+    return (
+      <textarea
+        ref={ref}
+        data-slot="textarea"
+        className={cn(
+          "flex min-h-28 w-full rounded-sm border border-input bg-input-background px-3.5 py-2.5 font-sans text-sm leading-relaxed text-foreground",
+          "placeholder:text-ink-subtle selection:bg-primary/30 selection:text-foreground resize-y",
+          "transition-[border-color,box-shadow,background-color] duration-micro ease-standard outline-none",
+          "hover:border-border-strong/70",
+          "focus-visible:border-primary focus-visible:bg-surface-2 focus-visible:ring-2 focus-visible:ring-ring/35",
+          "aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/30",
+          "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45",
+          className,
+        )}
+        {...props}
+      />
+    );
+  },
+);
+Textarea.displayName = "Textarea";
 
 export { Textarea };
