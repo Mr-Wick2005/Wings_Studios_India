@@ -1,4 +1,5 @@
 export { Button, buttonVariants, type ButtonProps } from "./button";
+export { Checkbox, type CheckboxProps } from "./checkbox";
 export { Container, containerVariants, type ContainerProps } from "./container";
 export { Section, sectionVariants, type SectionProps } from "./section";
 export { Heading, headingVariants, type HeadingProps } from "./heading";

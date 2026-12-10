@@ -1,9 +1,6 @@
-import emailjs from "@emailjs/browser";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import type {
   Category,
-  CreateEnquiryInput,
-  Enquiry,
   ProcessStep,
   Project,
   ProjectDetailPayload,
@@ -55,9 +52,15 @@ import {
    are configured in .env.local; automatically falls back to seed.ts when
    keys are missing. Draft rows are included ONLY when ?preview=1 is active
    AND the current Supabase Auth session passes public.is_admin().
+   Enquiry submissions go strictly through `/api/contact` (`contactClient.ts`).
    ========================================================================== */
 
 export { isSupabaseConfigured };
+export {
+  ContactApiError,
+  submitContactBrief,
+  type ContactSubmissionSuccess,
+} from "@/lib/contactClient";
 
 export interface GetProjectsOptions {
   categorySlug?: string;
@@ -65,8 +68,6 @@ export interface GetProjectsOptions {
   simulateError?: boolean;
   delayMs?: number;
 }
-
-const localEnquiriesFallbackBuffer: Enquiry[] = [];
 
 function wait(ms: number): Promise<void> {
   if (ms <= 0) return Promise.resolve();
@@ -98,7 +99,10 @@ async function shouldIncludeDrafts(): Promise<boolean> {
 
 export async function getSiteSettings(): Promise<SiteSettings> {
   if (!supabase) {
-    return { ...SEED_SITE_SETTINGS, socials: { ...SEED_SITE_SETTINGS.socials } };
+    return {
+      ...SEED_SITE_SETTINGS,
+      socials: { ...SEED_SITE_SETTINGS.socials },
+    };
   }
 
   const { data, error } = await supabase
@@ -108,7 +112,10 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     .maybeSingle();
 
   if (error || !data) {
-    return { ...SEED_SITE_SETTINGS, socials: { ...SEED_SITE_SETTINGS.socials } };
+    return {
+      ...SEED_SITE_SETTINGS,
+      socials: { ...SEED_SITE_SETTINGS.socials },
+    };
   }
 
   return mapSiteSettingsRow(data as DbSiteSettingsRow);
@@ -414,84 +421,4 @@ export async function getTeamMembers(): Promise<{
     founder: mapped.find((m) => m.isFounder) ?? null,
     members: mapped.filter((m) => !m.isFounder),
   };
-}
-
-export async function submitEnquiry(
-  input: CreateEnquiryInput,
-): Promise<Enquiry> {
-  const name = input.name.trim();
-  const email = input.email.trim();
-  const message = input.message.trim();
-
-  if (!name || !email || !message) {
-    throw new Error("Please complete your name, email, and project brief.");
-  }
-
-  const phone = input.phone?.trim() || undefined;
-  const company = input.company?.trim() || undefined;
-  const budgetRange = input.budgetRange || undefined;
-  const timeline = input.timeline || undefined;
-
-  if (supabase) {
-    const { error } = await supabase.from("enquiries").insert({
-      name,
-      email,
-      phone: phone ?? null,
-      company: company ?? null,
-      project_type: input.projectType,
-      budget_range: budgetRange ?? null,
-      timeline: timeline ?? null,
-      message,
-    });
-
-    if (error) {
-      throw new Error(
-        "Could not record your production brief right now. Please try again or email us directly.",
-      );
-    }
-  } else {
-    await wait(280);
-  }
-
-  const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-  const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-  const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-
-  if (serviceId && templateId && publicKey) {
-    await emailjs.send(
-      serviceId,
-      templateId,
-      {
-        from_name: name,
-        from_email: email,
-        phone: phone ?? "",
-        company: company ?? "",
-        project_type: input.projectType,
-        budget_range: budgetRange ?? "",
-        timeline: timeline ?? "",
-        message,
-        to_email: SEED_SITE_SETTINGS.email,
-      },
-      publicKey,
-    );
-  }
-
-  const record: Enquiry = {
-    id: `enq-${Date.now()}`,
-    name,
-    email,
-    phone,
-    company,
-    projectType: input.projectType,
-    budgetRange,
-    timeline,
-    message,
-    createdAt: new Date().toISOString(),
-  };
-
-  if (!supabase) {
-    localEnquiriesFallbackBuffer.push(record);
-  }
-
-  return record;
 }

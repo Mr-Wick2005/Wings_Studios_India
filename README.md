@@ -74,8 +74,9 @@ With **50+ completed projects**, Wings Studios specializes in producing immersiv
 **Icons**
 - Lucide React
 
-**Email Integration**
-- EmailJS
+**Backend & Email Notifications**
+- Supabase (PostgreSQL, Auth, Storage, RLS)
+- Netlify Functions + Resend
 
 ---
 
@@ -104,3 +105,4 @@ npm install
 
 # Start development server
 npm run dev
+```

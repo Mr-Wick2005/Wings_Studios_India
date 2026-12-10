@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
+  AlertCircle,
   ArrowUpRight,
   CheckCircle2,
   Mail,
@@ -9,8 +10,20 @@ import {
   Send,
 } from "lucide-react";
 
-import { submitEnquiry } from "@/lib/content";
-import type { Enquiry } from "@/types/content";
+import { getCategories } from "@/lib/content";
+import {
+  ContactApiError,
+  submitContactBrief,
+  type ContactSubmissionSuccess,
+} from "@/lib/contactClient";
+import {
+  BUDGET_RANGE_OPTIONS,
+  TIMELINE_OPTIONS,
+  contactSubmissionSchema,
+  formatContactZodErrors,
+  type ContactFieldErrors,
+} from "@/lib/contactSchema";
+import type { Category } from "@/types/content";
 import { useSiteContext } from "@/components/layout/PublicLayout";
 import {
   Badge,
@@ -19,6 +32,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  Checkbox,
   Container,
   Heading,
   Input,
@@ -30,125 +44,198 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
+  Skeleton,
   Textarea,
   toast,
 } from "@/components/ui";
 
-const PROJECT_TYPES = [
-  "Commercial / Brand Film",
-  "Series / Episodic Production",
-  "Post-Production & VFX",
-  "AI Storyboarding & Previs",
-  "Full Turnkey Production",
-];
+const UNSPECIFIED_BUDGET_VALUE = "__unspecified__";
+const GENERAL_PROJECT_TYPE = "Full Turnkey / Multi-Unit Production";
 
-const BUDGET_RANGES = [
-  "To be scoped with producer",
-  "Under ₹5L (Previs / Edit / Post)",
-  "₹5L – ₹20L (Digital Commercial)",
-  "₹20L – ₹75L (Campaign / Multi-Day Shoot)",
-  "₹75L+ (Series / Multi-Film Slate)",
-];
-
-const TIMELINES = [
-  "Immediate (Within 2–4 weeks)",
-  "Next Quarter (1–3 months)",
-  "In Development / Script Stage",
-  "Flexible Schedule",
-];
-
-interface FieldErrors {
-  name?: string;
-  email?: string;
-  message?: string;
+interface SubmittedSummary {
+  id: string;
+  name: string;
+  email: string;
+  company: string;
+  projectType: string;
+  createdAt: string;
 }
 
 export default function ContactPage() {
   const { settings, content } = useSiteContext();
   const [searchParams] = useSearchParams();
 
-  const preselectedService = searchParams.get("service") || searchParams.get("type") || "";
+  const preselectedHint =
+    searchParams.get("category") ||
+    searchParams.get("service") ||
+    searchParams.get("type") ||
+    "";
   const referencedProject = searchParams.get("project") || "";
 
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+
+  // Form fields
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
   const [company, setCompany] = useState("");
-  const [projectType, setProjectType] = useState(() => {
-    if (preselectedService) {
-      const matched = PROJECT_TYPES.find((t) =>
-        t.toLowerCase().includes(preselectedService.toLowerCase().slice(0, 6)),
-      );
-      return matched || PROJECT_TYPES[0];
-    }
-    return PROJECT_TYPES[0];
-  });
-  const [budgetRange, setBudgetRange] = useState(BUDGET_RANGES[0]);
-  const [timeline, setTimeline] = useState(TIMELINES[1]);
-  const [message, setMessage] = useState(() =>
+  const [projectType, setProjectType] = useState("");
+  const [budgetRange, setBudgetRange] = useState<string>(
+    UNSPECIFIED_BUDGET_VALUE,
+  );
+  const [timeline, setTimeline] = useState<string>(TIMELINE_OPTIONS[1]);
+  const [brief, setBrief] = useState(() =>
     referencedProject
       ? `Interested in commissioning a production similar to "${referencedProject}". `
-      : preselectedService
-        ? `Enquiring regarding ${preselectedService}. `
+      : preselectedHint
+        ? `Enquiring regarding ${preselectedHint}. `
         : "",
   );
+  const [consent, setConsent] = useState(false);
 
-  const [errors, setErrors] = useState<FieldErrors>({});
+  // Anti-bot honeypot & form start timestamp
+  const [websiteHoneypot, setWebsiteHoneypot] = useState("");
+  const formStartedAtRef = useRef<number>(Date.now());
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  // Submission UI states
+  const [errors, setErrors] = useState<ContactFieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
-  const [submittedRecord, setSubmittedRecord] = useState<Enquiry | null>(null);
+  const [submittedRecord, setSubmittedRecord] =
+    useState<SubmittedSummary | null>(null);
 
   useEffect(() => {
     document.title = `Contact — ${settings.studioName}`;
   }, [settings.studioName]);
 
-  const validate = (): FieldErrors => {
-    const next: FieldErrors = {};
-    if (!name.trim()) {
-      next.name = "Enter your name so our producer knows whom to address.";
+  useEffect(() => {
+    let cancelled = false;
+    setCategoriesLoading(true);
+
+    getCategories()
+      .then((loaded) => {
+        if (cancelled) return;
+        setCategories(loaded);
+
+        const labels = loaded.map((c) => c.label);
+        if (preselectedHint) {
+          const needle = preselectedHint.toLowerCase();
+          const matched = loaded.find(
+            (c) =>
+              c.slug.toLowerCase() === needle ||
+              c.label.toLowerCase().includes(needle.slice(0, 5)),
+          );
+          if (matched) {
+            setProjectType(matched.label);
+            return;
+          }
+        }
+        setProjectType(labels[0] || GENERAL_PROJECT_TYPE);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setProjectType(GENERAL_PROJECT_TYPE);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setCategoriesLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [preselectedHint]);
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
+
+  const projectTypeOptions = useMemo(() => {
+    const labels = categories.map((c) => c.label);
+    if (!labels.includes(GENERAL_PROJECT_TYPE)) {
+      labels.push(GENERAL_PROJECT_TYPE);
     }
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      next.email = "Enter a valid work or personal email address.";
-    }
-    if (message.trim().length < 12) {
-      next.message =
-        "Share at least a short note on your project, format, or target timeline.";
-    }
-    return next;
+    return labels;
+  }, [categories]);
+
+  const clearFieldError = (field: keyof ContactFieldErrors) => {
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    setSubmitError("");
-    const validation = validate();
-    setErrors(validation);
+    if (submitting) return;
 
-    if (Object.keys(validation).length > 0) {
+    setSubmitError("");
+    setErrors({});
+
+    const normalizedBudget =
+      budgetRange === UNSPECIFIED_BUDGET_VALUE ? "" : budgetRange;
+
+    const candidate = {
+      name,
+      email,
+      company,
+      projectType: projectType || projectTypeOptions[0] || GENERAL_PROJECT_TYPE,
+      budgetRange: normalizedBudget,
+      timeline,
+      brief,
+      consent,
+      website: websiteHoneypot,
+      formStartedAt: formStartedAtRef.current,
+    };
+
+    const parsed = contactSubmissionSchema.safeParse(candidate);
+    if (!parsed.success) {
+      setErrors(formatContactZodErrors(parsed.error));
       return;
     }
 
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setSubmitting(true);
     try {
-      const created = await submitEnquiry({
-        name,
-        email,
-        phone,
-        company,
-        projectType,
-        budgetRange,
-        timeline,
-        message,
+      const response: ContactSubmissionSuccess = await submitContactBrief(
+        parsed.data,
+        controller.signal,
+      );
+
+      setSubmittedRecord({
+        id: response.id,
+        name: parsed.data.name,
+        email: parsed.data.email,
+        company: parsed.data.company,
+        projectType: parsed.data.projectType,
+        createdAt: response.createdAt,
       });
-      setSubmittedRecord(created);
+
       toast.success("Production brief received", {
         description: "Our Mumbai production desk will reply within 24 hours.",
       });
     } catch (err) {
-      setSubmitError(
-        err instanceof Error
-          ? err.message
-          : "Could not send your brief right now. Please try again or email us directly.",
-      );
+      if (err instanceof ContactApiError) {
+        if (err.fieldErrors) {
+          setErrors(err.fieldErrors);
+        }
+        setSubmitError(err.message);
+      } else {
+        setSubmitError(
+          "Could not send your brief right now. Please try again or email us directly.",
+        );
+      }
+      toast.error("Could not send production brief");
     } finally {
       setSubmitting(false);
     }
@@ -156,9 +243,12 @@ export default function ContactPage() {
 
   const handleResetNewBrief = () => {
     setSubmittedRecord(null);
-    setMessage("");
+    setBrief("");
+    setConsent(false);
+    setWebsiteHoneypot("");
     setErrors({});
     setSubmitError("");
+    formStartedAtRef.current = Date.now();
   };
 
   return (
@@ -198,17 +288,36 @@ export default function ContactPage() {
                     className="flex flex-col items-start gap-5 py-6"
                   >
                     <div className="inline-flex items-center gap-2.5 text-success">
-                      <CheckCircle2 className="size-6" />
+                      <CheckCircle2 className="size-6 shrink-0" />
                       <span className="font-display text-xl font-medium text-foreground">
-                        Brief Logged ({submittedRecord.id})
+                        Brief Received by Production Desk
                       </span>
                     </div>
+
                     <p className="font-sans text-sm leading-relaxed text-ink-secondary">
-                      Thank you, <strong className="text-foreground">{submittedRecord.name}</strong>.
-                      We have recorded your <strong className="text-foreground">{submittedRecord.projectType}</strong> enquiry
-                      and will respond to <strong className="text-foreground">{submittedRecord.email}</strong> within
-                      one business day.
+                      Thank you,{" "}
+                      <strong className="text-foreground">
+                        {submittedRecord.name}
+                      </strong>{" "}
+                      (
+                      <span className="text-foreground">
+                        {submittedRecord.company}
+                      </span>
+                      ). We have logged your{" "}
+                      <strong className="text-foreground">
+                        {submittedRecord.projectType}
+                      </strong>{" "}
+                      brief and will respond to{" "}
+                      <strong className="text-foreground">
+                        {submittedRecord.email}
+                      </strong>{" "}
+                      within one business day.
                     </p>
+
+                    <div className="rounded-xs border border-border bg-surface-1 px-3.5 py-2 font-mono text-xs text-ink-muted">
+                      Reference ID: {submittedRecord.id}
+                    </div>
+
                     <Button variant="outline" onClick={handleResetNewBrief}>
                       Send Another Brief
                     </Button>
@@ -217,8 +326,29 @@ export default function ContactPage() {
                   <form
                     onSubmit={handleSubmit}
                     noValidate
+                    aria-busy={submitting}
                     className="flex flex-col gap-5"
                   >
+                    {/* Hidden Honeypot Trap — skipped by screen readers and keyboard Tab */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+                    >
+                      <label htmlFor="brief-company-website">
+                        Company Website (leave blank)
+                      </label>
+                      <input
+                        id="brief-company-website"
+                        name="website"
+                        type="text"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={websiteHoneypot}
+                        onChange={(e) => setWebsiteHoneypot(e.target.value)}
+                      />
+                    </div>
+
+                    {/* Row 1: Name & Work Email */}
                     <div className="grid sm:grid-cols-2 gap-5">
                       <div className="flex flex-col gap-1.5">
                         <label
@@ -229,14 +359,25 @@ export default function ContactPage() {
                         </label>
                         <Input
                           id="brief-name"
+                          name="name"
+                          autoComplete="name"
+                          disabled={submitting}
                           value={name}
-                          onChange={(e) => setName(e.target.value)}
+                          onChange={(e) => {
+                            setName(e.target.value);
+                            clearFieldError("name");
+                          }}
                           placeholder="Aarav Sharma"
                           aria-invalid={Boolean(errors.name)}
-                          aria-describedby={errors.name ? "brief-name-err" : undefined}
+                          aria-describedby={
+                            errors.name ? "brief-name-err" : undefined
+                          }
                         />
                         {errors.name && (
-                          <p id="brief-name-err" className="text-xs text-destructive">
+                          <p
+                            id="brief-name-err"
+                            className="text-xs text-destructive"
+                          >
                             {errors.name}
                           </p>
                         )}
@@ -247,98 +388,149 @@ export default function ContactPage() {
                           htmlFor="brief-email"
                           className="font-sans text-xs font-medium text-foreground"
                         >
-                          Email Address *
+                          Work Email *
                         </label>
                         <Input
                           id="brief-email"
+                          name="email"
                           type="email"
+                          autoComplete="email"
+                          disabled={submitting}
                           value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          placeholder="producer@agency.com"
+                          onChange={(e) => {
+                            setEmail(e.target.value);
+                            clearFieldError("email");
+                          }}
+                          placeholder="producer@brand.com"
                           aria-invalid={Boolean(errors.email)}
-                          aria-describedby={errors.email ? "brief-email-err" : undefined}
+                          aria-describedby={
+                            errors.email ? "brief-email-err" : undefined
+                          }
                         />
                         {errors.email && (
-                          <p id="brief-email-err" className="text-xs text-destructive">
+                          <p
+                            id="brief-email-err"
+                            className="text-xs text-destructive"
+                          >
                             {errors.email}
                           </p>
                         )}
                       </div>
                     </div>
 
+                    {/* Row 2: Company / Brand & Project Type (from Categories) */}
                     <div className="grid sm:grid-cols-2 gap-5">
-                      <div className="flex flex-col gap-1.5">
-                        <label
-                          htmlFor="brief-phone"
-                          className="font-sans text-xs font-medium text-foreground"
-                        >
-                          Phone / WhatsApp
-                        </label>
-                        <Input
-                          id="brief-phone"
-                          type="tel"
-                          value={phone}
-                          onChange={(e) => setPhone(e.target.value)}
-                          placeholder="+91 98XXXXXXXX"
-                        />
-                      </div>
-
                       <div className="flex flex-col gap-1.5">
                         <label
                           htmlFor="brief-company"
                           className="font-sans text-xs font-medium text-foreground"
                         >
-                          Company / Agency
+                          Company / Brand *
                         </label>
                         <Input
                           id="brief-company"
+                          name="company"
+                          autoComplete="organization"
+                          disabled={submitting}
                           value={company}
-                          onChange={(e) => setCompany(e.target.value)}
-                          placeholder="Brand or Production Company"
+                          onChange={(e) => {
+                            setCompany(e.target.value);
+                            clearFieldError("company");
+                          }}
+                          placeholder="Brand, Agency, or Platform"
+                          aria-invalid={Boolean(errors.company)}
+                          aria-describedby={
+                            errors.company ? "brief-company-err" : undefined
+                          }
                         />
+                        {errors.company && (
+                          <p
+                            id="brief-company-err"
+                            className="text-xs text-destructive"
+                          >
+                            {errors.company}
+                          </p>
+                        )}
                       </div>
-                    </div>
 
-                    <div className="grid sm:grid-cols-3 gap-5">
                       <div className="flex flex-col gap-1.5">
                         <label
                           htmlFor="brief-type"
                           className="font-sans text-xs font-medium text-foreground"
                         >
-                          Format
+                          Project Type *
                         </label>
-                        <Select value={projectType} onValueChange={setProjectType}>
-                          <SelectTrigger id="brief-type" aria-label="Production format">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectGroup>
-                              <SelectLabel>Format</SelectLabel>
-                              {PROJECT_TYPES.map((t) => (
-                                <SelectItem key={t} value={t}>
-                                  {t}
-                                </SelectItem>
-                              ))}
-                            </SelectGroup>
-                          </SelectContent>
-                        </Select>
+                        {categoriesLoading ? (
+                          <Skeleton className="h-10 w-full rounded-sm" />
+                        ) : (
+                          <Select
+                            value={projectType}
+                            disabled={submitting}
+                            onValueChange={(val) => {
+                              setProjectType(val);
+                              clearFieldError("projectType");
+                            }}
+                          >
+                            <SelectTrigger
+                              id="brief-type"
+                              aria-label="Project type"
+                              aria-invalid={Boolean(errors.projectType)}
+                            >
+                              <SelectValue placeholder="Select project category" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectGroup>
+                                <SelectLabel>Studio Categories</SelectLabel>
+                                {projectTypeOptions.map((option) => (
+                                  <SelectItem key={option} value={option}>
+                                    {option}
+                                  </SelectItem>
+                                ))}
+                              </SelectGroup>
+                            </SelectContent>
+                          </Select>
+                        )}
+                        {errors.projectType && (
+                          <p className="text-xs text-destructive">
+                            {errors.projectType}
+                          </p>
+                        )}
                       </div>
+                    </div>
 
+                    {/* Row 3: Budget Range (Optional) & Timeline */}
+                    <div className="grid sm:grid-cols-2 gap-5">
                       <div className="flex flex-col gap-1.5">
                         <label
                           htmlFor="brief-budget"
                           className="font-sans text-xs font-medium text-foreground"
                         >
-                          Indicative Budget
+                          Budget Range{" "}
+                          <span className="font-normal text-ink-muted">
+                            (optional)
+                          </span>
                         </label>
-                        <Select value={budgetRange} onValueChange={setBudgetRange}>
-                          <SelectTrigger id="brief-budget" aria-label="Indicative budget">
-                            <SelectValue />
+                        <Select
+                          value={budgetRange}
+                          disabled={submitting}
+                          onValueChange={(val) => {
+                            setBudgetRange(val);
+                            clearFieldError("budgetRange");
+                          }}
+                        >
+                          <SelectTrigger
+                            id="brief-budget"
+                            aria-label="Budget range (optional)"
+                          >
+                            <SelectValue placeholder="Optional — select tier" />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectGroup>
-                              <SelectLabel>Budget Tier</SelectLabel>
-                              {BUDGET_RANGES.map((b) => (
+                              <SelectLabel>Indicative Budget</SelectLabel>
+                              <SelectItem value={UNSPECIFIED_BUDGET_VALUE}>
+                                Prefer not to specify
+                              </SelectItem>
+                              {BUDGET_RANGE_OPTIONS.map((b) => (
                                 <SelectItem key={b} value={b}>
                                   {b}
                                 </SelectItem>
@@ -346,6 +538,11 @@ export default function ContactPage() {
                             </SelectGroup>
                           </SelectContent>
                         </Select>
+                        {errors.budgetRange && (
+                          <p className="text-xs text-destructive">
+                            {errors.budgetRange}
+                          </p>
+                        )}
                       </div>
 
                       <div className="flex flex-col gap-1.5">
@@ -353,16 +550,27 @@ export default function ContactPage() {
                           htmlFor="brief-timeline"
                           className="font-sans text-xs font-medium text-foreground"
                         >
-                          Target Window
+                          Timeline *
                         </label>
-                        <Select value={timeline} onValueChange={setTimeline}>
-                          <SelectTrigger id="brief-timeline" aria-label="Target timeline">
+                        <Select
+                          value={timeline}
+                          disabled={submitting}
+                          onValueChange={(val) => {
+                            setTimeline(val);
+                            clearFieldError("timeline");
+                          }}
+                        >
+                          <SelectTrigger
+                            id="brief-timeline"
+                            aria-label="Target timeline"
+                            aria-invalid={Boolean(errors.timeline)}
+                          >
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectGroup>
-                              <SelectLabel>Timeline</SelectLabel>
-                              {TIMELINES.map((w) => (
+                              <SelectLabel>Target Window</SelectLabel>
+                              {TIMELINE_OPTIONS.map((w) => (
                                 <SelectItem key={w} value={w}>
                                   {w}
                                 </SelectItem>
@@ -370,42 +578,122 @@ export default function ContactPage() {
                             </SelectGroup>
                           </SelectContent>
                         </Select>
+                        {errors.timeline && (
+                          <p className="text-xs text-destructive">
+                            {errors.timeline}
+                          </p>
+                        )}
                       </div>
                     </div>
 
+                    {/* Row 4: Production Brief */}
                     <div className="flex flex-col gap-1.5">
-                      <label
-                        htmlFor="brief-message"
-                        className="font-sans text-xs font-medium text-foreground"
-                      >
-                        Project Summary, Script Note, or Deck Link *
-                      </label>
+                      <div className="flex items-center justify-between gap-2">
+                        <label
+                          htmlFor="brief-message"
+                          className="font-sans text-xs font-medium text-foreground"
+                        >
+                          Production Brief *
+                        </label>
+                        <span className="font-mono text-[11px] text-ink-muted">
+                          {brief.trim().length}/6000
+                        </span>
+                      </div>
                       <Textarea
                         id="brief-message"
-                        value={message}
-                        onChange={(e) => setMessage(e.target.value)}
-                        placeholder="Share shoot locations, deliverables, or links to creative decks..."
+                        name="brief"
+                        disabled={submitting}
+                        value={brief}
+                        onChange={(e) => {
+                          setBrief(e.target.value);
+                          clearFieldError("brief");
+                        }}
+                        placeholder="Share your creative goal, deliverables, shoot locations, or links to scripts and treatment decks..."
                         className="min-h-36"
-                        aria-invalid={Boolean(errors.message)}
-                        aria-describedby={errors.message ? "brief-msg-err" : undefined}
+                        aria-invalid={Boolean(errors.brief)}
+                        aria-describedby={
+                          errors.brief ? "brief-msg-err" : undefined
+                        }
                       />
-                      {errors.message && (
-                        <p id="brief-msg-err" className="text-xs text-destructive">
-                          {errors.message}
+                      {errors.brief && (
+                        <p
+                          id="brief-msg-err"
+                          className="text-xs text-destructive"
+                        >
+                          {errors.brief}
                         </p>
                       )}
                     </div>
 
+                    {/* Row 5: Privacy Consent Checkbox linked to /privacy */}
+                    <div className="flex flex-col gap-1.5">
+                      <div className="flex items-start gap-3 rounded-sm border border-border bg-surface-1 p-3.5">
+                        <Checkbox
+                          id="brief-consent"
+                          checked={consent}
+                          disabled={submitting}
+                          aria-invalid={Boolean(errors.consent)}
+                          aria-describedby={
+                            errors.consent ? "brief-consent-err" : undefined
+                          }
+                          onCheckedChange={(checked) => {
+                            setConsent(checked === true);
+                            clearFieldError("consent");
+                          }}
+                          className="mt-0.5"
+                        />
+                        <label
+                          htmlFor="brief-consent"
+                          className="cursor-pointer font-sans text-xs leading-relaxed text-ink-secondary"
+                        >
+                          I consent to Wings Studios India storing and
+                          processing my brief to respond to this enquiry in
+                          accordance with the{" "}
+                          <Link
+                            to="/privacy"
+                            className="font-medium text-primary underline underline-offset-4 hover:text-gold-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
+                          >
+                            Privacy Policy
+                          </Link>
+                          . *
+                        </label>
+                      </div>
+                      {errors.consent && (
+                        <p
+                          id="brief-consent-err"
+                          className="text-xs text-destructive"
+                        >
+                          {errors.consent}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Submission Error Banner with Direct Fallback */}
                     {submitError && (
                       <div
                         role="alert"
-                        className="rounded-sm border border-destructive/40 bg-destructive-muted p-3.5 text-xs text-destructive"
+                        className="flex items-start gap-3 rounded-sm border border-destructive/40 bg-destructive-muted p-3.5 text-xs text-destructive"
                       >
-                        {submitError}
+                        <AlertCircle className="mt-0.5 size-4 shrink-0" />
+                        <div className="flex flex-col gap-1">
+                          <span className="font-medium">{submitError}</span>
+                          {settings.email && (
+                            <span className="text-ink-secondary">
+                              Urgent slate? Email us directly at{" "}
+                              <a
+                                href={`mailto:${settings.email}`}
+                                className="font-medium text-foreground underline underline-offset-2"
+                              >
+                                {settings.email}
+                              </a>
+                              .
+                            </span>
+                          )}
+                        </div>
                       </div>
                     )}
 
-                    <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                    <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
                       <Button
                         type="submit"
                         variant="primary"
@@ -414,7 +702,7 @@ export default function ContactPage() {
                         isLoading={submitting}
                       >
                         <Send />
-                        Send Production Brief
+                        {submitting ? "Sending Brief..." : "Send Production Brief"}
                       </Button>
 
                       {content["contact.sla"] && (
