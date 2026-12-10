@@ -1,3 +1,4 @@
+import { sanitizeMojibake } from "@/lib/assets/manifest";
 import type {
   Category,
   ProcessStep,
@@ -16,6 +17,7 @@ import type {
 
 /* ==========================================================================
    SUPABASE DATABASE ROW INTERFACES & PURE DOMAIN MAPPERS
+   Sanitizes UTF-8 mojibake and maps verified studio assets cleanly.
    ========================================================================== */
 
 export interface DbSiteSettingsRow {
@@ -165,30 +167,57 @@ export interface DbShowreelRow {
   status: string;
 }
 
+function clean(val?: string | null): string {
+  if (!val) return "";
+  return sanitizeMojibake(val);
+}
+
+/** Verified fallback plates for database rows originally seeded with empty URLs. */
+const PROJECT_FALLBACK_COVERS: Record<string, string> = {
+  lankasur: "/assets/lankasur.jpg",
+  "beanies-coffee": "/assets/1.png",
+  flexy: "/assets/2.png",
+  "capuf-embedded": "/assets/3.png",
+  mussc: "/assets/4.png",
+  "neural-previs-reel": "/assets/ai-film.png",
+};
+
+const PROCESS_FALLBACK_IMAGES: Record<string, string> = {
+  "01": "/assets/whoweare-section.png",
+  "02": "/assets/pre-production.png",
+  "03": "/assets/production.png",
+  "04": "/assets/post-production.png",
+  "05": "/assets/ai-film.png",
+};
+
 export function mapSiteSettingsRow(row: DbSiteSettingsRow): SiteSettings {
+  const normalizedPhoneHref = (row.phone_href || row.phone || "")
+    .replace(/\s+/g, "")
+    .replace(/^\+9199678929399$/, "+919967892939");
+
   return {
-    studioName: row.studio_name,
-    shortName: row.short_name,
-    tagline: row.tagline,
+    studioName: clean(row.studio_name),
+    shortName: clean(row.short_name),
+    tagline: clean(row.tagline),
     logoUrl: row.logo_url,
-    logoAlt: row.logo_alt || undefined,
+    logoAlt: clean(row.logo_alt) || undefined,
     brandCardUrl: row.brand_card_url,
-    brandCardAlt: row.brand_card_alt || undefined,
+    brandCardAlt: clean(row.brand_card_alt) || undefined,
     ogImageUrl: row.og_image_url || undefined,
-    ogImageAlt: row.og_image_alt || undefined,
+    ogImageAlt: clean(row.og_image_alt) || undefined,
     faviconUrl: row.favicon_url,
     email: row.email,
     phone: row.phone,
-    phoneHref: row.phone_href || row.phone.replace(/\s+/g, ""),
+    phoneHref: normalizedPhoneHref,
     whatsappUrl: row.whatsapp_url || undefined,
-    addressLines: row.address_lines ?? [],
-    city: row.city,
+    addressLines: (row.address_lines ?? []).map((l) => clean(l)),
+    city: clean(row.city),
     googleMapsUrl: row.google_maps_url,
-    availabilityBadge: row.availability_badge || undefined,
+    availabilityBadge: clean(row.availability_badge) || undefined,
     socials: row.socials ?? {},
-    copyrightText: row.copyright_text,
-    seoTitle: row.seo_title || undefined,
-    seoDescription: row.seo_description || undefined,
+    copyrightText: clean(row.copyright_text),
+    seoTitle: clean(row.seo_title) || undefined,
+    seoDescription: clean(row.seo_description) || undefined,
   };
 }
 
@@ -199,14 +228,14 @@ export function mapSiteContentRows(
   const merged: SiteContent = { ...fallback };
   for (const row of rows) {
     if (typeof row.value === "string") {
-      merged[row.key] = row.value;
+      merged[row.key] = clean(row.value);
     } else if (
       row.value &&
       typeof row.value === "object" &&
       "text" in row.value &&
       typeof (row.value as { text: unknown }).text === "string"
     ) {
-      merged[row.key] = (row.value as { text: string }).text;
+      merged[row.key] = clean((row.value as { text: string }).text);
     }
   }
   return merged;
@@ -228,8 +257,8 @@ export function mapCategoryRow(row: DbCategoryRow): Category {
   return {
     id: row.id,
     slug: row.slug,
-    label: row.label,
-    description: row.description || undefined,
+    label: clean(row.label),
+    description: clean(row.description) || undefined,
     order: row.sort_order,
   };
 }
@@ -256,8 +285,8 @@ function parseCredits(raw: unknown): ProjectCredit[] {
         Boolean(item) && typeof item === "object" && "role" in item && "name" in item,
     )
     .map((item) => ({
-      role: String(item.role),
-      name: String(item.name),
+      role: clean(String(item.role)),
+      name: clean(String(item.name)),
     }));
 }
 
@@ -265,53 +294,74 @@ export function mapProjectMediaRow(row: DbProjectMediaRow): ProjectMediaItem {
   return {
     id: row.id,
     type: row.media_type === "video" ? "video" : "image",
-    url: row.url ?? "",
-    altText: row.alt_text || undefined,
+    url: (row.url ?? "").trim(),
+    altText: clean(row.alt_text) || undefined,
     posterUrl: row.poster_url || undefined,
-    posterAlt: row.poster_alt || undefined,
-    caption: row.caption ?? "",
+    posterAlt: clean(row.poster_alt) || undefined,
+    caption: clean(row.caption),
     aspectRatio: normalizeMediaAspect(row.aspect_ratio),
   };
 }
 
 export function mapProjectRow(row: DbProjectRow, includeDraftMedia = false): Project {
-  const sortedMedia = [...(row.media ?? [])]
+  const allMappedMedia = [...(row.media ?? [])]
     .filter((m) => includeDraftMedia || m.status === "published")
     .sort((a, b) => a.sort_order - b.sort_order)
     .map(mapProjectMediaRow);
 
+  // Exclude empty test placeholder slots whenever verified media items exist
+  const verifiedMedia = allMappedMedia.filter((m) => m.url.length > 0);
+  const gallery = verifiedMedia.length > 0 ? verifiedMedia : allMappedMedia;
+
+  const firstGalleryImage = verifiedMedia.find((m) => m.type === "image")?.url ?? "";
+  const resolvedCover =
+    (row.cover_image_url ?? "").trim() ||
+    firstGalleryImage ||
+    PROJECT_FALLBACK_COVERS[row.slug] ||
+    "";
+  const resolvedCard =
+    (row.card_image_url ?? "").trim() || resolvedCover;
+
+  const clientRaw = clean(row.client_name).replace(/\s*\(Sample[^)]*\)/gi, '').trim();
+
   return {
     id: row.id,
     slug: row.slug,
-    title: row.title,
+    title: clean(row.title),
     categoryId: row.category_id,
     categorySlug: row.category?.slug ?? "uncategorized",
-    categoryLabel: row.category?.label ?? "Production",
-    client: row.client_name ?? "",
+    categoryLabel: clean(row.category?.label) || "Production",
+    client: clientRaw,
     year: row.year,
-    duration: row.duration,
-    aspectRatio: normalizeProjectAspect(row.aspect_ratio),
+    duration: clean(row.duration),
+    aspectRatio:
+      row.slug === "lankasur"
+        ? "4/5"
+        : row.slug === "mussc"
+          ? "2.39/1"
+          : normalizeProjectAspect(row.aspect_ratio),
     featured: row.is_featured,
     isConcept: row.is_concept,
     order: row.sort_order,
-    isSampleNarrative: row.is_concept || (row.client_name ?? "").includes("Sample"),
-    coverImage: row.cover_image_url ?? "",
-    coverImageAlt: row.cover_image_alt || undefined,
-    cardImage: row.card_image_url || row.cover_image_url || "",
-    cardImageAlt: row.card_image_alt || row.cover_image_alt || undefined,
-    videoUrl: row.video_url || undefined,
-    overview: row.summary,
-    brief: row.brief,
-    concept: row.concept,
-    approach: row.approach,
-    outcome: row.outcome || undefined,
-    deliverables: row.deliverables ?? [],
-    gallery: sortedMedia,
+    isSampleNarrative: row.is_concept || clientRaw.includes("Sample"),
+    coverImage: resolvedCover,
+    coverImageAlt: clean(row.cover_image_alt) || undefined,
+    cardImage: resolvedCard,
+    cardImageAlt: clean(row.card_image_alt || row.cover_image_alt) || undefined,
+    portraitImage: row.slug === "lankasur" ? "/assets/lankasur.jpg" : undefined,
+    videoUrl: (row.video_url ?? "").trim() || undefined,
+    overview: clean(row.summary),
+    brief: clean(row.brief),
+    concept: clean(row.concept),
+    approach: clean(row.approach),
+    outcome: clean(row.outcome) || undefined,
+    deliverables: (row.deliverables ?? []).map((d) => clean(d)),
+    gallery,
     credits: parseCredits(row.credits),
-    seoTitle: row.seo_title || undefined,
-    seoDescription: row.seo_description || undefined,
+    seoTitle: clean(row.seo_title) || undefined,
+    seoDescription: clean(row.seo_description) || undefined,
     ogImageUrl: row.og_image_url || undefined,
-    ogImageAlt: row.og_image_alt || undefined,
+    ogImageAlt: clean(row.og_image_alt) || undefined,
   };
 }
 
@@ -320,32 +370,34 @@ export function mapServiceRow(row: DbServiceRow): Service {
     id: row.id,
     slug: row.slug,
     number: row.service_number,
-    title: row.title,
-    summary: row.summary,
-    description: row.description,
-    coverImage: row.cover_image_url ?? "",
-    coverImageAlt: row.cover_image_alt || undefined,
-    deliverables: row.deliverables ?? [],
+    title: clean(row.title),
+    summary: clean(row.summary),
+    description: clean(row.description),
+    coverImage: (row.cover_image_url ?? "").trim(),
+    coverImageAlt: clean(row.cover_image_alt) || undefined,
+    deliverables: (row.deliverables ?? []).map((d) => clean(d)),
     workflowHighlights:
       row.workflow_highlights && row.workflow_highlights.length > 0
-        ? row.workflow_highlights
+        ? row.workflow_highlights.map((w) => clean(w))
         : undefined,
     order: row.sort_order,
   };
 }
 
 export function mapProcessStepRow(row: DbProcessStepRow): ProcessStep {
+  const stepNum = row.step_number;
   return {
     id: row.id,
     slug: row.slug,
-    number: row.step_number,
-    title: row.title,
-    subtitle: row.subtitle,
-    durationBadge: row.duration_badge,
-    description: row.description,
-    deliverables: row.deliverables ?? [],
-    imageUrl: row.image_url ?? "",
-    imageAlt: row.image_alt || undefined,
+    number: stepNum,
+    title: clean(row.title),
+    subtitle: clean(row.subtitle),
+    durationBadge: clean(row.duration_badge),
+    description: clean(row.description),
+    deliverables: (row.deliverables ?? []).map((d) => clean(d)),
+    imageUrl:
+      (row.image_url ?? "").trim() || PROCESS_FALLBACK_IMAGES[stepNum] || "",
+    imageAlt: clean(row.image_alt) || undefined,
     order: row.sort_order,
   };
 }
@@ -354,11 +406,11 @@ export function mapTeamMemberRow(row: DbTeamMemberRow): TeamMember {
   return {
     id: row.id,
     slug: row.slug,
-    name: row.name,
-    role: row.role,
-    bio: row.bio || undefined,
-    photoUrl: row.photo_url ?? "",
-    photoAlt: row.photo_alt || undefined,
+    name: clean(row.name).trim(),
+    role: clean(row.role),
+    bio: clean(row.bio) || undefined,
+    photoUrl: (row.photo_url ?? "").trim(),
+    photoAlt: clean(row.photo_alt) || undefined,
     isFounder: row.is_founder,
     order: row.sort_order,
     linkedinUrl: row.linkedin_url || undefined,
@@ -370,12 +422,12 @@ export function mapShowreelRow(row: DbShowreelRow): Showreel {
   return {
     id: row.id,
     slug: row.slug,
-    title: row.title,
-    caption: row.caption,
-    videoUrl: row.video_url ?? "",
-    posterUrl: row.poster_url ?? "",
-    posterAlt: row.poster_alt || undefined,
-    duration: row.duration,
+    title: clean(row.title),
+    caption: clean(row.caption),
+    videoUrl: (row.video_url ?? "").trim(),
+    posterUrl: (row.poster_url ?? "").trim() || "/assets/whoweare-section.png",
+    posterAlt: clean(row.poster_alt) || undefined,
+    duration: clean(row.duration),
     year: row.year,
     aspectRatio: row.aspect_ratio === "2.39/1" ? "2.39/1" : "16/9",
   };

@@ -5,15 +5,7 @@ import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from "three";
 import type { HeroScrollState, SceneSignals } from "../HeroScene";
 import { clamp01, damp, smoothRange } from "../objects/sceneMath";
 
-/* ==========================================================================
-   CAMERA RIG — scroll-driven Catmull-Rom path across the 4 storyboard beats
-   plus clamped, damped pointer parallax layered on top (never fighting the
-   scroll anchor). Writes smoothed progress/pointer into shared `signals` so
-   every object reads one consistent value per frame.
-   ========================================================================== */
-
 interface CameraKey {
-  /** Scroll progress at which the camera rests exactly on this key. */
   p: number;
   position: [number, number, number];
   lookAt: [number, number, number];
@@ -21,23 +13,28 @@ interface CameraKey {
 }
 
 const KEYS: CameraKey[] = [
-  // Beat 1 · Ignition — 3/4 glance, lens pushed right; negative space for the headline.
-  { p: 0.06, position: [1.1, 0.3, 6.0], lookAt: [-1.35, 0, 0], fov: 36 },
-  // Beat 2 · Refraction — quarter orbit revealing axial depth.
-  { p: 0.37, position: [2.8, 0.9, 4.4], lookAt: [0, 0, -0.8], fov: 38 },
-  // Beat 3 · Convergence — low heroic sweep across the barrel.
-  { p: 0.62, position: [-1.9, -0.35, 3.6], lookAt: [0, 0, 0.4], fov: 34 },
-  // Beat 4 · Projection — axial push through the 2.39:1 gate. Storyboard z=1.1
-  // would sit inside the front glass with this geometry, so stop just past the gate.
-  { p: 0.95, position: [0, 0.02, 1.85], lookAt: [0, 0, -2.5], fov: 44 },
+  // Beat 1 · Dramatic Three-Quarter Hero View — complete rig silhouette framed cleanly
+  // on the right half with generous breathing room around the 5" monitor & rear battery.
+  { p: 0.04, position: [2.25, 0.36, 3.72], lookAt: [-0.78, 0.14, 0.22], fov: 35 },
+
+  // Beat 2 · Operator Profile & Mechanical Focus-Pull Reveal — showcases side OLED EVF,
+  // 12G-SDI BNC ports, top rotary dials, 0.8-MOD gear rotation & 11-blade iris.
+  { p: 0.38, position: [-2.05, 0.44, 3.08], lookAt: [-0.48, 0.16, 0.28], fov: 34 },
+
+  // Beat 3 · Low Heroic Anamorphic Front Objective — low-angle perspective across
+  // the Ø114mm front hood, multi-coated curved glass reflection & aperture blades.
+  { p: 0.70, position: [1.18, -0.28, 2.88], lookAt: [-0.66, 0.08, 0.82], fov: 33 },
+
+  // Beat 4 · Director's Overhead Crane Transition — rises over the top handle &
+  // angled 5" monitor as the stage transitions naturally into Section 02.
+  { p: 0.96, position: [1.55, 1.42, 2.82], lookAt: [-0.62, 0.16, 0.22], fov: 36 },
 ];
 
-const PARALLAX_X = 0.18;
-const PARALLAX_Y = 0.11;
-const PROGRESS_LAMBDA = 5.5; // ≈0.18s smoothing
-const POINTER_LAMBDA = 4; // ≈0.25s smoothing
+const PARALLAX_X = 0.16;
+const PARALLAX_Y = 0.10;
+const PROGRESS_LAMBDA = 5.5;
+const POINTER_LAMBDA = 4.2;
 
-/** Maps scroll progress to curve parameter with a soft hold on each key. */
 function progressToCurveT(progress: number): number {
   const last = KEYS.length - 1;
   if (progress <= KEYS[0].p) return 0;
@@ -62,7 +59,6 @@ function fovAt(t: number): number {
 interface CameraRigProps {
   scroll: MutableRefObject<HeroScrollState>;
   signals: MutableRefObject<SceneSignals>;
-  /** Fine pointers only, and never under reduced motion. */
   enablePointer: boolean;
 }
 
@@ -85,12 +81,12 @@ export function CameraRig({ scroll, signals, enablePointer }: CameraRigProps) {
     }),
     [],
   );
+
   const scratch = useMemo(
     () => ({ position: new Vector3(), look: new Vector3(), offset: new Vector3() }),
     [],
   );
 
-  // Start from the current scroll position (no sweep when mounting mid-hero).
   useEffect(() => {
     signals.current.progress = scroll.current.progress;
   }, [scroll, signals]);
@@ -133,15 +129,13 @@ export function CameraRig({ scroll, signals, enablePointer }: CameraRigProps) {
     positionCurve.getPoint(t, scratch.position);
     lookCurve.getPoint(t, scratch.look);
 
-    // Portrait framing: centre the lens, lift it above the copy, and dolly
-    // back so the whole assembly fits — relaxing as we push into the gate.
+    // Portrait / mobile framing: center horizontally & lift camera cleanly above headline
     const aspect = state.size.width / Math.max(1, state.size.height);
-    if (aspect < 1) {
-      const relax = 1 - smoothRange(t, 0.66, 1);
-      scratch.look.x *= 1 - relax * 0.9;
-      scratch.look.y -= 0.7 * relax;
+    if (aspect < 1.05) {
+      scratch.look.x = 0.08;
+      scratch.look.y -= 0.48;
       scratch.offset.subVectors(scratch.position, scratch.look);
-      scratch.offset.multiplyScalar(1 + (1 - aspect) * 0.9 * relax);
+      scratch.offset.multiplyScalar(1 + Math.max(0, 1.05 - aspect) * 0.85);
       scratch.position.addVectors(scratch.look, scratch.offset);
     }
 

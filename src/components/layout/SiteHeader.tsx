@@ -9,18 +9,17 @@ import { useMagnetic } from "@/lib/motion/use-magnetic";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
-  { label: "Home", to: "/" },
   { label: "Work", to: "/work" },
-  { label: "Services", to: "/services" },
-  { label: "About", to: "/about" },
+  { label: "Capabilities", to: "/services" },
   { label: "Process", to: "/process" },
+  { label: "Studio", to: "/about" },
+  { label: "Contact", to: "/contact" },
 ] as const;
 
 interface SiteHeaderProps {
   settings: SiteSettings;
 }
 
-/** Desktop nav link with a subtle magnetic pull (±6px, fine pointers only). */
 function MagneticNavLink({ label, to }: { label: string; to: string }) {
   const magnet = useMagnetic({ strength: 0.22, maxOffset: 6 });
 
@@ -36,9 +35,9 @@ function MagneticNavLink({ label, to }: { label: string; to: string }) {
         end={to === "/"}
         className={({ isActive }) =>
           cn(
-            "relative rounded-xs px-3.5 py-2 font-sans text-sm font-medium transition-colors duration-micro",
+            "relative rounded-xs px-3.5 py-2 font-sans text-sm font-medium tracking-[0.01em] transition-colors duration-micro",
             "outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            isActive ? "text-primary" : "text-ink-secondary hover:text-foreground",
+            isActive ? "text-foreground" : "text-ink-muted hover:text-foreground",
           )
         }
       >
@@ -46,7 +45,7 @@ function MagneticNavLink({ label, to }: { label: string; to: string }) {
           <>
             <span>{label}</span>
             {isActive && (
-              <span aria-hidden="true" className="absolute inset-x-3.5 bottom-0.5 h-px bg-primary" />
+              <span aria-hidden="true" className="absolute inset-x-3.5 bottom-0.5 h-0.5 bg-primary" />
             )}
           </>
         )}
@@ -72,7 +71,6 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close mobile drawer automatically on route change
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname, location.search]);
@@ -86,7 +84,6 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
     }
   }, []);
 
-  // Focus trap, Escape dismissal, and body scroll lock when mobile drawer is open
   useEffect(() => {
     if (!mobileOpen) {
       if (wasOpenRef.current) {
@@ -154,8 +151,8 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
         className={cn(
           "sticky top-0 z-nav w-full transition-[background-color,border-color,backdrop-filter] duration-ui ease-cinematic",
           scrolled
-            ? "border-b border-border bg-background/92 backdrop-blur-md"
-            : "border-b border-border-subtle bg-background/75 backdrop-blur-sm",
+            ? "border-b border-border bg-obsidian/92 backdrop-blur-md"
+            : "border-b border-border-subtle bg-obsidian/80 backdrop-blur-sm",
         )}
       >
         <Container
@@ -176,9 +173,14 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
               compactPlaceholder
               className="h-9 w-auto sm:h-10"
             />
-            <span className="font-display text-sm sm:text-base font-semibold tracking-[0.06em] text-foreground uppercase">
-              {settings.shortName}
-            </span>
+            <div className="flex flex-col leading-none">
+              <span className="font-display text-sm sm:text-base font-semibold tracking-[0.08em] text-foreground uppercase">
+                {settings.shortName}
+              </span>
+              <span className="hidden font-mono text-[9px] tracking-[0.2em] text-ink-muted uppercase sm:block mt-0.5">
+                MUMBAI · INDIA
+              </span>
+            </div>
           </Link>
 
           {/* Desktop Navigation */}
@@ -192,7 +194,7 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
           <div className="flex items-center gap-3">
             <div className="hidden lg:block">
               <Button variant="primary" size="sm" magnetic asChild>
-                <Link to="/contact">Start a Brief</Link>
+                <Link to="/contact">Start a Project</Link>
               </Button>
             </div>
 
@@ -203,7 +205,7 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
               aria-controls="mobile-nav-dialog"
               aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="inline-flex lg:hidden size-10 items-center justify-center rounded-sm border border-border bg-surface-1 text-foreground transition-colors duration-micro hover:border-border-strong hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+              className="inline-flex lg:hidden size-11 items-center justify-center border border-border bg-surface-1 text-foreground transition-colors duration-micro hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
             >
               {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
@@ -222,7 +224,6 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
             aria-label="Mobile site navigation"
             className="fixed inset-0 z-modal lg:hidden"
           >
-            {/* Backdrop Scrim */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -233,32 +234,31 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
               aria-hidden="true"
             />
 
-            {/* Slide-in Panel */}
             <motion.div
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-y-0 right-0 flex w-full max-w-sm flex-col justify-between border-l border-border-strong bg-obsidian p-6 shadow-cinema overflow-y-auto"
+              className="fixed inset-y-0 right-0 flex w-full max-w-sm flex-col justify-between border-l border-border bg-obsidian p-6 shadow-cinema overflow-y-auto"
             >
               <div className="flex flex-col gap-8">
                 <div className="flex items-center justify-between border-b border-border pb-4">
-                  <span className="font-display text-sm font-semibold tracking-[0.06em] text-foreground uppercase">
-                    {settings.shortName}
+                  <span className="font-display text-sm font-semibold tracking-[0.08em] text-foreground uppercase">
+                    {settings.studioName}
                   </span>
                   <button
                     ref={closeButtonRef}
                     type="button"
                     aria-label="Close navigation menu"
                     onClick={() => closeMenu(true)}
-                    className="inline-flex size-10 items-center justify-center rounded-sm border border-border bg-surface-1 text-foreground transition-colors duration-micro hover:border-border-strong hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                    className="inline-flex size-11 items-center justify-center border border-border bg-surface-1 text-foreground transition-colors duration-micro hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                   >
                     <X className="size-5" />
                   </button>
                 </div>
 
-                <nav aria-label="Mobile primary" className="flex flex-col gap-2">
-                  {NAV_LINKS.map((item) => (
+                <nav aria-label="Mobile primary" className="flex flex-col divide-y divide-border-subtle">
+                  {[{ label: "Home", to: "/" }, ...NAV_LINKS].map((item, idx) => (
                     <NavLink
                       key={item.to}
                       to={item.to}
@@ -266,15 +266,18 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
                       onClick={() => setMobileOpen(false)}
                       className={({ isActive }) =>
                         cn(
-                          "flex items-center justify-between rounded-sm border px-4 py-3.5 font-display text-xl font-medium transition-colors duration-micro",
+                          "flex items-baseline justify-between py-4 font-display text-2xl font-semibold transition-colors duration-micro",
                           "outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           isActive
-                            ? "border-border-strong bg-accent-muted text-primary"
-                            : "border-transparent text-foreground hover:border-border hover:bg-surface-1",
+                            ? "text-primary"
+                            : "text-foreground hover:text-primary",
                         )
                       }
                     >
                       <span>{item.label}</span>
+                      <span className="font-mono text-xs text-ink-subtle">
+                        0{idx + 1}
+                      </span>
                     </NavLink>
                   ))}
                 </nav>
@@ -283,10 +286,10 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
               <div className="flex flex-col gap-4 border-t border-border pt-6 mt-8">
                 <Button variant="primary" size="lg" className="w-full" asChild>
                   <Link to="/contact" onClick={() => setMobileOpen(false)}>
-                    Start a Production Brief
+                    Start a Project
                   </Link>
                 </Button>
-                <div className="flex flex-col gap-1 text-xs text-ink-muted">
+                <div className="flex flex-col gap-1 font-mono text-xs text-ink-muted">
                   <a
                     href={`mailto:${settings.email}`}
                     className="hover:text-primary transition-colors"

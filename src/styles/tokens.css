@@ -1,6 +1,8 @@
 /* ==========================================================================
    WINGS STUDIOS INDIA — DESIGN SYSTEM TOKENS (Tailwind CSS v4)
-   Obsidian & Anamorphic Gold · Cinema Optics Aesthetic
+   Cinematic Editorial Art Direction:
+     Deep Obsidian (#08090B) · Graphite (#17191D) · Warm Ivory (#F1EEE8)
+     Muted Steel (#A2A5AA) · Cinematic Blue (#536B80) · Burnt Copper (#B9784D)
    ========================================================================== */
 
 :root,
@@ -10,24 +12,39 @@
   /* ------------------------------------------------------------------------
      1. PRIMITIVE PALETTE
      ------------------------------------------------------------------------ */
-  --palette-obsidian: #0b0b0b;
-  --palette-obsidian-deep: #060606;
-  --palette-surface-1: #121212;
-  --palette-surface-2: #181818;
-  --palette-surface-3: #222222;
-  --palette-surface-glass: rgba(18, 18, 18, 0.8);
+  --palette-obsidian: #08090b;
+  --palette-obsidian-deep: #040507;
+  --palette-surface-1: #101216;
+  --palette-surface-2: #17191d;
+  --palette-surface-3: #21252c;
+  --palette-surface-glass: rgba(16, 18, 22, 0.84);
 
-  --palette-gold-300: #e2c478;
-  --palette-gold-400: #d4b15f;
-  --palette-gold-500: #c9a24d;
-  --palette-gold-600: #a88334;
-  --palette-gold-700: #7c5e1f;
+  /* Restrained Burnt Copper (replaces corporate gold; used with editorial discipline) */
+  --palette-copper-300: #d9a07a;
+  --palette-copper-400: #c98b61;
+  --palette-copper-500: #b9784d;
+  --palette-copper-600: #995e37;
+  --palette-copper-700: #704224;
 
-  --palette-ink-100: #f5f5f5;
-  --palette-ink-200: #d0d0d0;
-  --palette-ink-400: #999999;
-  --palette-ink-600: #666666;
-  --palette-ink-950: #0b0b0b;
+  /* Desaturated Cinematic Blue (optical coating & secondary technical accent) */
+  --palette-cinema-blue-300: #8ca6bc;
+  --palette-cinema-blue-400: #6e8ba3;
+  --palette-cinema-blue-500: #536b80;
+  --palette-cinema-blue-700: #2c3b48;
+
+  /* Backward-compatible alias tokens so existing /admin & UI primitives stay seamless */
+  --palette-gold-300: var(--palette-copper-300);
+  --palette-gold-400: var(--palette-copper-400);
+  --palette-gold-500: var(--palette-copper-500);
+  --palette-gold-600: var(--palette-copper-600);
+  --palette-gold-700: var(--palette-copper-700);
+
+  /* Warm Ivory & Muted Steel Typography Ramp */
+  --palette-ink-100: #f1eee8;
+  --palette-ink-200: #d4d0c8;
+  --palette-ink-400: #a2a5aa;
+  --palette-ink-600: #686d76;
+  --palette-ink-950: #08090b;
 
   /* ------------------------------------------------------------------------
      2. SEMANTIC COLOUR TOKENS
@@ -43,12 +60,12 @@
   --card: var(--palette-surface-1);
   --card-foreground: var(--palette-ink-100);
 
-  --popover: var(--palette-surface-1);
+  --popover: var(--palette-surface-2);
   --popover-foreground: var(--palette-ink-100);
 
-  --primary: var(--palette-gold-500);
-  --primary-hover: var(--palette-gold-400);
-  --primary-active: var(--palette-gold-600);
+  --primary: var(--palette-copper-500);
+  --primary-hover: var(--palette-copper-400);
+  --primary-active: var(--palette-copper-600);
   --primary-foreground: var(--palette-ink-950);
 
   --secondary: var(--palette-surface-2);
@@ -57,33 +74,38 @@
   --muted: var(--palette-surface-2);
   --muted-foreground: var(--palette-ink-400);
 
-  --accent: var(--palette-gold-500);
-  --accent-muted: rgba(201, 162, 77, 0.14);
+  --accent: var(--palette-copper-500);
+  --accent-muted: rgba(185, 120, 77, 0.13);
   --accent-foreground: var(--palette-ink-950);
 
-  --destructive: #d63b4b;
-  --destructive-muted: rgba(214, 59, 75, 0.16);
+  --cinema-blue: var(--palette-cinema-blue-500);
+  --cinema-blue-light: var(--palette-cinema-blue-300);
+  --cinema-blue-muted: rgba(83, 107, 128, 0.18);
+
+  --destructive: #d64550;
+  --destructive-muted: rgba(214, 69, 80, 0.16);
   --destructive-foreground: #ffffff;
 
   --success: #3ba776;
   --success-muted: rgba(59, 167, 118, 0.16);
   --success-foreground: #06180f;
 
-  --warning: #d99b38;
-  --warning-muted: rgba(217, 155, 56, 0.16);
+  --warning: #cf8e42;
+  --warning-muted: rgba(207, 142, 66, 0.16);
   --warning-foreground: #191003;
 
-  --info: #5d8bb8;
-  --info-muted: rgba(93, 139, 184, 0.16);
+  --info: var(--palette-cinema-blue-300);
+  --info-muted: rgba(83, 107, 128, 0.2);
   --info-foreground: #07131e;
 
-  --border: rgba(201, 162, 77, 0.16);
-  --border-subtle: rgba(245, 245, 245, 0.08);
-  --border-strong: rgba(201, 162, 77, 0.48);
+  /* Crisp neutral editorial hairlines — never gaudy coloured borders on every box */
+  --border: rgba(241, 238, 232, 0.11);
+  --border-subtle: rgba(241, 238, 232, 0.06);
+  --border-strong: rgba(185, 120, 77, 0.48);
 
-  --input: rgba(201, 162, 77, 0.2);
+  --input: rgba(241, 238, 232, 0.16);
   --input-background: var(--palette-surface-1);
-  --ring: var(--palette-gold-500);
+  --ring: var(--palette-copper-400);
 
   /* ------------------------------------------------------------------------
      3. TYPOGRAPHY TOKENS
@@ -93,7 +115,7 @@
   --font-mono-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
   /* ------------------------------------------------------------------------
-     4. SPACING & LAYOUT RHYTHM TOKENS
+     4. SPACING & EDITORIAL LAYOUT RHYTHM TOKENS
      ------------------------------------------------------------------------ */
   --space-2xs: 0.25rem;   /* 4px */
   --space-xs: 0.5rem;     /* 8px */
@@ -103,41 +125,41 @@
   --space-xl: 2rem;       /* 32px */
   --space-2xl: 3rem;      /* 48px */
   --space-3xl: 4.5rem;    /* 72px */
-  --space-4xl: 6rem;      /* 96px */
-  --space-5xl: 8rem;      /* 128px */
+  --space-4xl: 6.5rem;    /* 104px */
+  --space-5xl: 9rem;      /* 144px */
 
-  --section-py-sm: clamp(3rem, 5vw, 4.5rem);
-  --section-py-md: clamp(4.5rem, 8vw, 7rem);
-  --section-py-lg: clamp(6rem, 11vw, 9.5rem);
+  --section-py-sm: clamp(3.5rem, 6vw, 5.5rem);
+  --section-py-md: clamp(5.5rem, 9vw, 8.5rem);
+  --section-py-lg: clamp(7rem, 12vw, 11.5rem);
 
-  --container-gutter: clamp(1.25rem, 4vw, 3rem);
-  --container-narrow: 64rem;    /* 1024px */
-  --container-default: 87.5rem; /* 1400px */
-  --container-wide: 105rem;     /* 1680px */
+  --container-gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --container-narrow: 64rem;     /* 1024px */
+  --container-default: 90rem;    /* 1440px */
+  --container-wide: 107.5rem;    /* 1720px */
 
   /* ------------------------------------------------------------------------
-     5. RADIUS TOKENS (Machined Optical Chamfers)
+     5. RADIUS TOKENS (Architectural Cinema Edges — sharp & disciplined)
      ------------------------------------------------------------------------ */
   --radius-none: 0px;
   --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius: 6px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
-  --radius-xl: 14px;
-  --radius-2xl: 20px;
+  --radius-sm: 3px;
+  --radius: 4px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 10px;
+  --radius-2xl: 14px;
   --radius-full: 9999px;
 
   /* ------------------------------------------------------------------------
-     6. SHADOW & OPTICAL GLOW TOKENS
+     6. SHADOW & OPTICAL DEPTH TOKENS
      ------------------------------------------------------------------------ */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.52);
-  --shadow-md: 0 12px 30px -6px rgba(0, 0, 0, 0.7);
-  --shadow-lg: 0 24px 56px -12px rgba(0, 0, 0, 0.85);
-  --shadow-cinema: 0 32px 80px -16px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(201, 162, 77, 0.14);
-  --shadow-gold-glow: 0 0 28px -4px rgba(201, 162, 77, 0.28);
-  --shadow-gold-rim: inset 0 0 0 1px rgba(201, 162, 77, 0.22);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.55);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.58);
+  --shadow-md: 0 16px 36px -8px rgba(0, 0, 0, 0.75);
+  --shadow-lg: 0 28px 64px -14px rgba(0, 0, 0, 0.88);
+  --shadow-cinema: 0 36px 90px -18px rgba(0, 0, 0, 0.94), 0 0 0 1px rgba(241, 238, 232, 0.08);
+  --shadow-gold-glow: 0 0 30px -6px rgba(185, 120, 77, 0.32);
+  --shadow-gold-rim: inset 0 0 0 1px rgba(185, 120, 77, 0.25);
 
   /* ------------------------------------------------------------------------
      7. Z-INDEX STACKING TOKENS
@@ -154,7 +176,7 @@
   --z-grain: 90;
 
   /* ------------------------------------------------------------------------
-     8. MOTION DURATION & EASING TOKENS (Blueprint §5.1)
+     8. MOTION DURATION & EASING TOKENS
      ------------------------------------------------------------------------ */
   --duration-instant: 90ms;
   --duration-micro: 180ms;
@@ -179,9 +201,6 @@
 
 /* ==========================================================================
    TAILWIND CSS v4 @theme WIRING
-   Exposes semantic classes: bg-background, bg-surface-1, text-primary,
-   text-gold-400, border-border-strong, font-display, shadow-gold-glow,
-   ease-cinematic, duration-micro, z-modal, rounded-md, etc.
    ========================================================================== */
 @theme inline {
   /* Fonts */
@@ -198,6 +217,17 @@
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
   --color-surface-glass: var(--surface-glass);
+
+  /* Copper & Cinema Blue accents + backward-compatible gold aliases */
+  --color-copper-300: var(--palette-copper-300);
+  --color-copper-400: var(--palette-copper-400);
+  --color-copper-500: var(--palette-copper-500);
+  --color-copper-600: var(--palette-copper-600);
+  --color-copper-700: var(--palette-copper-700);
+
+  --color-cinema-blue: var(--cinema-blue);
+  --color-cinema-blue-light: var(--cinema-blue-light);
+  --color-cinema-blue-muted: var(--cinema-blue-muted);
 
   --color-gold-300: var(--palette-gold-300);
   --color-gold-400: var(--palette-gold-400);
@@ -283,7 +313,7 @@
   --transition-duration-reveal: var(--duration-reveal);
   --transition-duration-editorial: var(--duration-editorial);
 
-  /* Z-Index Utilities (z-behind, z-base, z-raised, z-sticky, z-nav, z-overlay, z-modal, z-popover, z-toast, z-grain) */
+  /* Z-Index Utilities */
   --z-index-behind: var(--z-behind);
   --z-index-base: var(--z-base);
   --z-index-raised: var(--z-raised);

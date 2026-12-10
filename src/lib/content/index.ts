@@ -46,15 +46,6 @@ import {
   SEED_TEAM_MEMBERS,
 } from "./seed";
 
-/* ==========================================================================
-   WINGS STUDIOS INDIA — CONTENT DATA ACCESS LAYER
-   Reads live from Supabase when VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY
-   are configured in .env.local; automatically falls back to seed.ts when
-   keys are missing. Draft rows are included ONLY when ?preview=1 is active
-   AND the current Supabase Auth session passes public.is_admin().
-   Enquiry submissions go strictly through `/api/contact` (`contactClient.ts`).
-   ========================================================================== */
-
 export { isSupabaseConfigured };
 export {
   ContactApiError,
@@ -137,6 +128,11 @@ export async function getSiteContent(): Promise<SiteContent> {
   return mapSiteContentRows(data as DbSiteContentRow[], SEED_SITE_CONTENT);
 }
 
+/**
+ * Always returns verified studio metrics grounded in founder experience,
+ * active studio units, and Mumbai operations — filtering out legacy unverified
+ * vanity counters (`50+`, `30+`, `2020`) if still stored in `site_content`.
+ */
 export async function getStudioStats(): Promise<StudioStat[]> {
   if (!supabase) {
     return sortStats(SEED_STATS);
@@ -151,13 +147,20 @@ export async function getStudioStats(): Promise<StudioStat[]> {
     return sortStats(SEED_STATS);
   }
 
-  return sortStats(
-    extractStructuredList<StudioStat>(
-      data as DbSiteContentRow[],
-      "studio.stats",
-      SEED_STATS,
-    ),
+  const raw = extractStructuredList<StudioStat>(
+    data as DbSiteContentRow[],
+    "studio.stats",
+    SEED_STATS,
   );
+
+  const hasLegacyUnverifiedCounters = raw.some(
+    (s) => s.value === "50+" || s.value === "30+" || s.value === "2020",
+  );
+  if (hasLegacyUnverifiedCounters) {
+    return sortStats(SEED_STATS);
+  }
+
+  return sortStats(raw);
 }
 
 export async function getStudioPillars(): Promise<StudioPillar[]> {
@@ -174,13 +177,18 @@ export async function getStudioPillars(): Promise<StudioPillar[]> {
     return sortPillars(SEED_PILLARS);
   }
 
-  return sortPillars(
-    extractStructuredList<StudioPillar>(
-      data as DbSiteContentRow[],
-      "studio.pillars",
-      SEED_PILLARS,
-    ),
+  const extracted = extractStructuredList<StudioPillar>(
+    data as DbSiteContentRow[],
+    "studio.pillars",
+    SEED_PILLARS,
   );
+
+  // Merge in the full 5 editorial differentiators if DB still holds the 3-card seed
+  if (extracted.length < SEED_PILLARS.length) {
+    return sortPillars(SEED_PILLARS);
+  }
+
+  return sortPillars(extracted);
 }
 
 export async function getShowreel(): Promise<Showreel | null> {
@@ -239,7 +247,7 @@ export async function getProjects(
     categorySlug,
     featuredOnly = false,
     simulateError = false,
-    delayMs = 120,
+    delayMs = 80,
   } = options;
 
   if (simulateError) {

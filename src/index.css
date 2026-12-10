@@ -37,13 +37,38 @@
   h3,
   h4 {
     font-family: var(--font-display-family);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.028em;
   }
 
   ::selection {
-    background-color: rgba(201, 162, 77, 0.3);
+    background-color: rgba(185, 120, 77, 0.32);
     color: var(--foreground);
   }
+}
+
+/* Oversized editorial display typography utilities */
+.text-editorial-hero {
+  font-size: clamp(2.85rem, 7.2vw, 6.8rem);
+  line-height: 0.94;
+  letter-spacing: -0.042em;
+}
+
+.text-editorial-statement {
+  font-size: clamp(2rem, 4.3vw, 4.15rem);
+  line-height: 1.05;
+  letter-spacing: -0.032em;
+}
+
+.text-editorial-chapter {
+  font-size: clamp(2.1rem, 4.6vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.text-editorial-poster {
+  font-size: clamp(1.85rem, 3.4vw, 3.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
 }
 
 .split-word {
@@ -83,15 +108,16 @@
   inset: -35%;
   width: 170%;
   height: 170%;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
-  opacity: 0.55;
-  animation: grain 7s steps(6) infinite;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  background-repeat: repeat;
+  opacity: 0.42;
   pointer-events: none;
   z-index: var(--z-raised);
 }
 
 .film-grain-subtle::before {
-  opacity: 0.35;
+  opacity: 0.32;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -117,7 +143,7 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(201, 162, 77, 0.09) 50%,
+    rgba(241, 238, 232, 0.06) 50%,
     transparent 100%
   );
   animation: shimmer-sweep 1.8s var(--ease-standard) infinite;
@@ -129,25 +155,7 @@
   }
 }
 
-@keyframes gradient {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-.animate-gradient {
-  animation: gradient 8s linear infinite;
-}
-
-/* Cinematic cursor (src/components/motion/CinematicCursor.tsx).
-   The native pointer is hidden ONLY while the custom cursor is active
-   (fine pointer + motion allowed); native text/media controls keep theirs. */
+/* Cinematic cursor (src/components/motion/CinematicCursor.tsx). */
 html.has-cinematic-cursor,
 html.has-cinematic-cursor * {
   cursor: none;

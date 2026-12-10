@@ -14,8 +14,8 @@ import {
   getSiteSettings,
   isCurrentSessionAdmin,
 } from "@/lib/content";
+import { SEED_SITE_CONTENT, SEED_SITE_SETTINGS } from "@/lib/content/seed";
 import type { SiteContent, SiteSettings } from "@/types/content";
-import { Skeleton } from "@/components/ui";
 import { CinematicCursor } from "@/components/motion/CinematicCursor";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { SiteFooter } from "./SiteFooter";
@@ -47,11 +47,6 @@ function scrollToHash(): boolean {
   return true;
 }
 
-/**
- * Back/forward: return to the remembered position, waiting (bounded) for
- * async page content to grow tall enough. New navigations: hash target or top.
- * Always instant — never smooth-scrolled across a route change.
- */
 function restoreScrollPosition(savedY: number | undefined) {
   if (savedY === undefined) {
     if (!scrollToHash()) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -77,7 +72,12 @@ export function PublicLayout() {
   const savedPositions = useRef(new Map<string, number>());
   const pendingRestore = useRef<number | undefined>(undefined);
   const [searchParams, setSearchParams] = useSearchParams();
-  const [siteState, setSiteState] = useState<SiteContextValue | null>(null);
+
+  // Instant first-frame paint with verified seed content; live Supabase overrides hydrate seamlessly.
+  const [siteState, setSiteState] = useState<SiteContextValue>(() => ({
+    settings: SEED_SITE_SETTINGS,
+    content: SEED_SITE_CONTENT,
+  }));
   const [adminPreviewActive, setAdminPreviewActive] = useState(false);
 
   const previewParam = searchParams.get("preview") === "1";
@@ -110,8 +110,6 @@ export function PublicLayout() {
     };
   }, [previewParam]);
 
-  // We restore scroll ourselves (after the exit fade), so stop the browser
-  // from jumping the outgoing page on back/forward.
   useEffect(() => {
     const previous = window.history.scrollRestoration;
     window.history.scrollRestoration = "manual";
@@ -120,8 +118,6 @@ export function PublicLayout() {
     };
   }, []);
 
-  // Remember the outgoing entry's position (the old page is still rendered
-  // while it fades out), and decide where the incoming page should land.
   useEffect(() => {
     if (previousKey.current !== location.key) {
       savedPositions.current.set(previousKey.current, window.scrollY);
@@ -130,7 +126,6 @@ export function PublicLayout() {
     pendingRestore.current =
       navigationType === "POP" ? savedPositions.current.get(location.key) : undefined;
 
-    // Same-page hash links scroll immediately; cross-route waits for onExitComplete.
     const samePage = previousPathname.current === location.pathname;
     previousPathname.current = location.pathname;
     if (samePage && location.hash) scrollToHash();
@@ -146,17 +141,6 @@ export function PublicLayout() {
     next.delete("preview");
     setSearchParams(next);
   };
-
-  if (!siteState) {
-    return (
-      <div className="min-h-screen bg-background text-foreground">
-        <div className="h-20 border-b border-border px-6 flex items-center justify-between">
-          <Skeleton className="h-8 w-40" />
-          <Skeleton className="h-8 w-64 hidden lg:block" />
-        </div>
-      </div>
-    );
-  }
 
   return (
     <SiteContext.Provider value={siteState}>

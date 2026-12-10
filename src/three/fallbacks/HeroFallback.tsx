@@ -4,50 +4,28 @@ import { cn } from "@/lib/utils";
 import { SmartImage } from "@/components/ui";
 
 /* ==========================================================================
-   HERO FALLBACK — static cinematic frame of the Anamorphic Optical Bench.
-   Used when WebGL is unavailable, on scene error / context loss, under
-   prefers-reduced-motion or Save-Data, and as the poster while the lazy
-   3D chunk downloads. Pure SVG/CSS: zero network cost, zero three.js.
-   Colours resolve from design tokens via CSS (not SVG attributes, which
-   cannot read custom properties). An optional CMS still layers on top.
+   HERO FALLBACK — Architectural Three-Quarter Cinema Camera Illustration
+   Renders instantaneously (0 KB network overhead) while the lazy 3D chunk
+   warms up, and serves as the permanent high-craft visual under
+   prefers-reduced-motion, Save-Data, or non-WebGL browsers.
    ========================================================================== */
 
 interface HeroFallbackProps {
-  /** Optional art-directed still (e.g. a render of Beat 1). */
   imageUrl?: string;
   className?: string;
 }
 
-const GOLD_300 = "var(--palette-gold-300)";
-const GOLD_400 = "var(--palette-gold-400)";
-const GOLD_500 = "var(--palette-gold-500)";
-const COOL = "var(--info)";
-const RING = "var(--palette-surface-3)";
+const COPPER = "var(--palette-copper-500)";
+const COPPER_LIGHT = "var(--palette-copper-300)";
+const BLUE = "var(--palette-cinema-blue-300)";
+const IVORY = "var(--palette-ink-100)";
+const STEEL = "var(--palette-ink-400)";
+const BODY = "var(--palette-surface-2)";
+const BARREL = "var(--palette-surface-1)";
 
 function stop(color: string, opacity: number): CSSProperties {
   return { stopColor: color, stopOpacity: opacity };
 }
-
-const IRIS_POINTS = Array.from({ length: 11 }, (_, i) => {
-  const angle = (i / 11) * Math.PI * 2 - Math.PI / 2;
-  return `${(Math.cos(angle) * 46).toFixed(1)},${(Math.sin(angle) * 46).toFixed(1)}`;
-}).join(" ");
-
-const THREADS = [
-  "M-760,-250 C-520,-210 -300,-60 -150,-12 S 60,8 380,-140",
-  "M-780,120 C-540,90 -310,40 -150,8 S 70,-4 380,140",
-  "M-720,-40 C-500,-30 -320,-14 -150,0 S 80,2 380,-40",
-  "M-700,300 C-480,220 -300,70 -150,20 S 60,-6 380,40",
-  "M-740,-330 C-500,-260 -320,-90 -150,-24 S 70,10 380,100",
-];
-
-const ELEMENTS = [
-  { x: -150, rx: 70, ry: 118, o: 0.35 },
-  { x: -82, rx: 64, ry: 98, o: 0.45 },
-  { x: -10, rx: 74, ry: 128, o: 0.55 },
-  { x: 52, rx: 78, ry: 138, o: 0.65 },
-  { x: 120, rx: 86, ry: 156, o: 0.9 },
-];
 
 export function HeroFallback({ imageUrl, className }: HeroFallbackProps) {
   return (
@@ -62,86 +40,87 @@ export function HeroFallback({ imageUrl, className }: HeroFallbackProps) {
         focusable="false"
       >
         <defs>
-          <radialGradient id="hero-fb-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" style={stop(GOLD_300, 0.5)} />
-            <stop offset="30%" style={stop(GOLD_500, 0.14)} />
-            <stop offset="100%" style={stop(GOLD_500, 0)} />
+          <radialGradient id="wsi-cam-stage" cx="68%" cy="48%" r="48%">
+            <stop offset="0%" style={stop(BLUE, 0.16)} />
+            <stop offset="45%" style={stop(COPPER, 0.06)} />
+            <stop offset="100%" style={stop("#08090b", 0)} />
           </radialGradient>
-          <linearGradient id="hero-fb-beam" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" style={stop(GOLD_300, 0.3)} />
-            <stop offset="100%" style={stop(GOLD_500, 0)} />
+          <linearGradient id="wsi-cam-body" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" style={stop("#232730", 0.96)} />
+            <stop offset="100%" style={stop("#101217", 0.98)} />
           </linearGradient>
-          <linearGradient id="hero-fb-thread" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" style={stop(COOL, 0)} />
-            <stop offset="45%" style={stop(COOL, 0.45)} />
-            <stop offset="60%" style={stop(GOLD_300, 0.7)} />
-            <stop offset="100%" style={stop(GOLD_500, 0.1)} />
+          <linearGradient id="wsi-cam-glass" x1="0.2" y1="0.1" x2="0.85" y2="0.9">
+            <stop offset="0%" style={stop(IVORY, 0.28)} />
+            <stop offset="38%" style={stop(BLUE, 0.34)} />
+            <stop offset="100%" style={stop("#0b131b", 0.92)} />
           </linearGradient>
-          <radialGradient id="hero-fb-glass" cx="40%" cy="35%" r="70%">
-            <stop offset="0%" style={stop("var(--palette-ink-100)", 0.1)} />
-            <stop offset="70%" style={stop(COOL, 0.04)} />
-            <stop offset="100%" style={stop("var(--palette-ink-100)", 0.12)} />
-          </radialGradient>
         </defs>
 
-        {/* Mobile: lens centred high above the copy · Desktop: right third. */}
-        <g className="[transform:translate(800px,280px)] md:[transform:translate(1090px,420px)]">
-          <ellipse rx="560" ry="300" fill="url(#hero-fb-glow)" />
-          <path d="M120,-70 L760,-260 L760,260 L120,70 Z" fill="url(#hero-fb-beam)" />
+        <rect width="1600" height="900" fill="url(#wsi-cam-stage)" />
 
-          {THREADS.map((d) => (
-            <path key={d} d={d} fill="none" stroke="url(#hero-fb-thread)" strokeWidth="1.2" />
+        {/* Architectural Cinema Camera Technical Silhouette (Desktop right, Mobile upper-center) */}
+        <g className="[transform:translate(800px,290px)_scale(0.72)] md:[transform:translate(1070px,455px)_scale(1.02)]">
+          {/* 15mm Twin Support Rods */}
+          <line x1="-310" y1="145" x2="180" y2="175" stroke="rgba(162,165,170,0.45)" strokeWidth="10" strokeLinecap="round" />
+          <line x1="-280" y1="162" x2="205" y2="192" stroke="rgba(162,165,170,0.3)" strokeWidth="10" strokeLinecap="round" />
+
+          {/* Rear V-Mount Battery Pack */}
+          <rect x="145" y="-105" width="115" height="225" rx="12" style={{ fill: BARREL, stroke: STEEL, strokeOpacity: 0.24 }} strokeWidth="1.5" />
+
+          {/* Main Modular Cinema Camera Body */}
+          <rect x="-55" y="-130" width="215" height="260" rx="16" fill="url(#wsi-cam-body)" style={{ stroke: IVORY, strokeOpacity: 0.18 }} strokeWidth="1.6" />
+
+          {/* Side Cooling Louvers */}
+          {[-72, -44, -16, 12, 40, 68].map((y) => (
+            <line key={y} x1="45" y1={y} x2="132" y2={y} style={{ stroke: STEEL, strokeOpacity: 0.28 }} strokeWidth="3" />
           ))}
 
-          {ELEMENTS.map((element) => (
-            <g key={element.x} transform={`translate(${element.x},0)`}>
-              <ellipse
-                rx={element.rx * 0.36}
-                ry={element.ry + 8}
-                fill="none"
-                strokeWidth="6"
-                style={{ stroke: RING }}
-              />
-              <ellipse
-                rx={element.rx * 0.32}
-                ry={element.ry}
-                fill="url(#hero-fb-glass)"
-                strokeWidth="1.4"
-                style={{ stroke: GOLD_500, strokeOpacity: element.o * 0.6 }}
-              />
-            </g>
-          ))}
+          {/* Operator Side SDI/LEMO Connectors & Copper REC Trigger */}
+          <circle cx="-12" cy="-58" r="10" style={{ fill: COPPER }} />
+          <circle cx="18" cy="-20" r="7" style={{ fill: STEEL, fillOpacity: 0.7 }} />
+          <circle cx="18" cy="10" r="7" style={{ fill: STEEL, fillOpacity: 0.7 }} />
+          <circle cx="18" cy="40" r="7" style={{ fill: STEEL, fillOpacity: 0.7 }} />
 
-          {/* 11-blade iris seen through the front glass */}
-          <g transform="translate(-40,0) scale(0.34,1)">
-            <polygon
-              points={IRIS_POINTS}
-              fill="none"
-              strokeWidth="2.4"
-              style={{ stroke: GOLD_400, strokeOpacity: 0.5 }}
-            />
+          {/* Top Cheeseplate Handle */}
+          <path
+            d="M-35,-130 L-35,-195 L125,-195 L125,-130 M-10,-195 L-10,-130 M95,-195 L95,-130"
+            fill="none"
+            style={{ stroke: STEEL, strokeOpacity: 0.42 }}
+            strokeWidth="18"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+
+          {/* 5" On-Camera Director's Monitor */}
+          <g transform="translate(-55,-248) rotate(-8)">
+            <rect x="-55" y="-42" width="120" height="74" rx="6" style={{ fill: BODY, stroke: IVORY, strokeOpacity: 0.26 }} strokeWidth="1.5" />
+            <rect x="-47" y="-34" width="104" height="58" rx="3" style={{ fill: "#101b24", stroke: BLUE, strokeOpacity: 0.35 }} strokeWidth="1" />
           </g>
 
-          {/* Anamorphic flare at the front element */}
-          <ellipse cx="128" rx="150" ry="20" style={{ fill: GOLD_300, fillOpacity: 0.16 }} />
-          <circle cx="128" r="7" style={{ fill: GOLD_300, fillOpacity: 0.85 }} />
+          {/* PL Mount Stainless Flange & Copper Witness Collar */}
+          <rect x="-92" y="-92" width="38" height="184" rx="4" style={{ fill: "#2a2f38", stroke: STEEL, strokeOpacity: 0.45 }} strokeWidth="1.5" />
+          <line x1="-92" y1="-88" x2="-92" y2="88" style={{ stroke: COPPER, strokeOpacity: 0.8 }} strokeWidth="3" />
 
-          {/* Floating 2.39:1 cinema gate, seen edge-on */}
-          <rect
-            x="300"
-            y="-150"
-            width="60"
-            height="300"
-            fill="none"
-            strokeWidth="1.2"
-            transform="skewY(-8)"
-            style={{ stroke: GOLD_500, strokeOpacity: 0.4 }}
-          />
+          {/* Prominent Cylindrical Master Prime Lens Barrel + 0.8-MOD Focus & Zoom Gear Rings */}
+          <rect x="-320" y="-102" width="228" height="204" rx="8" style={{ fill: "#0e1015", stroke: IVORY, strokeOpacity: 0.2 }} strokeWidth="1.5" />
+
+          {/* Zoom Gear Teeth Band */}
+          <rect x="-155" y="-108" width="34" height="216" rx="2" style={{ fill: "#1d2129", stroke: STEEL, strokeOpacity: 0.5 }} strokeWidth="1.2" />
+          {/* Copper Optical Index Ring */}
+          <line x1="-195" y1="-102" x2="-195" y2="102" style={{ stroke: COPPER_LIGHT, strokeOpacity: 0.85 }} strokeWidth="3" />
+          {/* Focus Gear Teeth Band */}
+          <rect x="-258" y="-112" width="44" height="224" rx="2" style={{ fill: "#1d2129", stroke: STEEL, strokeOpacity: 0.55 }} strokeWidth="1.2" />
+
+          {/* Front Ø114mm Cinema Hood & Multi-Coated Curved Objective Glass */}
+          <ellipse cx="-325" cy="0" rx="56" ry="114" style={{ fill: "#0b0d11", stroke: IVORY, strokeOpacity: 0.28 }} strokeWidth="2" />
+          <ellipse cx="-328" cy="0" rx="44" ry="96" fill="url(#wsi-cam-glass)" style={{ stroke: COPPER, strokeOpacity: 0.55 }} strokeWidth="1.5" />
+          {/* Specular optical highlight arc */}
+          <path d="M-344,-62 A34,76 0 0,0 -344,58" fill="none" style={{ stroke: IVORY, strokeOpacity: 0.45 }} strokeWidth="3" strokeLinecap="round" />
         </g>
 
-        {/* Widescreen letterbox rules */}
-        <line x1="0" y1="96" x2="1600" y2="96" style={{ stroke: GOLD_500, strokeOpacity: 0.08 }} />
-        <line x1="0" y1="804" x2="1600" y2="804" style={{ stroke: GOLD_500, strokeOpacity: 0.08 }} />
+        {/* Subtle 2.39:1 Frame Guide Hairlines */}
+        <line x1="0" y1="84" x2="1600" y2="84" style={{ stroke: IVORY, strokeOpacity: 0.05 }} />
+        <line x1="0" y1="816" x2="1600" y2="816" style={{ stroke: IVORY, strokeOpacity: 0.05 }} />
       </svg>
 
       {imageUrl ? (
@@ -155,7 +134,6 @@ export function HeroFallback({ imageUrl, className }: HeroFallbackProps) {
         />
       ) : null}
 
-      {/* .film-grain-subtle forces position: relative, so it fills via size-full as the last child. */}
       <div className="film-grain-subtle pointer-events-none size-full" />
     </div>
   );

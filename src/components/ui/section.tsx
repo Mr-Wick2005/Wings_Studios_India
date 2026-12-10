@@ -37,7 +37,7 @@ export interface SectionProps
     VariantProps<typeof sectionVariants> {
   as?: "section" | "div" | "aside";
   grain?: boolean;
-  /** Opt into the shared GSAP scroll reveal (useScrollReveals). Default true. */
+  /** Explicit opt-in for inner reveal blocks; root sections stay visible so fast scrolling never blanks out. */
   reveal?: boolean;
 }
 
@@ -49,7 +49,7 @@ const Section = React.forwardRef<HTMLElement, SectionProps>(
       tone,
       divider,
       grain = false,
-      reveal = true,
+      reveal = false,
       className,
       children,
       ...props

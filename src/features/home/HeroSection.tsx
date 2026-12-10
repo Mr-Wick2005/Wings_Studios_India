@@ -10,33 +10,26 @@ import {
   type ReactNode,
 } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowDownRight, ArrowRight, Play } from "lucide-react";
 
-// Type-only import: erased at build time, so three.js stays out of this chunk.
 import type { HeroScrollState, QualityTier } from "@/three/HeroScene";
 import { HeroFallback } from "@/three/fallbacks/HeroFallback";
-import { Badge, Button, Container, Heading } from "@/components/ui";
+import { Button, Container } from "@/components/ui";
 import { loadGsap } from "@/lib/motion/gsap";
 import { cn } from "@/lib/utils";
 import type { SiteContent, SiteSettings } from "@/types/content";
 
 /* ==========================================================================
-   HOME HERO — HTML headline + CTA render immediately; the R3F optical world
-   is capability-gated and lazy-loaded behind it on idle.
-
-   Layout modes
-   - immersive: tall scroll runway with a sticky 100svh stage; GSAP writes
-     scroll progress into a ref read by the 3D camera rig (no re-renders).
-     GSAP itself is dynamically imported so it never weighs on first paint.
-   - static: reduced motion, Save-Data, or no WebGL → plain 100svh hero with
-     HeroFallback. Runtime failures (error, context loss, perf floor) swap in
-     HeroFallback but keep the runway so the page never jumps mid-scroll.
+   SECTION 01 — CINEMATIC HERO
+   - Full-screen immersive Studio Cinema Camera experience (lazy R3F stage)
+   - Oversized architectural display typography ("STORIES MADE TO MOVE.")
+   - Synchronized 4-beat scroll choreography & camera focus-pull sequence
+   - Instant HTML copy + CTAs on first paint; graceful static fallback
    ========================================================================== */
 
 const HeroScene = lazy(() => import("@/three/HeroScene"));
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-/** Header is sticky `h-20`; the stage pins directly beneath it. */
 const STAGE_START = "top 80px";
 
 type LayoutMode = "pending" | "webgl" | "static";
@@ -52,7 +45,6 @@ function prefersStaticHero(): boolean {
   return window.matchMedia(REDUCED_MOTION_QUERY).matches || nav.connection?.saveData === true;
 }
 
-/** Returns null when WebGL is unavailable; otherwise a quality tier. */
 function detectQualityTier(): QualityTier | null {
   let gl: WebGLRenderingContext | WebGL2RenderingContext | null = null;
   try {
@@ -71,12 +63,10 @@ function detectQualityTier(): QualityTier | null {
 
   const nav = navigator as NavigatorWithHints;
   const cores = nav.hardwareConcurrency || 4;
-  const memory = nav.deviceMemory; // undefined on Safari/Firefox
+  const memory = nav.deviceMemory;
   const coarse = window.matchMedia("(pointer: coarse)").matches;
   const narrow = window.innerWidth < 768;
   const software = /swiftshader|llvmpipe|software|basic render/i.test(renderer);
-  // Integrated / mobile GPUs measured ~18 fps on the transmission + bloom tier
-  // (Intel UHD @ 1080p), so they top out at medium regardless of CPU/RAM.
   const integrated = /intel|uhd|iris|hd graphics|mali|adreno|powervr|apple gpu/i.test(renderer);
 
   if (software || !isWebGL2 || cores <= 2 || (memory !== undefined && memory <= 2)) return "low";
@@ -119,21 +109,20 @@ class SceneErrorBoundary extends Component<SceneErrorBoundaryProps, { failed: bo
 }
 
 interface BeatCaption {
+  index: string;
   label: string;
   body: string;
 }
 
-/** Scroll-progress [in, out] windows for the Beat 2–4 captions. */
 const CAPTION_WINDOWS: Array<[number, number]> = [
-  [0.26, 0.48],
-  [0.52, 0.72],
-  [0.76, 0.93],
+  [0.27, 0.49],
+  [0.54, 0.75],
+  [0.80, 0.95],
 ];
 
 interface HeroSectionProps {
   content: SiteContent;
   settings: SiteSettings;
-  /** Opens the showreel modal; when omitted the primary CTA routes to /contact. */
   onPlayReel?: () => void;
 }
 
@@ -141,6 +130,7 @@ export function HeroSection({ content, settings, onPlayReel }: HeroSectionProps)
   const trackRef = useRef<HTMLElement>(null);
   const sceneLayerRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLSpanElement>(null);
   const captionRefs = useRef<Array<HTMLDivElement | null>>([]);
   const scrollState = useRef<HeroScrollState>({ progress: 0 });
 
@@ -160,25 +150,39 @@ export function HeroSection({ content, settings, onPlayReel }: HeroSectionProps)
   const immersive = mode !== "static";
   const showScene = mode === "webgl" && tier !== null && !sceneFailed;
 
-  const headline = content["home.hero.headline"] || settings.tagline;
+  const rawHeadline = content["home.hero.headline"] || "Stories Made to Move.";
+  // Favor crisp editorial statement even if legacy DB still stores the long old sentence
+  const displayHeadline =
+    rawHeadline.length > 36 ? "Stories Made to Move." : rawHeadline;
+
+  const subcopy =
+    content["home.hero.subcopy"] ||
+    "Mumbai film and digital production house uniting principal cinematography, VFX compositing, editorial craft, and AI-assisted visual planning.";
+
   const captions: BeatCaption[] = [
     {
-      label: content["home.hero.beat2.label"] || "01 // Concept & AI Previsualization",
+      index: "01",
+      label: content["home.hero.beat2.label"] || "Pre-Production & AI Previs",
       body:
         content["home.hero.beat2.body"] ||
-        "Raw ideas refracted into shot-accurate visual blueprints.",
+        "Scripts refracted into lens-accurate visual blueprints before the crew steps on set.",
     },
     {
-      label: content["home.hero.beat3.label"] || "02 // Principal Photography & VFX Craft",
-      body: content["home.hero.beat3.body"] || "Studio-grade discipline across every frame.",
+      index: "02",
+      label: content["home.hero.beat3.label"] || "Principal Cinematography",
+      body:
+        content["home.hero.beat3.body"] ||
+        "Large-format camera packages, sculpted lighting, and disciplined Mumbai floor execution.",
     },
     {
-      label: content["home.hero.beat4.label"] || "03 // Delivery",
-      body: content["home.hero.beat4.body"] || "From Mumbai to screens worldwide.",
+      index: "03",
+      label: content["home.hero.beat4.label"] || "Editorial, VFX & Master Grade",
+      body:
+        content["home.hero.beat4.body"] ||
+        "In-house compositing, calibrated colour finishing, and theatrical/OTT delivery.",
     },
   ];
 
-  /* Reduced-motion can flip at runtime → collapse to the static hero. */
   useEffect(() => {
     const query = window.matchMedia(REDUCED_MOTION_QUERY);
     const handleChange = () => {
@@ -188,7 +192,6 @@ export function HeroSection({ content, settings, onPlayReel }: HeroSectionProps)
     return () => query.removeEventListener("change", handleChange);
   }, []);
 
-  /* Probe WebGL + pick a tier on idle, after the HTML hero has painted. */
   useEffect(() => {
     if (mode !== "pending") return;
     const run = () => {
@@ -201,19 +204,18 @@ export function HeroSection({ content, settings, onPlayReel }: HeroSectionProps)
       setMode("webgl");
     };
     if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(run, { timeout: 1200 });
+      const id = window.requestIdleCallback(run, { timeout: 900 });
       return () => window.cancelIdleCallback(id);
     }
-    const id = window.setTimeout(run, 250);
+    const id = window.setTimeout(run, 180);
     return () => window.clearTimeout(id);
   }, [mode]);
 
-  /* Pause rendering when the hero is off-screen or the tab is hidden. */
   useEffect(() => {
     const track = trackRef.current;
     if (!track || !immersive) return;
     const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
-      rootMargin: "64px 0px",
+      rootMargin: "96px 0px",
     });
     observer.observe(track);
     return () => observer.disconnect();
@@ -225,8 +227,6 @@ export function HeroSection({ content, settings, onPlayReel }: HeroSectionProps)
     return () => document.removeEventListener("visibilitychange", handleVisibility);
   }, []);
 
-  /* Scroll choreography: progress ref for the camera + scrubbed HTML beats.
-     Progressive enhancement — if GSAP fails to load, the hero stays static. */
   useEffect(() => {
     const track = trackRef.current;
     if (!track || !immersive) return;
@@ -246,6 +246,9 @@ export function HeroSection({ content, settings, onPlayReel }: HeroSectionProps)
             end: "bottom bottom",
             onUpdate: (self) => {
               scrollState.current.progress = self.progress;
+              if (progressBarRef.current) {
+                progressBarRef.current.style.transform = `scaleX(${self.progress.toFixed(3)})`;
+              }
             },
             onRefresh: (self) => {
               scrollState.current.progress = self.progress;
@@ -255,18 +258,27 @@ export function HeroSection({ content, settings, onPlayReel }: HeroSectionProps)
           mm.add("(prefers-reduced-motion: no-preference)", () => {
             const timeline = gsap.timeline({
               defaults: { ease: "none" },
-              scrollTrigger: { trigger: track, start: STAGE_START, end: "bottom bottom", scrub: 0.6 },
+              scrollTrigger: {
+                trigger: track,
+                start: STAGE_START,
+                end: "bottom bottom",
+                scrub: 0.5,
+              },
             });
-            // Opacity/transform only: the headline stays in the accessibility tree.
-            timeline.to(headlineRef.current, { opacity: 0, y: -40, duration: 0.08 }, 0.2);
+            timeline.to(headlineRef.current, { opacity: 0, y: -36, duration: 0.08 }, 0.21);
             CAPTION_WINDOWS.forEach(([enter, exit], index) => {
               const element = captionRefs.current[index];
               if (!element) return;
-              timeline.fromTo(element, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.05 }, enter);
-              timeline.to(element, { opacity: 0, y: -24, duration: 0.05 }, exit);
+              timeline.fromTo(
+                element,
+                { opacity: 0, y: 22 },
+                { opacity: 1, y: 0, duration: 0.05 },
+                enter,
+              );
+              timeline.to(element, { opacity: 0, y: -22, duration: 0.05 }, exit);
             });
-            timeline.to(sceneLayerRef.current, { opacity: 0.35, duration: 0.08 }, 0.92);
-            timeline.set({}, {}, 1); // pin timeline length to 1 → positions are progress values
+            timeline.to(sceneLayerRef.current, { opacity: 0.32, duration: 0.08 }, 0.92);
+            timeline.set({}, {}, 1);
           });
         }, track);
 
@@ -275,9 +287,7 @@ export function HeroSection({ content, settings, onPlayReel }: HeroSectionProps)
           ctx.revert();
         };
       })
-      .catch(() => {
-        // Choreography is optional; headline + CTA remain fully usable.
-      });
+      .catch(() => undefined);
 
     return () => {
       disposed = true;
@@ -297,7 +307,7 @@ export function HeroSection({ content, settings, onPlayReel }: HeroSectionProps)
       aria-labelledby="home-hero-heading"
       className={cn(
         "relative border-b border-border bg-obsidian",
-        immersive && "h-[220svh] md:h-[320svh]",
+        immersive && "h-[195svh] md:h-[250svh]",
       )}
     >
       <div
@@ -306,7 +316,7 @@ export function HeroSection({ content, settings, onPlayReel }: HeroSectionProps)
           immersive ? "sticky top-20 h-[calc(100svh-5rem)]" : "min-h-[calc(100svh-5rem)]",
         )}
       >
-        {/* Visual layer — decorative, never intercepts pointer/touch/scroll. */}
+        {/* 3D Cinema Camera Stage */}
         <div ref={sceneLayerRef} aria-hidden="true" className="pointer-events-none absolute inset-0">
           {(posterVisible || !showScene) && (
             <HeroFallback imageUrl={content["home.hero.fallbackImage"]} />
@@ -335,93 +345,117 @@ export function HeroSection({ content, settings, onPlayReel }: HeroSectionProps)
           )}
         </div>
 
-        {/* Legibility scrims: left-weighted on desktop, bottom-weighted on mobile. */}
+        {/* Directional Contrast Vignettes — protects typography legibility while keeping the right 60% camera stage crystal clear */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 hidden w-3/4 bg-gradient-to-r from-obsidian/90 via-obsidian/55 to-transparent md:block"
+          className="pointer-events-none absolute inset-y-0 left-0 hidden w-[56%] bg-gradient-to-r from-obsidian via-obsidian/75 to-transparent md:block"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-obsidian via-obsidian/80 to-transparent md:hidden"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[66%] bg-gradient-to-t from-obsidian via-obsidian/85 to-transparent md:hidden"
         />
 
+        {/* Top Frame Technical Slate Metadata */}
+        <Container className="pointer-events-none absolute inset-x-0 top-5 z-raised hidden items-center justify-between font-mono text-[11px] tracking-[0.16em] text-ink-muted uppercase md:flex">
+          <div className="flex items-center gap-3">
+            <span className="inline-block size-2 rounded-full bg-primary" />
+            <span>{settings.studioName} // {settings.city}</span>
+          </div>
+          <div className="flex items-center gap-6">
+            <span>ANDHERI EAST · FLOOR &amp; POST SUITE</span>
+            <span>ASPECT 2.39:1</span>
+          </div>
+        </Container>
+
+        {/* Main Editorial Content Layer */}
         <Container
           className={cn(
-            "relative z-raised flex flex-col justify-end gap-7 pb-10 pt-24 sm:pb-14 md:justify-center md:pb-16 md:pt-16",
+            "relative z-raised flex flex-col justify-end gap-8 pb-10 pt-24 sm:pb-12 md:justify-between md:pb-12 md:pt-20",
             immersive ? "h-full" : "min-h-[calc(100svh-5rem)]",
           )}
         >
-          <div className="grid max-w-3xl">
-            <div ref={headlineRef} className="flex flex-col items-start gap-5 [grid-area:1/1]">
-              {settings.availabilityBadge && (
-                <Badge variant="gold" dot>
-                  {settings.availabilityBadge}
-                </Badge>
-              )}
-              <Heading
-                as="h1"
+          <div className="hidden md:block" />
+
+          <div className="grid max-w-2xl">
+            <div ref={headlineRef} className="flex flex-col items-start gap-6 [grid-area:1/1]">
+              <p className="font-mono text-xs tracking-[0.18em] text-cinema-blue-light uppercase">
+                Film · Cinematography · VFX · AI Previs
+              </p>
+
+              <h1
                 id="home-hero-heading"
-                size="display-xl"
-                eyebrow={content["home.hero.eyebrow"]}
-                lead={content["home.hero.subcopy"]}
-                className="text-balance"
+                className="font-display text-editorial-hero font-semibold text-foreground text-balance"
               >
-                {headline}
-              </Heading>
+                {displayHeadline}
+              </h1>
+
+              <p className="max-w-[50ch] font-sans text-base sm:text-lg leading-relaxed text-ink-secondary">
+                {subcopy}
+              </p>
             </div>
 
             {immersive &&
               captions.map((caption, index) => (
                 <div
-                  key={caption.label}
+                  key={caption.index}
                   ref={(node) => {
                     captionRefs.current[index] = node;
                   }}
-                  className="flex max-w-xl flex-col gap-3 self-end opacity-0 [grid-area:1/1]"
+                  className="pointer-events-none flex max-w-lg flex-col gap-3 self-center opacity-0 [grid-area:1/1]"
                 >
-                  <span className="font-mono text-xs uppercase tracking-[0.14em] text-primary">
-                    {caption.label}
-                  </span>
-                  <p className="text-balance font-display text-2xl font-medium leading-[1.18] text-foreground sm:text-3xl lg:text-4xl">
+                  <div className="flex items-center gap-3 font-mono text-xs tracking-[0.16em] text-primary uppercase">
+                    <span>STAGE {caption.index}</span>
+                    <span className="h-px w-8 bg-primary/60" />
+                    <span className="text-ink-muted">{caption.label}</span>
+                  </div>
+                  <p className="font-display text-2xl font-medium leading-[1.14] tracking-[-0.025em] text-foreground sm:text-3xl lg:text-4xl text-balance">
                     {caption.body}
                   </p>
                 </div>
               ))}
           </div>
 
-          {/* CTAs are never scroll-animated: always visible and reachable. */}
-          <div className="flex flex-wrap items-center gap-3.5">
-            {onPlayReel ? (
-              <Button variant="primary" size="lg" magnetic onClick={onPlayReel}>
-                <Play />
-                {content["home.hero.primaryCta"] || "Watch Showreel"}
-              </Button>
-            ) : (
-              <Button variant="primary" size="lg" magnetic asChild>
-                <Link to="/contact">
-                  {content["home.hero.contactCta"] || "Start a Project"}
-                  <ArrowRight />
+          {/* Bottom Bar: Always-reachable CTAs + Scroll Choreography Progress */}
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-wrap items-center gap-3.5">
+              {onPlayReel ? (
+                <Button variant="primary" size="lg" magnetic onClick={onPlayReel}>
+                  <Play className="fill-current" />
+                  {content["home.hero.primaryCta"] || "Watch Showreel"}
+                </Button>
+              ) : (
+                <Button variant="primary" size="lg" magnetic asChild>
+                  <Link to="/contact">
+                    Start a Project
+                    <ArrowRight />
+                  </Link>
+                </Button>
+              )}
+
+              <Button variant="outline" size="lg" asChild>
+                <Link to="/work">
+                  {content["home.hero.secondaryCta"] || "Explore Work"}
+                  <ArrowDownRight />
                 </Link>
               </Button>
+            </div>
+
+            {immersive && (
+              <div
+                aria-hidden="true"
+                className="hidden flex-col items-end gap-2 font-mono text-[11px] tracking-[0.18em] text-ink-muted uppercase md:flex"
+              >
+                <span>Scroll camera sequence</span>
+                <div className="h-px w-36 overflow-hidden bg-border">
+                  <span
+                    ref={progressBarRef}
+                    className="block h-full w-full origin-left scale-x-0 bg-primary transition-transform duration-instant"
+                  />
+                </div>
+              </div>
             )}
-            <Button variant="outline" size="lg" asChild>
-              <Link to="/work">
-                {content["home.hero.secondaryCta"] || "Explore Selected Work"}
-                <ArrowRight />
-              </Link>
-            </Button>
           </div>
         </Container>
-
-        {immersive && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-6 right-6 z-raised hidden items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted md:flex"
-          >
-            <span className="h-px w-10 bg-primary/60" />
-            Scroll to explore
-          </div>
-        )}
       </div>
     </section>
   );

@@ -1,13 +1,12 @@
-import { useState } from "react";
 import type { Showreel } from "@/types/content";
 import {
-  MediaPlaceholder,
   Modal,
   ModalContent,
   ModalDescription,
   ModalHeader,
   ModalTitle,
 } from "@/components/ui";
+import { CinemaVideoPlayer } from "./CinemaVideoPlayer";
 
 interface ShowreelModalProps {
   showreel: Showreel | null;
@@ -20,38 +19,29 @@ export function ShowreelModal({
   open,
   onOpenChange,
 }: ShowreelModalProps) {
-  const [videoError, setVideoError] = useState(false);
-
   if (!showreel) return null;
-
-  const hasVideo = Boolean(showreel.videoUrl?.trim()) && !videoError;
 
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
       <ModalContent size="cinema">
-        <ModalHeader className="px-2 pt-1">
-          <ModalTitle>{showreel.title}</ModalTitle>
-          <ModalDescription>
+        <ModalHeader className="px-1 pt-1">
+          <ModalTitle className="font-display tracking-[-0.02em]">
+            {showreel.title}
+          </ModalTitle>
+          <ModalDescription className="font-mono text-xs tracking-[0.06em] text-ink-muted">
             {showreel.caption} · {showreel.duration} · {showreel.year}
           </ModalDescription>
         </ModalHeader>
 
-        <div className="overflow-hidden rounded-sm border border-border bg-obsidian">
-          {hasVideo ? (
-            <video
+        <div className="overflow-hidden border border-border bg-obsidian-deep">
+          {open && (
+            <CinemaVideoPlayer
               key={showreel.videoUrl}
               src={showreel.videoUrl}
-              poster={showreel.posterUrl || undefined}
-              controls
-              autoPlay
-              playsInline
-              onError={() => setVideoError(true)}
-              className="aspect-video w-full bg-obsidian object-cover"
-            />
-          ) : (
-            <MediaPlaceholder
+              poster={showreel.posterUrl}
+              title={showreel.title}
               aspectRatio={showreel.aspectRatio}
-              label="Showreel stream coming soon"
+              startPlayingWithSound
             />
           )}
         </div>

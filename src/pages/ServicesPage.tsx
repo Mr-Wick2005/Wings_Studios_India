@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { getServices } from "@/lib/content";
 import type { Service } from "@/types/content";
@@ -8,13 +8,10 @@ import { useSiteContext } from "@/components/layout/PublicLayout";
 import { EnquiryCtaSection } from "@/components/blocks/EnquiryCtaSection";
 import {
   Button,
-  Card,
   Container,
-  Heading,
   Section,
   Skeleton,
   SmartImage,
-  Tag,
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +20,7 @@ export default function ServicesPage() {
   const [services, setServices] = useState<Service[] | null>(null);
 
   useEffect(() => {
-    document.title = `Services — ${settings.studioName}`;
+    document.title = `Capabilities — ${settings.studioName}`;
   }, [settings.studioName]);
 
   useEffect(() => {
@@ -38,30 +35,34 @@ export default function ServicesPage() {
 
   return (
     <>
-      {/* Header */}
-      <Section spacing="md" tone="gradient" divider="bottom" grain>
-        <Container className="flex flex-col gap-8">
-          <Heading
-            as="h1"
-            size="display-lg"
-            eyebrow={content["services.eyebrow"]}
-            lead={content["services.subcopy"]}
-          >
-            {content["services.headline"] || "End-to-End Production"}
-          </Heading>
+      {/* Editorial Header */}
+      <Section spacing="md" tone="obsidian" divider="bottom" grain>
+        <Container className="flex flex-col gap-10">
+          <div className="flex flex-col gap-4 max-w-3xl">
+            <span className="font-mono text-xs tracking-[0.18em] text-primary uppercase">
+              {content["services.eyebrow"] || "Our Capabilities"} // Mumbai
+            </span>
+            <h1 className="font-display text-editorial-hero font-semibold text-foreground">
+              {content["services.headline"] || "End-to-End Film Production"}
+            </h1>
+            <p className="max-w-[60ch] font-sans text-base sm:text-lg leading-relaxed text-ink-secondary">
+              {content["services.subcopy"] ||
+                "From concept treatments and AI previsualization to principal photography, VFX compositing, colour grading, and final master delivery."}
+            </p>
+          </div>
 
           {services && services.length > 0 && (
             <nav
               aria-label="Service units"
-              className="flex flex-wrap items-center gap-2 pt-2"
+              className="flex flex-wrap items-center gap-3 border-t border-border pt-6"
             >
               {services.map((srv) => (
                 <a
                   key={srv.id}
                   href={`#${srv.slug}`}
-                  className="inline-flex items-center gap-2 rounded-xs border border-border bg-surface-1 px-3 py-1.5 font-sans text-xs font-medium text-ink-secondary transition-colors duration-micro hover:border-border-strong hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex items-center gap-2.5 border border-border bg-surface-1 px-4 py-2 font-mono text-xs tracking-[0.14em] text-ink-secondary uppercase transition-colors hover:border-primary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span className="font-mono text-primary">{srv.number}</span>
+                  <span className="text-primary">{srv.number}</span>
                   <span>{srv.title}</span>
                 </a>
               ))}
@@ -70,92 +71,84 @@ export default function ServicesPage() {
         </Container>
       </Section>
 
-      {/* Service Chapters */}
+      {/* Editorial Capability Chapters */}
       {!services ? (
         <Section spacing="md">
-          <Container className="flex flex-col gap-8">
-            <Skeleton className="h-72 w-full" />
-            <Skeleton className="h-72 w-full" />
+          <Container className="flex flex-col gap-10">
+            <Skeleton className="h-80 w-full" />
+            <Skeleton className="h-80 w-full" />
           </Container>
         </Section>
       ) : (
         services.length > 0 && (
-          <Section spacing="md" tone="obsidian" divider="bottom">
-            <Container className="flex flex-col gap-16 lg:gap-24">
+          <Section spacing="lg" tone="obsidian" divider="bottom">
+            <Container className="divide-y divide-border">
               {services.map((service, index) => {
                 const isReversed = index % 2 === 1;
                 return (
                   <article
                     key={service.id}
                     id={service.slug}
-                    className="scroll-mt-28 grid gap-8 lg:grid-cols-12 lg:items-center"
+                    className={cn(
+                      "scroll-mt-28 grid gap-10 lg:grid-cols-12 lg:items-center",
+                      index === 0 ? "pb-16 lg:pb-24" : "py-16 lg:py-24",
+                    )}
                   >
                     <div
                       className={cn(
-                        "lg:col-span-6",
+                        "lg:col-span-6 overflow-hidden border border-border bg-surface-1",
                         isReversed && "lg:order-2",
                       )}
                     >
-                      <Card variant="framed" className="overflow-hidden p-2">
-                        <SmartImage
-                          src={service.coverImage}
-                          alt={service.title}
-                          aspectRatio="16/9"
-                          priority={index === 0}
-                          placeholderLabel="Service still coming soon"
-                        />
-                      </Card>
+                      <SmartImage
+                        src={service.coverImage}
+                        alt={service.title}
+                        aspectRatio="4/3"
+                        priority={index === 0}
+                      />
                     </div>
 
                     <div
                       className={cn(
-                        "lg:col-span-6 flex flex-col items-start gap-5",
-                        isReversed && "lg:order-1",
+                        "lg:col-span-6 flex flex-col items-start gap-6",
+                        isReversed ? "lg:order-1 lg:pr-10" : "lg:pl-10",
                       )}
                     >
-                      <Tag variant="gold" mono>
-                        UNIT {service.number}
-                      </Tag>
+                      <span className="font-mono text-xs tracking-[0.18em] text-primary uppercase">
+                        UNIT {service.number} // WINGS STUDIOS
+                      </span>
 
-                      <Heading
-                        as="h2"
-                        size="h1"
-                        lead={service.description}
-                      >
+                      <h2 className="font-display text-editorial-chapter font-semibold text-foreground">
                         {service.title}
-                      </Heading>
+                      </h2>
+
+                      <p className="max-w-[56ch] font-sans text-base sm:text-lg leading-relaxed text-ink-secondary">
+                        {service.description}
+                      </p>
 
                       {service.deliverables.length > 0 && (
-                        <ul className="grid sm:grid-cols-2 gap-3 w-full border-t border-border-subtle pt-4">
+                        <ul className="grid w-full gap-3 border-t border-border pt-5 sm:grid-cols-2">
                           {service.deliverables.map((item) => (
                             <li
                               key={item}
-                              className="flex items-start gap-2 font-sans text-sm text-ink-secondary"
+                              className="flex items-center gap-2.5 font-sans text-sm text-foreground/90"
                             >
-                              <CheckCircle2 className="size-4 shrink-0 text-primary mt-0.5" />
+                              <span
+                                aria-hidden="true"
+                                className="size-1.5 shrink-0 rounded-full bg-primary"
+                              />
                               <span>{item}</span>
                             </li>
                           ))}
                         </ul>
                       )}
 
-                      {service.workflowHighlights &&
-                        service.workflowHighlights.length > 0 && (
-                          <div className="flex flex-wrap gap-2 pt-1">
-                            {service.workflowHighlights.map((hl) => (
-                              <Tag key={hl} variant="muted">
-                                {hl}
-                              </Tag>
-                            ))}
-                          </div>
-                        )}
-
                       <div className="pt-2">
                         <Button variant="outline" asChild>
                           <Link
                             to={`/contact?service=${encodeURIComponent(service.title)}`}
                           >
-                            Scope {service.title}
+                            Commission {service.title}
                             <ArrowRight />
                           </Link>
                         </Button>
@@ -169,53 +162,53 @@ export default function ServicesPage() {
         )
       )}
 
-      {/* AI-Assisted Filmmaking Editorial Architecture */}
+      {/* Hybrid AI-Assisted Filmmaking & Engagement Architecture */}
       {content["services.ai.headline"] && (
-        <Section spacing="md" tone="elevated">
-          <Container>
-            <Card variant="framed" className="p-6 sm:p-10 lg:p-12">
-              <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-                <div className="lg:col-span-7 flex flex-col items-start gap-4">
-                  <div className="inline-flex items-center gap-2 text-primary text-xs font-medium tracking-[0.12em] uppercase">
-                    <Sparkles className="size-4" />
-                    <span>{content["services.ai.eyebrow"] || "Hybrid Pipeline"}</span>
-                  </div>
-                  <Heading
-                    as="h2"
-                    size="h1"
-                    lead={content["services.ai.body"]}
-                  >
-                    {content["services.ai.headline"]}
-                  </Heading>
-                </div>
+        <Section spacing="lg" tone="elevated" divider="bottom">
+          <Container className="grid gap-12 lg:grid-cols-12 lg:items-start">
+            <div className="lg:col-span-7 flex flex-col gap-5">
+              <span className="font-mono text-xs tracking-[0.18em] text-cinema-blue-light uppercase">
+                {content["services.ai.eyebrow"] || "Hybrid Filmmaking"}
+              </span>
+              <h2 className="font-display text-editorial-statement font-semibold text-foreground text-balance">
+                {content["services.ai.headline"]}
+              </h2>
+              <p className="max-w-[58ch] font-sans text-base sm:text-lg leading-relaxed text-ink-secondary">
+                {content["services.ai.body"]}
+              </p>
+            </div>
 
-                <div className="lg:col-span-5 flex flex-col gap-3 rounded-sm border border-border bg-obsidian p-6">
-                  <span className="font-mono text-xs text-primary uppercase">
-                    Engagement Models
+            <div className="lg:col-span-5 border-t border-border pt-6 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+              <span className="font-mono text-xs tracking-[0.18em] text-primary uppercase block mb-5">
+                Engagement Models
+              </span>
+              <div className="divide-y divide-border-subtle">
+                <div className="pb-4">
+                  <strong className="font-display text-lg font-medium text-foreground block">
+                    01 · Turnkey Film &amp; Series Production
+                  </strong>
+                  <span className="font-sans text-sm text-ink-secondary">
+                    Script development through final graded broadcast/OTT master.
                   </span>
-                  <div className="flex flex-col gap-3 text-sm text-ink-secondary">
-                    <div className="border-b border-border-subtle pb-2.5">
-                      <strong className="text-foreground block font-display">
-                        Turnkey Film & Series Production
-                      </strong>
-                      Concept through final graded master.
-                    </div>
-                    <div className="border-b border-border-subtle pb-2.5">
-                      <strong className="text-foreground block font-display">
-                        Line Production & Mumbai Set Partner
-                      </strong>
-                      Crew, studio floor, camera packages, and local execution.
-                    </div>
-                    <div>
-                      <strong className="text-foreground block font-display">
-                        Post-Production, VFX & AI Previs Unit
-                      </strong>
-                      Dedicated editorial, compositing, or pre-shoot animatics.
-                    </div>
-                  </div>
+                </div>
+                <div className="py-4">
+                  <strong className="font-display text-lg font-medium text-foreground block">
+                    02 · Mumbai Line Production &amp; Floor Partner
+                  </strong>
+                  <span className="font-sans text-sm text-ink-secondary">
+                    Crew, cinema camera packages, lighting grip, and local execution.
+                  </span>
+                </div>
+                <div className="pt-4">
+                  <strong className="font-display text-lg font-medium text-foreground block">
+                    03 · Dedicated Post, VFX &amp; AI Previs Unit
+                  </strong>
+                  <span className="font-sans text-sm text-ink-secondary">
+                    Editorial, compositing, colour finishing, or pre-shoot animatics.
+                  </span>
                 </div>
               </div>
-            </Card>
+            </div>
           </Container>
         </Section>
       )}

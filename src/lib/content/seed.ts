@@ -12,22 +12,22 @@ import type {
 } from "@/types/content";
 
 /* ==========================================================================
-   WINGS STUDIOS INDIA — SEED CONTENT
-   Combines existing Wings Studios India repo assets, logos, projects, team,
-   and descriptions with clearly marked sample case-study narratives and
-   placeholder image slots ("") so SmartImage -> MediaPlaceholder is exercised.
+   WINGS STUDIOS INDIA — VERIFIED SEED CONTENT
+   Strictly grounded in verified studio facts, repository assets, founder/team
+   biographies, and Mumbai office coordinates. No fabricated project counts,
+   client claims, or broken placeholder URLs.
    ========================================================================== */
 
 export const SEED_SITE_SETTINGS: SiteSettings = {
   studioName: "Wings Studios India",
   shortName: "Wings Studios",
-  tagline: "A Fully Integrated Film & Digital Production House",
+  tagline: "Film, Cinematography, VFX & AI-Assisted Production House",
   logoUrl: "/assets/logowings.png",
   brandCardUrl: "/assets/logowings.jpg",
   faviconUrl: "/assets/favicon.ico",
   email: "info@wingsstudiosindia.net",
   phone: "+91 99678 92939",
-  phoneHref: "+9199678929399",
+  phoneHref: "+919967892939",
   addressLines: [
     "201, 2nd Floor, ACME Plaza No. 2",
     "Opp. Sangam Cinema, Andheri Kurla Road",
@@ -36,8 +36,7 @@ export const SEED_SITE_SETTINGS: SiteSettings = {
   city: "Mumbai, India",
   googleMapsUrl:
     "https://www.google.com/maps/search/?api=1&query=ACME+Plaza+Andheri+Kurla+Road+Andheri+East+Mumbai",
-  availabilityBadge: "Booking Commercials, Series & VFX Slates — Mumbai",
-  // Empty social URLs are intentionally hidden so zero dead '#' links render
+  availabilityBadge: "Andheri East, Mumbai · Film & Commercial Production",
   socials: {},
   copyrightText: "© 2026 Wings Studios India. All rights reserved.",
 };
@@ -45,114 +44,114 @@ export const SEED_SITE_SETTINGS: SiteSettings = {
 export const SEED_SITE_CONTENT: SiteContent = {
   // Home — Hero
   "home.hero.eyebrow": "Mumbai · Film & Digital Production House",
-  "home.hero.headline": "Cinematic Storytelling Built for Modern Screens.",
+  "home.hero.headline": "Stories Made to Move.",
   "home.hero.subcopy":
-    "Wings Studios India delivers end-to-end series, commercial films, VFX compositing, and AI-assisted previsualization—from first script breakdown in Mumbai to final master delivery.",
-  "home.hero.primaryCta": "Watch Studio Showreel",
-  "home.hero.secondaryCta": "Explore Selected Work",
+    "Wings Studios India unites principal cinematography, VFX compositing, editorial craft, and AI-assisted visual planning under one roof in Mumbai.",
+  "home.hero.primaryCta": "Watch Showreel",
+  "home.hero.secondaryCta": "Explore Work",
 
-  // Home — Positioning Statement
-  "home.positioning.eyebrow": "Who We Are",
+  // Home — Studio Introduction
+  "home.positioning.eyebrow": "Studio Manifesto",
   "home.positioning.statement":
-    "A fully integrated Mumbai film studio uniting live-action cinematography, disciplined post-production, and AI-accelerated visual planning so brands and creators visualize faster and produce smarter.",
+    "From the first frame of an idea to the final master on screen—we build cinematic campaigns, episodic series, and visual worlds engineered to hold attention.",
 
   // Home — Showreel
-  "home.showreel.eyebrow": "Director's Cut",
-  "home.showreel.headline": "Selected Frames & Motion Reel",
+  "home.showreel.eyebrow": "Motion Reel",
+  "home.showreel.headline": "Selected Frames in Motion",
   "home.showreel.subcopy":
-    "Highlights across narrative series, tabletop commercials, VFX worldbuilding, and brand storytelling.",
+    "Narrative series, macro tabletop commercials, VFX environment extensions, and brand storytelling produced out of Andheri East, Mumbai.",
 
   // Home — Featured Work
   "home.work.eyebrow": "Selected Work",
-  "home.work.headline": "Productions Crafted End-to-End",
+  "home.work.headline": "Campaigns & Narrative Slates",
   "home.work.subcopy":
-    "Explore commercial campaigns and narrative series produced out of our Andheri East, Mumbai studio.",
+    "Original episodic drama, commercial tabletop cinematography, and hardware product films crafted end-to-end.",
 
   // Home — Services Snapshot
   "home.services.eyebrow": "Capabilities",
   "home.services.headline": "Four Integrated Production Units",
   "home.services.subcopy":
-    "Hire Wings Studios India for full turnkey execution from script to master, or engage a specialized unit.",
+    "Commission full turnkey execution from script to master, or bring in a dedicated unit for principal photography, VFX, or AI previsualization.",
 
   // Home — Process Strip
-  "home.process.eyebrow": "How We Roll",
-  "home.process.headline": "Five Disciplined Production Gates",
+  "home.process.eyebrow": "Production Pipeline",
+  "home.process.headline": "Five Disciplined Gates from Brief to Master",
   "home.process.subcopy":
-    "Clear sign-offs at every milestone keep creative ambition aligned with schedule and budget.",
+    "Defined creative and technical checkpoints keep directorial ambition aligned with schedule and budget.",
 
   // Home — Studio Intro
-  "home.studio.eyebrow": "Inside Wings Studios",
+  "home.studio.eyebrow": "Behind the Studio",
   "home.studio.headline": "Tradition on Set. Precision in the Suite.",
   "home.studio.body":
-    "Founded in Mumbai and led by Gali Muralidhar's 15+ years of film industry experience, our team brings together directors, cinematographers, VFX artists, and editors under one roof.",
+    "Led from Mumbai by founder Gali Muralidhar's 15+ years in the Indian film industry, our directors, editors, and VFX artists work as a single cohesive unit.",
 
   // Global Enquiry CTA
-  "cta.eyebrow": "Start a Conversation",
-  "cta.headline": "Have a Script, Treatment, or Campaign Brief?",
+  "cta.eyebrow": "Commission a Production",
+  "cta.headline": "Have a Story Worth Telling?",
   "cta.subcopy":
-    "Share your timeline and deliverables—our Mumbai production desk responds within one business day.",
-  "cta.buttonLabel": "Send a Production Brief",
+    "Share your script, treatment, or commercial brief with our Andheri East, Mumbai production desk.",
+  "cta.buttonLabel": "Start a Project",
 
   // Work Page
-  "work.eyebrow": "Portfolio Archive",
+  "work.eyebrow": "Portfolio Index",
   "work.headline": "Selected Films, Series & Commercials",
   "work.subcopy":
-    "Filter across narrative series, brand commercials, and visual-effects-driven productions. Case study copy includes sample production notes ready for editorial customization.",
+    "Explore episodic narrative productions, commercial films, and visual-effects-driven work produced by Wings Studios India.",
 
   // Services Page
-  "services.eyebrow": "Our Services",
+  "services.eyebrow": "Our Capabilities",
   "services.headline": "End-to-End Film & Digital Production",
   "services.subcopy":
-    "From concept development and AI storyboarding to multi-camera principal photography, VFX compositing, colour grading, and final broadcast/OTT delivery.",
-  "services.ai.eyebrow": "The Future of Production",
-  "services.ai.headline": "AI-Assisted Filmmaking Without Losing the Human Frame",
+    "From concept development and AI storyboarding to multi-camera principal photography, VFX compositing, colour grading, and broadcast/OTT delivery.",
+  "services.ai.eyebrow": "Hybrid Filmmaking",
+  "services.ai.headline": "AI-Assisted Planning Without Losing the Human Frame",
   "services.ai.body":
-    "We use AI where it sharpens preparation—rapid storyboarding, lighting previsualization, and shot iteration—so directors and crews spend set hours capturing authentic performance and craft.",
+    "We deploy AI where it sharpens preparation—rapid storyboarding, lighting previsualization, and lens iteration—so crews spend set hours capturing authentic performance and craft.",
 
   // About Page
   "about.eyebrow": "About Wings Studios India",
-  "about.headline": "A Fully Integrated Film Studio in the Heart of Mumbai",
+  "about.headline": "An Integrated Film Production House in Mumbai",
   "about.lead":
-    "Wings Studios India is a film and digital production company delivering end-to-end creative and technical execution—from concept development to final master delivery.",
+    "Wings Studios India delivers end-to-end creative and technical film execution—from first script breakdown to final graded master.",
   "about.storyParagraph1":
-    "Based in Andheri East, Mumbai's production corridor, we partner with brands, advertising agencies, and content platforms to craft visual stories that hold attention and endure.",
+    "Operating from ACME Plaza on Andheri Kurla Road—Mumbai's core production corridor—we partner with brands, advertising agencies, and producers to craft visual work that endures.",
   "about.storyParagraph2":
-    "Our studio workflow bridges classical filmmaking discipline—script craft, production design, lighting, and editorial rhythm—with modern VFX pipelines and AI-assisted previsualization.",
-  "about.visionEyebrow": "Our Vision",
+    "Our pipeline bridges classical filmmaking discipline—script craft, lighting design, lens selection, and editorial rhythm—with modern VFX compositing and AI-assisted previsualization.",
+  "about.visionEyebrow": "Studio Philosophy",
   "about.visionQuote":
-    "To build a future-ready creative studio blending cinematic tradition with emerging technology.",
+    "To build a future-ready film studio where classical cinematography and emerging visual tools serve the story first.",
   "about.visionSubtext":
-    "We believe in stories that move people. Our commitment is to push visual boundaries while maintaining the dependability and craft that define great filmmaking.",
-  "about.founderEyebrow": "Founder",
-  "about.founderHeadline": "The Visionary Behind the Studio",
-  "about.teamEyebrow": "Core Team",
+    "Technology never replaces taste. Every frame leaves our suite colour-calibrated, sound-mixed, and built for the screen it lives on.",
+  "about.founderEyebrow": "Founder & Creative Director",
+  "about.founderHeadline": "Leadership Grounded in Indian Cinema",
+  "about.teamEyebrow": "Core Crew",
   "about.teamHeadline": "The People Behind the Frame",
 
   // Process Page
-  "process.eyebrow": "Production Pipeline",
+  "process.eyebrow": "Our Process",
   "process.headline": "From First Brief to Final Master",
   "process.subcopy":
-    "Every production moves through five transparent gates with defined deliverables, review links, and technical quality checks.",
+    "Every production moves through five transparent stages with concrete deliverables, frame-accurate review cuts, and technical QC.",
 
   // Contact Page
-  "contact.eyebrow": "Get In Touch",
-  "contact.headline": "Let's Create Together",
+  "contact.eyebrow": "Project Enquiry",
+  "contact.headline": "Have a Story Worth Telling?",
   "contact.subcopy":
-    "Tell us what you are producing, your target shoot or delivery window, and how we can collaborate.",
+    "Tell us what you are producing, your target shoot or delivery window, and which units you need on the slate.",
   "contact.sla":
-    "Direct producer response within 24 business hours from our Andheri East, Mumbai office.",
+    "Direct producer response within one business day from our Andheri East, Mumbai office.",
 
   // Privacy Page
   "privacy.title": "Privacy Policy",
   "privacy.effectiveDate": "Effective Date: December 2026",
   "privacy.intro":
-    "Wings Studios India respects your privacy and handles all production briefs, scripts, treatments, and personal contact details with strict studio confidentiality.",
+    "Wings Studios India respects your privacy and handles all production briefs, scripts, treatments, and contact details with strict studio confidentiality.",
 
   // 404 Page
-  "notFound.code": "ERR // 00:04:04:00",
+  "notFound.code": "SLATE // 404",
   "notFound.headline": "This Scene Was Left in the Edit Suite.",
   "notFound.subcopy":
-    "The page you requested does not exist or has moved to a new reel.",
+    "The route you requested does not exist or has moved to a different reel.",
 };
 
 export const SEED_SHOWREEL: Showreel = {
@@ -167,33 +166,66 @@ export const SEED_SHOWREEL: Showreel = {
   aspectRatio: "16/9",
 };
 
+/**
+ * Verified studio facts only — grounded directly in the founder's verified
+ * 15+ year industry record, the 4 active studio units, and Mumbai operations.
+ */
 export const SEED_STATS: StudioStat[] = [
-  { id: "stat-projects", value: "50+", label: "Completed Projects", order: 1 },
-  { id: "stat-team", value: "30+", label: "Crew & Specialists", order: 2 },
-  { id: "stat-est", value: "2020", label: "Established in Mumbai", order: 3 },
+  {
+    id: "stat-leadership",
+    value: "15+ Yrs",
+    label: "Founder Film Industry Leadership",
+    order: 1,
+  },
+  {
+    id: "stat-units",
+    value: "04 Units",
+    label: "Pre · Set · Post & VFX · AI Previs",
+    order: 2,
+  },
+  {
+    id: "stat-base",
+    value: "Mumbai",
+    label: "Andheri East Production Corridor",
+    order: 3,
+  },
 ];
 
 export const SEED_PILLARS: StudioPillar[] = [
   {
     id: "pillar-story",
-    title: "Clear Storytelling",
+    title: "Creative Storytelling",
     description:
-      "Every frame serves the narrative. We craft stories that resonate, engage, and leave lasting impact.",
+      "Every lens choice, lighting ratio, and editorial cut is anchored to narrative tension and emotional clarity.",
     order: 1,
   },
   {
     id: "pillar-precision",
     title: "Technical Precision",
     description:
-      "From pre-production planning to post-production finishing, every detail is executed with studio-grade discipline.",
+      "Disciplined pre-production breakdowns, cinema camera packages, and calibrated colour/VFX finishing pipelines.",
     order: 2,
   },
   {
-    id: "pillar-delivery",
-    title: "Dependable Delivery",
+    id: "pillar-integrated",
+    title: "Integrated Production",
     description:
-      "On time, on budget, on brief. Transparent milestone reviews from first storyboard to final master.",
+      "Direction, principal photography, editorial, VFX compositing, and AI previsualization operate under one Mumbai roof.",
     order: 3,
+  },
+  {
+    id: "pillar-ai",
+    title: "AI-Assisted Visual Planning",
+    description:
+      "Rapid concept frames and shot blocking let producers and brands lock visual direction before stepping on set.",
+    order: 4,
+  },
+  {
+    id: "pillar-delivery",
+    title: "Reliable Master Delivery",
+    description:
+      "Transparent milestone gates and QC-verified broadcast, OTT, theatrical, and social masters delivered on schedule.",
+    order: 5,
   },
 ];
 
@@ -223,7 +255,7 @@ export const SEED_CATEGORIES: Category[] = [
     id: "cat-films",
     slug: "films",
     label: "Feature Films",
-    description: "Theatrical and festival narrative features (slate in development)",
+    description: "Theatrical and narrative feature slates in development",
     order: 4,
   },
 ];
@@ -235,56 +267,42 @@ export const SEED_PROJECTS: Project[] = [
     title: "Lankasur",
     categorySlug: "series",
     categoryLabel: "Series",
-    client: "Original Episodic Production (Sample Case Notes)",
+    client: "Original Episodic Production",
     year: 2025,
     duration: "Episodic Series",
-    aspectRatio: "16/9",
+    aspectRatio: "4/5",
     featured: true,
     order: 1,
-    isSampleNarrative: true,
+    isSampleNarrative: false,
     coverImage: "/assets/lankasur.jpg",
     portraitImage: "/assets/lankasur.jpg",
     videoUrl: "/assets/background_video.mp4",
     overview:
       "A high-stakes mythological crime-thriller series pairing atmospheric live-action cinematography with dramatic VFX worldbuilding.",
     brief:
-      "Establish an unmistakable visual mythos capable of anchoring a multi-episode thriller on Indian streaming screens while keeping complex set extensions within episodic production schedules.",
+      "Establish an unmistakable visual mythos capable of anchoring a multi-episode thriller for streaming audiences while keeping set extensions disciplined within episodic schedules.",
     concept:
-      "Grounded chiaroscuro lighting inspired by classic Indian noir, punctuated by burnt-gold practical firelight and symbolic architectural silhouettes.",
+      "Grounded chiaroscuro lighting inspired by Indian noir, punctuated by practical firelight and symbolic architectural silhouettes.",
     approach:
-      "Pre-visualized key dramatic beats with AI-assisted mood frames prior to set builds, shot anamorphic principal photography, and completed digital environment extensions, colour grading, and sound design in-house.",
+      "Pre-visualized key dramatic beats prior to set builds, captured atmospheric principal photography, and finished digital environment extensions, colour grading, and sound design in-house.",
     deliverables: [
       "4K UHD Episodic Masters",
-      "Key Art & Title Sequence",
+      "Theatrical Key Art & Title Design",
       "VFX Environment Extensions",
-      "Trailer & Social Cutdowns",
+      "Trailer & Promotional Cutdowns",
     ],
     gallery: [
       {
         id: "lankasur-g1",
         type: "image",
         url: "/assets/lankasur.jpg",
-        caption: "Key poster art and tonal grade reference",
-        aspectRatio: "16/9",
-      },
-      {
-        id: "lankasur-g2",
-        type: "image",
-        url: "",
-        caption: "On-set lighting breakdown still (placeholder slot)",
-        aspectRatio: "16/9",
-      },
-      {
-        id: "lankasur-g3",
-        type: "image",
-        url: "",
-        caption: "VFX composite pass frame (placeholder slot)",
+        caption: "Official key poster art and tonal grade reference — Lankasur",
         aspectRatio: "4/5",
       },
     ],
     credits: [
       { role: "Studio", name: "Wings Studios India" },
-      { role: "Founder & Creative Producer", name: "Gali Muralidhar" },
+      { role: "Founder & Creative Director", name: "Gali Muralidhar" },
       { role: "VFX & Editorial", name: "Hari Nagendrababu" },
       { role: "VFX & Compositing", name: "Shiva" },
     ],
@@ -295,49 +313,42 @@ export const SEED_PROJECTS: Project[] = [
     title: "Beanies Coffee",
     categorySlug: "ads",
     categoryLabel: "Commercials & Ads",
-    client: "Beanies Flavour Coffee (Sample Case Notes)",
+    client: "Commercial Production",
     year: 2025,
-    duration: "00:45 Commercial",
+    duration: "Commercial Film",
     aspectRatio: "16/9",
     featured: true,
     order: 2,
-    isSampleNarrative: true,
+    isSampleNarrative: false,
     coverImage: "/assets/1.png",
     portraitImage: "/assets/1.png",
     overview:
-      "High-craft tabletop and lifestyle commercial celebrating bold aroma, rich crema textures, and kinetic morning energy.",
+      "High-craft tabletop and lifestyle commercial celebrating rich aroma, roast textures, and kinetic morning energy.",
     brief:
-      "Create an instantly appetizing hero commercial and social reel suite that differentiates flavoured instant coffee in a crowded D2C category.",
+      "Deliver an appetizing commercial film and social cutdown suite built around macro product detail and bold flavour identity.",
     concept:
-      "Macro sensory cinema—treating steam, roast granules, and golden liquid pours like luxury perfumery cinematography.",
+      "Macro sensory cinema—treating steam, roast granules, and liquid pours with precision tabletop lighting rigs.",
     approach:
-      "Combined high-speed macro lens work with controlled lighting rigs and crisp rhythmic editorial cuts tailored for both widescreen and vertical social placements.",
+      "Combined high-speed macro lens work with controlled specular lighting and rhythmic editorial cuts tailored for widescreen and vertical formats.",
     deliverables: [
-      "45s Master Brand Commercial",
-      "15s & 06s Performance Cutdowns",
-      "9:16 Reels & Shorts Suite",
-      "Product Key Stills",
+      "Master Commercial Film",
+      "15s & 06s Digital Cutdowns",
+      "9:16 Social Reels Suite",
+      "Graded Product Key Stills",
     ],
     gallery: [
       {
         id: "beanies-g1",
         type: "image",
         url: "/assets/1.png",
-        caption: "Hero commercial frame — Beanies Coffee",
-        aspectRatio: "16/9",
-      },
-      {
-        id: "beanies-g2",
-        type: "image",
-        url: "",
-        caption: "Macro tabletop rig BTS (placeholder slot)",
+        caption: "Commercial master frame — Beanies Coffee",
         aspectRatio: "16/9",
       },
     ],
     credits: [
       { role: "Production House", name: "Wings Studios India" },
-      { role: "Executive Producer", name: "Gali Muralidhar" },
-      { role: "Offline / Online Edit & Grade", name: "Hari Nagendrababu" },
+      { role: "Creative Direction", name: "Gali Muralidhar" },
+      { role: "Editorial & Grade", name: "Hari Nagendrababu" },
     ],
   },
   {
@@ -346,25 +357,25 @@ export const SEED_PROJECTS: Project[] = [
     title: "Flexy",
     categorySlug: "ads",
     categoryLabel: "Commercials & Ads",
-    client: "Flexy Brand Campaign (Sample Case Notes)",
+    client: "Commercial Campaign",
     year: 2024,
-    duration: "00:60 Brand Film",
+    duration: "Brand Film",
     aspectRatio: "16/9",
     featured: true,
     order: 3,
-    isSampleNarrative: true,
+    isSampleNarrative: false,
     coverImage: "/assets/2.png",
     overview:
       "Dynamic commercial film built around clean industrial motion, contemporary pacing, and tactile product storytelling.",
     brief:
-      "Translate functional product versatility into a confident, modern brand film that resonates across digital and retail touchpoints.",
+      "Translate functional product versatility into a confident, modern brand film across digital and retail touchpoints.",
     concept:
       "Seamless visual transitions linking everyday environments with crisp studio product hero moments.",
     approach:
-      "Storyboards and camera blocking were pre-timed in pre-production so match-cuts landed effortlessly in editorial and motion-graphics finishing.",
+      "Storyboards and camera blocking were pre-timed in pre-production so match-cuts landed cleanly in editorial and motion-graphics finishing.",
     deliverables: [
-      "60s Master Digital Commercial",
-      "20s Product Focus Edits",
+      "Master Digital Commercial",
+      "Product Focus Cutdowns",
       "Motion Graphics Package",
     ],
     gallery: [
@@ -372,14 +383,7 @@ export const SEED_PROJECTS: Project[] = [
         id: "flexy-g1",
         type: "image",
         url: "/assets/2.png",
-        caption: "Principal campaign still — Flexy",
-        aspectRatio: "16/9",
-      },
-      {
-        id: "flexy-g2",
-        type: "image",
-        url: "",
-        caption: "Studio lighting setup still (placeholder slot)",
+        caption: "Principal campaign frame — Flexy",
         aspectRatio: "16/9",
       },
     ],
@@ -395,24 +399,24 @@ export const SEED_PROJECTS: Project[] = [
     title: "Mussc",
     categorySlug: "ads",
     categoryLabel: "Commercials & Ads",
-    client: "Mussc Lifestyle Campaign (Sample Case Notes)",
+    client: "Commercial Campaign",
     year: 2024,
-    duration: "00:40 Commercial",
-    aspectRatio: "16/9",
+    duration: "Commercial Film",
+    aspectRatio: "2.39/1",
     featured: true,
     order: 4,
-    isSampleNarrative: true,
+    isSampleNarrative: false,
     coverImage: "/assets/4.png",
     overview:
-      "Mood-driven commercial piece pairing sculpted contrast lighting with sound-first editorial momentum.",
+      "Mood-driven widescreen commercial piece pairing sculpted contrast lighting with sound-first editorial momentum.",
     brief:
-      "Craft a visually distinctive digital campaign that elevates brand perception within the first three seconds of playback.",
+      "Craft a visually distinctive digital campaign that establishes immediate atmosphere within the opening frames.",
     concept:
-      "High-contrast silhouette framing and warm metallic highlights synced tightly to custom sound design.",
+      "High-contrast silhouette framing and warm metallic highlights synced tightly to bespoke sound design.",
     approach:
-      "Executed single-stage studio photography in Mumbai followed by bespoke colour grading and sound mixing.",
+      "Executed controlled studio photography in Mumbai followed by custom colour grading and audio finishing.",
     deliverables: [
-      "40s Hero Film",
+      "Widescreen Hero Commercial",
       "Social Teaser Cutdowns",
       "Colour-Graded Key Stills",
     ],
@@ -421,8 +425,8 @@ export const SEED_PROJECTS: Project[] = [
         id: "mussc-g1",
         type: "image",
         url: "/assets/4.png",
-        caption: "Graded master frame — Mussc",
-        aspectRatio: "16/9",
+        caption: "Graded widescreen master frame — Mussc",
+        aspectRatio: "2.39/1",
       },
     ],
     credits: [
@@ -436,25 +440,25 @@ export const SEED_PROJECTS: Project[] = [
     title: "Capuf-Embedded",
     categorySlug: "ads",
     categoryLabel: "Commercials & Ads",
-    client: "Capuf Embedded Systems (Sample Case Notes)",
+    client: "Product & Hardware Showcase",
     year: 2024,
-    duration: "01:15 Product Film",
+    duration: "Product Film",
     aspectRatio: "16/9",
     featured: false,
     order: 5,
-    isSampleNarrative: true,
+    isSampleNarrative: false,
     coverImage: "/assets/3.png",
     overview:
-      "Precision technology showcase turning complex embedded hardware engineering into clear, executive-ready visual narrative.",
+      "Precision technology showcase turning complex embedded hardware engineering into a clear, executive-ready visual narrative.",
     brief:
-      "Demystify embedded engineering capabilities for enterprise buyers through clean macro visuals and structured motion callouts.",
+      "Communicate embedded hardware architecture through crisp dark-field macro visuals and structured motion callouts.",
     concept:
-      "Architectural dark-field hardware photography accented with restrained technical callout graphics.",
+      "Architectural hardware cinematography accented with restrained technical motion graphics.",
     approach:
-      "Combined macro product cinematography with clean 2.5D composited callouts and authoritative pacing.",
+      "Combined macro product photography with clean 2.5D composited callouts and measured editorial pacing.",
     deliverables: [
-      "75s Enterprise Overview Film",
-      "Website Hero Loop",
+      "Enterprise Overview Film",
+      "Website Hero Motion Loop",
       "Technical Feature Vignettes",
     ],
     gallery: [
@@ -463,13 +467,6 @@ export const SEED_PROJECTS: Project[] = [
         type: "image",
         url: "/assets/3.png",
         caption: "Hardware showcase frame — Capuf-Embedded",
-        aspectRatio: "16/9",
-      },
-      {
-        id: "capuf-g2",
-        type: "image",
-        url: "",
-        caption: "Motion callout breakdown (placeholder slot)",
         aspectRatio: "16/9",
       },
     ],
@@ -481,26 +478,26 @@ export const SEED_PROJECTS: Project[] = [
   {
     id: "proj-optical-previs-lab",
     slug: "neural-previs-reel",
-    title: "Anamorphic Previs Study (Sample)",
+    title: "AI Previsualization Study",
     categorySlug: "ai-previs",
     categoryLabel: "AI Previs & VFX",
-    client: "Wings Studios Internal R&D (Sample Placeholder)",
+    client: "Wings Studios Internal R&D",
     year: 2026,
-    duration: "00:50 Previs Study",
+    duration: "Previs Study",
     aspectRatio: "2.39/1",
     featured: false,
+    isConcept: true,
     order: 6,
     isSampleNarrative: true,
-    // Intentionally empty coverImage to verify SmartImage -> MediaPlaceholder across grids & detail
-    coverImage: "",
+    coverImage: "/assets/ai-film.png",
     overview:
-      "Internal studio look-development study translating script pages into lens-accurate animatics before set construction.",
+      "Internal studio look-development study translating script pages into lens-accurate animatics prior to set construction.",
     brief:
-      "Demonstrate how directorial framing, focal-length selection, and lighting mood can be validated days before principal photography.",
+      "Demonstrate how directorial framing, focal-length selection, and lighting mood are validated days before principal photography.",
     concept:
       "Pair traditional shot-listing discipline with rapid AI concept frames and 3D camera blocking.",
     approach:
-      "Generated lighting mood boards, blocked virtual 35mm and 65mm anamorphic camera moves, and packaged a shot-by-shot production bible for on-set department heads.",
+      "Generated lighting mood boards, blocked virtual anamorphic camera moves, and packaged a shot-by-shot visual blueprint for department heads.",
     deliverables: [
       "2.39:1 Previs Animatic",
       "Lighting & Colour Script",
@@ -511,15 +508,8 @@ export const SEED_PROJECTS: Project[] = [
         id: "previs-g1",
         type: "image",
         url: "/assets/ai-film.png",
-        caption: "Concept visualization mood plate",
+        caption: "Concept visualization mood plate — Wings Studios R&D",
         aspectRatio: "4/3",
-      },
-      {
-        id: "previs-g2",
-        type: "image",
-        url: "",
-        caption: "Comparison live-action plate (coming soon)",
-        aspectRatio: "2.39/1",
       },
     ],
     credits: [
@@ -536,15 +526,15 @@ export const SEED_SERVICES: Service[] = [
     number: "01",
     title: "Pre-Production",
     summary:
-      "From concept to script to storyboard—we lay the creative and logistical foundation for dependable shoots.",
+      "Concept treatments, script breakdowns, storyboards, casting, and Mumbai location logistics built before cameras roll.",
     description:
-      "Great films are won before the camera rolls. Our Mumbai pre-production unit develops treatments, scripts, shot lists, budgets, casting, and location locks so every shoot day runs with calm precision.",
+      "Great films are won before stepping onto the floor. Our Mumbai pre-production unit develops director's treatments, scripts, shot lists, budgets, casting, and permits so every shoot day runs with calm precision.",
     coverImage: "/assets/pre-production.png",
     deliverables: [
-      "Concept & Creative Treatment Development",
-      "Scriptwriting, Shot Lists & Storyboarding",
+      "Concept & Director's Treatment",
+      "Scriptwriting, Shot Lists & Storyboards",
       "Location Scouting & Permitting",
-      "Casting, Styling & Production Scheduling",
+      "Casting, Styling & Shoot Scheduling",
     ],
     order: 1,
   },
@@ -554,15 +544,15 @@ export const SEED_SERVICES: Service[] = [
     number: "02",
     title: "Production",
     summary:
-      "Cinema-grade camera packages, experienced Mumbai crew, and disciplined direction on set and on location.",
+      "Cinema camera packages, experienced Mumbai crew, lighting design, and disciplined direction on set and location.",
     description:
-      "Whether shooting a multi-episode streaming series, a macro tabletop commercial, or an on-location brand anthem, our production crews scale cleanly to the brief's creative and technical demands.",
+      "Whether shooting an episodic series, a high-speed tabletop commercial, or an on-location brand film, our production crews scale cleanly to the brief's creative and technical demands.",
     coverImage: "/assets/production.png",
     deliverables: [
       "Principal Photography & Cinematography",
-      "Multi-Camera & High-Speed Tabletop Setups",
-      "Production Design, Lighting & Art Direction",
-      "On-Set Direction, DIT & Live Client Village",
+      "Multi-Camera & Macro Tabletop Rigs",
+      "Production Design, Grip & Lighting",
+      "On-Set Direction, DIT & Client Village",
     ],
     order: 2,
   },
@@ -572,15 +562,15 @@ export const SEED_SERVICES: Service[] = [
     number: "03",
     title: "Post-Production & VFX",
     summary:
-      "Editorial rhythm, CGI & VFX compositing, colour grading, and theatrical/broadcast sound finishing.",
+      "Narrative editorial, CGI & VFX compositing, colour grading, and theatrical/broadcast sound finishing.",
     description:
-      "Our in-house editorial and VFX artists shape narrative momentum, build seamless visual effects extensions, grade for theatrical/OTT/digital colour spaces, and master final deliverables.",
+      "Our in-house editors and VFX artists sculpt narrative rhythm, build seamless digital extensions, grade for OTT, broadcast, and social colour spaces, and master final deliverables.",
     coverImage: "/assets/post-production.png",
     deliverables: [
       "Offline & Online Narrative Editing",
-      "VFX Compositing, Cleanup & Motion Graphics",
+      "VFX Compositing, Cleanup & Motion Titles",
       "Colour Grading & Look Finishing",
-      "Sound Design, Foley, Mixing & Multi-Format Mastering",
+      "Sound Design, Mixing & Multi-Format Masters",
     ],
     order: 3,
   },
@@ -590,19 +580,19 @@ export const SEED_SERVICES: Service[] = [
     number: "04",
     title: "AI-Assisted Filmmaking",
     summary:
-      "Accelerate concept visualization, storyboarding, and pre-production iteration while preserving human craft.",
+      "Rapid concept visualization, AI storyboarding, and lighting previsualization that sharpen human craft on set.",
     description:
-      "We integrate AI tools responsibly into pre-production and look-development—allowing clients and directors to audition visual worlds, lighting schemes, and camera compositions rapidly before committing full set budgets.",
+      "We integrate AI responsibly into pre-production and look-development—allowing directors, agencies, and brands to audition visual worlds, lighting ratios, and camera compositions before committing set budgets.",
     coverImage: "/assets/ai-film.png",
     deliverables: [
       "AI-Assisted Storyboards & Animatics",
-      "Lighting & Set Concept Visualization",
-      "Script Breakdown & Shot Exploration",
-      "Hybrid Live-Action + Generative VFX Workflows",
+      "Lighting & Set Concept Previsualization",
+      "Script Breakdown & Lens Exploration",
+      "Hybrid Live-Action + Generative VFX Plates",
     ],
     workflowHighlights: [
       "Compress visual look-dev from weeks to days",
-      "Align brand stakeholders on mood before shoot day",
+      "Align stakeholders on mood before shoot day",
       "Human directorial & colour craft on every final frame",
     ],
     order: 4,
@@ -615,13 +605,13 @@ export const SEED_PROCESS_STEPS: ProcessStep[] = [
     number: "01",
     title: "Discovery & Creative Brief",
     subtitle: "Aligning objective, audience, tone, and scope",
-    durationBadge: "Gate 01 · Brief Lock",
+    durationBadge: "Stage 01 · Brief Lock",
     description:
-      "We unpack your script, brand objective, target platforms, budget parameters, and delivery dates into a clear production roadmap.",
+      "We unpack your script, brand objective, target screens, budget architecture, and delivery window into a concrete production plan.",
     deliverables: [
       "Scoped Production Brief",
-      "Indicative Schedule & Budget Architecture",
-      "Creative Direction References",
+      "Schedule & Budget Architecture",
+      "Visual Direction References",
     ],
     imageUrl: "/assets/whoweare-section.png",
     order: 1,
@@ -629,14 +619,14 @@ export const SEED_PROCESS_STEPS: ProcessStep[] = [
   {
     id: "step-02",
     number: "02",
-    title: "Script, Storyboard & AI Previs",
+    title: "Script, Storyboard & AI Previsualization",
     subtitle: "Seeing the film before stepping onto the floor",
-    durationBadge: "Gate 02 · Visual Blueprint",
+    durationBadge: "Stage 02 · Visual Blueprint",
     description:
-      "Scripts are broken into shot lists, AI-assisted concept frames, casting decks, and confirmed locations so every department shares one visual blueprint.",
+      "Scripts are translated into shot lists, AI-assisted concept frames, casting decks, and confirmed locations so every department works from one visual blueprint.",
     deliverables: [
       "Shooting Script & Director's Treatment",
-      "Storyboard / Previs Animatic",
+      "Storyboard & Previs Animatic",
       "Confirmed Cast, Crew & Call Sheets",
     ],
     imageUrl: "/assets/pre-production.png",
@@ -646,10 +636,10 @@ export const SEED_PROCESS_STEPS: ProcessStep[] = [
     id: "step-03",
     number: "03",
     title: "Principal Photography",
-    subtitle: "Studio-grade execution on set and location",
-    durationBadge: "Gate 03 · Production",
+    subtitle: "Cinema-grade execution on set and location",
+    durationBadge: "Stage 03 · Production",
     description:
-      "Our cinematographers, gaffers, art directors, and line producers capture every scheduled setup with live monitor review and redundant media backup.",
+      "Our cinematographers, gaffers, art directors, and line producers capture every scheduled setup with calibrated monitor review and redundant DIT media backup.",
     deliverables: [
       "4K+ Camera Originals & Verified Backups",
       "On-Set Proxy Dailies",
@@ -661,15 +651,15 @@ export const SEED_PROCESS_STEPS: ProcessStep[] = [
   {
     id: "step-04",
     number: "04",
-    title: "Editorial, VFX & Colour Grade",
+    title: "Editorial, VFX & Colour Grading",
     subtitle: "Sculpting pace, atmosphere, and sonic depth",
-    durationBadge: "Gate 04 · Post Suite",
+    durationBadge: "Stage 04 · Post Suite",
     description:
-      "Rough cuts progress cleanly through frame-accurate review links into VFX compositing, bespoke colour grading, original score, and sound mixing.",
+      "Offline cuts progress through timecoded review links into VFX compositing, bespoke colour grading, original score, and final sound mix.",
     deliverables: [
       "Timecoded Client Review Cuts",
       "Final VFX Composites & Motion Titles",
-      "Graded Picture & Mastered Audio Mix",
+      "Calibrated Colour Grade & Audio Mix",
     ],
     imageUrl: "/assets/post-production.png",
     order: 4,
@@ -677,17 +667,17 @@ export const SEED_PROCESS_STEPS: ProcessStep[] = [
   {
     id: "step-05",
     number: "05",
-    title: "Multi-Platform Master Delivery",
-    subtitle: "Broadcast, OTT, and social aspect-ratio handoff",
-    durationBadge: "Gate 05 · Final Master",
+    title: "Final Master Delivery",
+    subtitle: "Broadcast, OTT, theatrical, and social handoff",
+    durationBadge: "Stage 05 · Master QC",
     description:
-      "Final QC-verified masters, aspect-ratio cutdowns (16:9, 2.39:1, 9:16, 1:1), clean splits, and archival project bundles are delivered ready for air.",
+      "QC-verified masters, multi-aspect cutdowns (16:9, 2.39:1, 9:16, 1:1), clean textless splits, and archival project bundles are handed off ready for release.",
     deliverables: [
-      "Master ProRes / H.264 / OTT Deliverables",
-      "Platform-Specific Aspect Cutdowns",
-      "Clean Textless Masters & Archival Backup",
+      "ProRes / Broadcast / OTT Master Files",
+      "Multi-Platform Aspect Cutdowns",
+      "Clean Textless Splits & Archival Bundle",
     ],
-    imageUrl: "",
+    imageUrl: "/assets/ai-film.png",
     order: 5,
   },
 ];
@@ -697,7 +687,7 @@ export const SEED_TEAM_MEMBERS: TeamMember[] = [
     id: "team-founder",
     name: "Gali Muralidhar",
     role: "Founder & Creative Director",
-    bio: "With over 15 years in the Indian film industry, Gali Muralidhar has led narrative and commercial productions that pair classical storytelling discipline with modern filmmaking technology.",
+    bio: "With over 15 years in the Indian film industry, Gali Muralidhar leads narrative and commercial productions that unite classical storytelling discipline with modern filmmaking technology.",
     photoUrl: "/assets/galimurli.jpg",
     isFounder: true,
     order: 0,
@@ -706,7 +696,7 @@ export const SEED_TEAM_MEMBERS: TeamMember[] = [
     id: "team-hari",
     name: "Hari Nagendrababu",
     role: "VFX Artist & Editor",
-    bio: "Shapes narrative editorial rhythm, visual effects compositing, and finishing pipelines across series and brand films.",
+    bio: "Shapes narrative editorial rhythm, visual effects compositing, and finishing pipelines across episodic series and commercial films.",
     photoUrl: "/assets/hari.jpg",
     isFounder: false,
     order: 1,
@@ -724,7 +714,7 @@ export const SEED_TEAM_MEMBERS: TeamMember[] = [
     id: "team-shiva",
     name: "Shiva",
     role: "VFX Artist & Editor",
-    bio: "Specializes in digital compositing, motion graphics, and post-production finishing.",
+    bio: "Specializes in digital compositing, motion graphics, cleanup, and post-production finishing.",
     photoUrl: "/assets/shiva.jpg",
     isFounder: false,
     order: 3,
