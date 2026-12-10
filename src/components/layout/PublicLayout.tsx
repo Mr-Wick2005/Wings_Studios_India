@@ -1,7 +1,12 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Link, Outlet, useLocation, useSearchParams } from "react-router-dom";
+import { Eye, X } from "lucide-react";
 
-import { getSiteContent, getSiteSettings } from "@/lib/content";
+import {
+  getSiteContent,
+  getSiteSettings,
+  isCurrentSessionAdmin,
+} from "@/lib/content";
 import type { SiteContent, SiteSettings } from "@/types/content";
 import { Skeleton } from "@/components/ui";
 import { SiteFooter } from "./SiteFooter";
@@ -24,7 +29,11 @@ export function useSiteContext(): SiteContextValue {
 
 export function PublicLayout() {
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [siteState, setSiteState] = useState<SiteContextValue | null>(null);
+  const [adminPreviewActive, setAdminPreviewActive] = useState(false);
+
+  const previewParam = searchParams.get("preview") === "1";
 
   useEffect(() => {
     let active = true;
@@ -38,9 +47,22 @@ export function PublicLayout() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [location.pathname, previewParam]);
 
-  // Scroll to top or hash anchor cleanly on navigation
+  useEffect(() => {
+    let active = true;
+    if (!previewParam) {
+      setAdminPreviewActive(false);
+      return;
+    }
+    isCurrentSessionAdmin().then((ok) => {
+      if (active) setAdminPreviewActive(ok);
+    });
+    return () => {
+      active = false;
+    };
+  }, [previewParam]);
+
   useEffect(() => {
     if (location.hash) {
       const targetId = location.hash.replace(/^#/, "");
@@ -54,6 +76,12 @@ export function PublicLayout() {
     }
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   }, [location.pathname, location.hash]);
+
+  const exitPreview = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete("preview");
+    setSearchParams(next);
+  };
 
   if (!siteState) {
     return (
@@ -69,6 +97,40 @@ export function PublicLayout() {
   return (
     <SiteContext.Provider value={siteState}>
       <div className="flex min-h-screen flex-col bg-background text-foreground">
+        {adminPreviewActive && (
+          <div
+            role="region"
+            aria-label="Admin draft preview banner"
+            className="z-toast flex flex-wrap items-center justify-between gap-3 border-b border-primary/50 bg-accent-muted px-4 py-2 text-xs text-foreground"
+          >
+            <div className="flex items-center gap-2">
+              <Eye className="size-3.5 text-primary shrink-0" />
+              <span className="font-medium text-gold-300">
+                Admin Draft Preview Active
+              </span>
+              <span className="hidden sm:inline text-ink-secondary">
+                — Draft &amp; published items are visible to your admin session only.
+              </span>
+            </div>
+            <div className="flex items-center gap-4">
+              <Link
+                to="/admin"
+                className="font-medium text-primary hover:text-gold-300 transition-colors"
+              >
+                Return to Admin
+              </Link>
+              <button
+                type="button"
+                onClick={exitPreview}
+                className="inline-flex items-center gap-1 text-ink-secondary hover:text-foreground transition-colors cursor-pointer"
+              >
+                <X className="size-3.5" />
+                <span>Exit Preview</span>
+              </button>
+            </div>
+          </div>
+        )}
+
         <SiteHeader settings={siteState.settings} />
         <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
           <Outlet />

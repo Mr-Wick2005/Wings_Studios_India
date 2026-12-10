@@ -274,9 +274,9 @@ export function mapProjectMediaRow(row: DbProjectMediaRow): ProjectMediaItem {
   };
 }
 
-export function mapProjectRow(row: DbProjectRow): Project {
+export function mapProjectRow(row: DbProjectRow, includeDraftMedia = false): Project {
   const sortedMedia = [...(row.media ?? [])]
-    .filter((m) => m.status === "published")
+    .filter((m) => includeDraftMedia || m.status === "published")
     .sort((a, b) => a.sort_order - b.sort_order)
     .map(mapProjectMediaRow);
 

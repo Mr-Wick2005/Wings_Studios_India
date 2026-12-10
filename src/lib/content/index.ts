@@ -53,7 +53,8 @@ import {
    WINGS STUDIOS INDIA — CONTENT DATA ACCESS LAYER
    Reads live from Supabase when VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY
    are configured in .env.local; automatically falls back to seed.ts when
-   keys are missing so the application always runs cleanly out of the box.
+   keys are missing. Draft rows are included ONLY when ?preview=1 is active
+   AND the current Supabase Auth session passes public.is_admin().
    ========================================================================== */
 
 export { isSupabaseConfigured };
@@ -61,9 +62,7 @@ export { isSupabaseConfigured };
 export interface GetProjectsOptions {
   categorySlug?: string;
   featuredOnly?: boolean;
-  /** Used by UI state verification to exercise error recovery. */
   simulateError?: boolean;
-  /** Slight async delay in ms for local seed fallback transitions. */
   delayMs?: number;
 }
 
@@ -72,6 +71,29 @@ const localEnquiriesFallbackBuffer: Enquiry[] = [];
 function wait(ms: number): Promise<void> {
   if (ms <= 0) return Promise.resolve();
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isPreviewQueryRequested(): boolean {
+  if (typeof window === "undefined") return false;
+  const params = new URLSearchParams(window.location.search);
+  return params.get("preview") === "1";
+}
+
+export async function isCurrentSessionAdmin(): Promise<boolean> {
+  if (!supabase) return false;
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session?.user) return false;
+
+  const { data, error } = await supabase.rpc("is_admin");
+  if (error) return false;
+  return Boolean(data);
+}
+
+async function shouldIncludeDrafts(): Promise<boolean> {
+  if (!isPreviewQueryRequested()) return false;
+  return isCurrentSessionAdmin();
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {
@@ -159,13 +181,18 @@ export async function getShowreel(): Promise<Showreel | null> {
     return SEED_SHOWREEL ? { ...SEED_SHOWREEL } : null;
   }
 
-  const { data, error } = await supabase
+  const includeDrafts = await shouldIncludeDrafts();
+  let query = supabase
     .from("showreel")
     .select("*")
-    .eq("status", "published")
     .order("sort_order", { ascending: true })
-    .limit(1)
-    .maybeSingle();
+    .limit(1);
+
+  if (!includeDrafts) {
+    query = query.eq("status", "published");
+  }
+
+  const { data, error } = await query.maybeSingle();
 
   if (error) {
     return SEED_SHOWREEL ? { ...SEED_SHOWREEL } : null;
@@ -179,11 +206,17 @@ export async function getCategories(): Promise<Category[]> {
     return [...SEED_CATEGORIES].sort((a, b) => a.order - b.order);
   }
 
-  const { data, error } = await supabase
+  const includeDrafts = await shouldIncludeDrafts();
+  let query = supabase
     .from("categories")
     .select("*")
-    .eq("status", "published")
     .order("sort_order", { ascending: true });
+
+  if (!includeDrafts) {
+    query = query.eq("status", "published");
+  }
+
+  const { data, error } = await query;
 
   if (error || !data) {
     return [...SEED_CATEGORIES].sort((a, b) => a.order - b.order);
@@ -221,13 +254,16 @@ export async function getProjects(
     return list;
   }
 
+  const includeDrafts = await shouldIncludeDrafts();
+
   let query = supabase
     .from("projects")
-    .select(
-      "*, category:categories(id, slug, label), media:project_media(*)",
-    )
-    .eq("status", "published")
+    .select("*, category:categories(id, slug, label), media:project_media(*)")
     .order("sort_order", { ascending: true });
+
+  if (!includeDrafts) {
+    query = query.eq("status", "published");
+  }
 
   if (featuredOnly) {
     query = query.eq("is_featured", true);
@@ -241,7 +277,9 @@ export async function getProjects(
     );
   }
 
-  let mapped = ((data ?? []) as DbProjectRow[]).map(mapProjectRow);
+  let mapped = ((data ?? []) as DbProjectRow[]).map((row) =>
+    mapProjectRow(row, includeDrafts),
+  );
 
   if (categorySlug && categorySlug !== "all") {
     mapped = mapped.filter((p) => p.categorySlug === categorySlug);
@@ -296,11 +334,17 @@ export async function getServices(): Promise<Service[]> {
     return [...SEED_SERVICES].sort((a, b) => a.order - b.order);
   }
 
-  const { data, error } = await supabase
+  const includeDrafts = await shouldIncludeDrafts();
+  let query = supabase
     .from("services")
     .select("*")
-    .eq("status", "published")
     .order("sort_order", { ascending: true });
+
+  if (!includeDrafts) {
+    query = query.eq("status", "published");
+  }
+
+  const { data, error } = await query;
 
   if (error || !data) {
     return [...SEED_SERVICES].sort((a, b) => a.order - b.order);
@@ -314,11 +358,17 @@ export async function getProcessSteps(): Promise<ProcessStep[]> {
     return [...SEED_PROCESS_STEPS].sort((a, b) => a.order - b.order);
   }
 
-  const { data, error } = await supabase
+  const includeDrafts = await shouldIncludeDrafts();
+  let query = supabase
     .from("process_steps")
     .select("*")
-    .eq("status", "published")
     .order("sort_order", { ascending: true });
+
+  if (!includeDrafts) {
+    query = query.eq("status", "published");
+  }
+
+  const { data, error } = await query;
 
   if (error || !data) {
     return [...SEED_PROCESS_STEPS].sort((a, b) => a.order - b.order);
@@ -339,11 +389,17 @@ export async function getTeamMembers(): Promise<{
     };
   }
 
-  const { data, error } = await supabase
+  const includeDrafts = await shouldIncludeDrafts();
+  let query = supabase
     .from("team_members")
     .select("*")
-    .eq("status", "published")
     .order("sort_order", { ascending: true });
+
+  if (!includeDrafts) {
+    query = query.eq("status", "published");
+  }
+
+  const { data, error } = await query;
 
   if (error || !data) {
     const ordered = [...SEED_TEAM_MEMBERS].sort((a, b) => a.order - b.order);
@@ -377,8 +433,6 @@ export async function submitEnquiry(
   const timeline = input.timeline || undefined;
 
   if (supabase) {
-    // IMPORTANT: Do NOT chain .select() here — public anon RLS allows INSERT
-    // only on `enquiries` and strictly denies public SELECT.
     const { error } = await supabase.from("enquiries").insert({
       name,
       email,
@@ -399,7 +453,6 @@ export async function submitEnquiry(
     await wait(280);
   }
 
-  // Optional client-side EmailJS notification bridge if configured
   const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
   const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
   const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;

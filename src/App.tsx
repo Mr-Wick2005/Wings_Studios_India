@@ -13,6 +13,8 @@ import ContactPage from "./pages/ContactPage";
 import PrivacyPage from "./pages/PrivacyPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
+const AdminApp = lazy(() => import("./admin/AdminApp"));
+
 const DevDesignSystemPage = import.meta.env.DEV
   ? lazy(() => import("./pages/DesignSystemPage"))
   : null;
@@ -26,6 +28,15 @@ export default function App() {
       }}
     >
       <Routes>
+        <Route
+          path="/admin/*"
+          element={
+            <Suspense fallback={null}>
+              <AdminApp />
+            </Suspense>
+          }
+        />
+
         {import.meta.env.DEV && DevDesignSystemPage && (
           <Route
             path="/design"
