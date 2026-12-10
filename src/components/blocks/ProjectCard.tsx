@@ -21,7 +21,12 @@ export function ProjectCard({
   const imageSrc =
     aspectRatio === "4/5" && project.portraitImage
       ? project.portraitImage
-      : project.coverImage;
+      : project.cardImage ?? project.coverImage;
+
+  const imageAlt =
+    project.cardImageAlt ||
+    project.coverImageAlt ||
+    `${project.title} — ${project.categoryLabel}`;
 
   return (
     <Card
@@ -35,7 +40,7 @@ export function ProjectCard({
         <div className="relative overflow-hidden border-b border-border">
           <SmartImage
             src={imageSrc}
-            alt={`${project.title} — ${project.categoryLabel}`}
+            alt={imageAlt}
             aspectRatio={aspectRatio}
             priority={priority}
             placeholderLabel="Project frame coming soon"

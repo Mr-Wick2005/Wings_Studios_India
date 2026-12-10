@@ -40,7 +40,8 @@ export default function ProjectDetailPage() {
       if (active) {
         setPayload(result);
         document.title = result
-          ? `${result.project.title} — ${settings.studioName}`
+          ? result.project.seoTitle ||
+            `${result.project.title} — ${settings.studioName}`
           : `Project Not Found — ${settings.studioName}`;
       }
     });
@@ -50,7 +51,6 @@ export default function ProjectDetailPage() {
     };
   }, [slug, settings.studioName]);
 
-  // Loading state
   if (payload === undefined) {
     return (
       <Section spacing="md">
@@ -63,7 +63,6 @@ export default function ProjectDetailPage() {
     );
   }
 
-  // Missing project recovery state (zero dead ends)
   if (payload === null) {
     return (
       <Section spacing="lg" tone="gradient" grain>
@@ -96,7 +95,9 @@ export default function ProjectDetailPage() {
   }
 
   const { project, previous, next } = payload;
-  const hasNarrative = Boolean(project.brief || project.concept || project.approach);
+  const hasNarrative = Boolean(
+    project.brief || project.concept || project.approach || project.outcome,
+  );
 
   return (
     <>
@@ -116,7 +117,10 @@ export default function ProjectDetailPage() {
               <Tag variant="outline" mono>
                 {project.aspectRatio}
               </Tag>
-              {project.isSampleNarrative && (
+              {project.isConcept && (
+                <Badge variant="info">Concept / R&amp;D Study</Badge>
+              )}
+              {project.isSampleNarrative && !project.isConcept && (
                 <Badge variant="secondary">Sample Case Notes</Badge>
               )}
             </div>
@@ -130,7 +134,6 @@ export default function ProjectDetailPage() {
             {project.title}
           </Heading>
 
-          {/* Hero Cover Media (Video Player when videoUrl exists, otherwise SmartImage) */}
           <Card variant="framed" className="overflow-hidden p-2 sm:p-3">
             {project.videoUrl && !videoFailed ? (
               <video
@@ -145,7 +148,7 @@ export default function ProjectDetailPage() {
             ) : (
               <SmartImage
                 src={project.coverImage}
-                alt={`${project.title} master cover frame`}
+                alt={project.coverImageAlt || `${project.title} master cover frame`}
                 aspectRatio="16/9"
                 priority
                 placeholderLabel="Master project frame coming soon"
@@ -196,7 +199,7 @@ export default function ProjectDetailPage() {
         </Container>
       </Section>
 
-      {/* 2. BRIEF, CONCEPT, APPROACH & DELIVERABLES */}
+      {/* 2. BRIEF, CONCEPT, APPROACH, OUTCOME & DELIVERABLES */}
       {(hasNarrative || project.deliverables.length > 0) && (
         <Section spacing="md" tone="obsidian" divider="bottom">
           <Container className="grid gap-10 lg:grid-cols-12">
@@ -231,6 +234,17 @@ export default function ProjectDetailPage() {
                     </span>
                     <p className="font-sans text-base sm:text-lg leading-relaxed text-ink-secondary">
                       {project.approach}
+                    </p>
+                  </div>
+                )}
+
+                {project.outcome && (
+                  <div className="flex flex-col gap-2.5 border-t border-border-subtle pt-6">
+                    <span className="font-mono text-xs uppercase tracking-[0.12em] text-primary">
+                      04 · Outcome
+                    </span>
+                    <p className="font-sans text-base sm:text-lg leading-relaxed text-ink-secondary">
+                      {project.outcome}
                     </p>
                   </div>
                 )}
@@ -299,7 +313,7 @@ export default function ProjectDetailPage() {
                   ) : (
                     <SmartImage
                       src={item.url}
-                      alt={item.caption}
+                      alt={item.altText || item.caption || project.title}
                       aspectRatio={item.aspectRatio}
                       placeholderLabel="Image coming soon"
                       wrapperClassName="rounded-xs"

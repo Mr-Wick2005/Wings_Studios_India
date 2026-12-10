@@ -1,7 +1,9 @@
 /* ==========================================================================
    WINGS STUDIOS INDIA — CONTENT & DOMAIN TYPES
-   Single contract shared across public routes, seed layer, and future Supabase CMS.
+   Single contract shared across public routes, seed layer, and Supabase CMS.
    ========================================================================== */
+
+export type ContentStatus = "draft" | "published";
 
 export interface SocialLinks {
   instagram?: string;
@@ -17,7 +19,11 @@ export interface SiteSettings {
   shortName: string;
   tagline: string;
   logoUrl: string;
+  logoAlt?: string;
   brandCardUrl: string;
+  brandCardAlt?: string;
+  ogImageUrl?: string;
+  ogImageAlt?: string;
   faviconUrl: string;
   email: string;
   phone: string;
@@ -29,6 +35,8 @@ export interface SiteSettings {
   availabilityBadge?: string;
   socials: SocialLinks;
   copyrightText: string;
+  seoTitle?: string;
+  seoDescription?: string;
 }
 
 /**
@@ -50,7 +58,9 @@ export interface ProjectMediaItem {
   type: "image" | "video";
   /** Empty string "" intentionally renders SmartImage -> MediaPlaceholder. */
   url: string;
+  altText?: string;
   posterUrl?: string;
+  posterAlt?: string;
   caption: string;
   aspectRatio: "16/9" | "2.39/1" | "4/5" | "4/3";
 }
@@ -64,6 +74,7 @@ export interface Project {
   id: string;
   slug: string;
   title: string;
+  categoryId?: string | null;
   categorySlug: string;
   categoryLabel: string;
   client: string;
@@ -71,15 +82,20 @@ export interface Project {
   duration: string;
   aspectRatio: "16/9" | "2.39/1" | "4/5";
   featured: boolean;
+  isConcept?: boolean;
   order: number;
   isSampleNarrative?: boolean;
-  /** Primary landscape/card visual. Empty string renders MediaPlaceholder. */
+  /** Master detail cover image. Empty string renders MediaPlaceholder. */
   coverImage: string;
+  coverImageAlt?: string;
+  /** Optional distinct card thumbnail (defaults to coverImage). */
+  cardImage?: string;
+  cardImageAlt?: string;
   /** Optional vertical key art for featured asymmetric grids. */
   portraitImage?: string;
   /** Optional case-study video URL. */
   videoUrl?: string;
-  /** Concise executive summary / logline. */
+  /** Concise executive summary / logline (maps to projects.summary). */
   overview: string;
   /** Client challenge and production brief. */
   brief: string;
@@ -87,12 +103,18 @@ export interface Project {
   concept: string;
   /** On-set, VFX, colour, and AI-assisted production approach. */
   approach: string;
+  /** Delivered result / impact (maps to projects.outcome). */
+  outcome?: string;
   /** Final outputs delivered. */
   deliverables: string[];
   /** Case study frames, BTS stills, or video clips. */
   gallery: ProjectMediaItem[];
   /** Production crew and department credits. */
   credits: ProjectCredit[];
+  seoTitle?: string;
+  seoDescription?: string;
+  ogImageUrl?: string;
+  ogImageAlt?: string;
 }
 
 export interface AdjacentProjectSummary {
@@ -116,6 +138,7 @@ export interface Service {
   summary: string;
   description: string;
   coverImage: string;
+  coverImageAlt?: string;
   deliverables: string[];
   workflowHighlights?: string[];
   order: number;
@@ -123,10 +146,12 @@ export interface Service {
 
 export interface TeamMember {
   id: string;
+  slug?: string;
   name: string;
   role: string;
   bio?: string;
   photoUrl: string;
+  photoAlt?: string;
   isFounder: boolean;
   order: number;
   linkedinUrl?: string;
@@ -135,6 +160,7 @@ export interface TeamMember {
 
 export interface ProcessStep {
   id: string;
+  slug?: string;
   number: string;
   title: string;
   subtitle: string;
@@ -142,15 +168,18 @@ export interface ProcessStep {
   description: string;
   deliverables: string[];
   imageUrl?: string;
+  imageAlt?: string;
   order: number;
 }
 
 export interface Showreel {
   id: string;
+  slug?: string;
   title: string;
   caption: string;
   videoUrl: string;
   posterUrl: string;
+  posterAlt?: string;
   duration: string;
   year: number;
   aspectRatio: "16/9" | "2.39/1";
