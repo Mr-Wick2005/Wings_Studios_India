@@ -22,8 +22,8 @@ import { useSiteContext } from "@/components/layout/PublicLayout";
 import { EnquiryCtaSection } from "@/components/blocks/EnquiryCtaSection";
 import { ProjectCard } from "@/components/blocks/ProjectCard";
 import { ShowreelModal } from "@/components/blocks/ShowreelModal";
+import { HeroSection } from "@/features/home/HeroSection";
 import {
-  Badge,
   Button,
   Card,
   CardContent,
@@ -91,105 +91,16 @@ export default function HomePage() {
     };
   }, []);
 
-  const heroHeadline = content["home.hero.headline"];
   const positioningStatement = content["home.positioning.statement"];
 
   return (
     <>
-      {/* 1. STATIC CINEMATIC GRADIENT HERO (3D World deferred to next phase) */}
-      {heroHeadline && (
-        <section
-          aria-label="Studio Hero"
-          className="film-grain-subtle relative flex min-h-[calc(100svh-5rem)] items-center overflow-hidden border-b border-border bg-obsidian py-16 sm:py-24"
-        >
-          {/* Layered Anamorphic Optical Light-Cone Gradients */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_72%_38%,_rgba(201,162,77,0.20)_0%,_rgba(201,162,77,0.06)_38%,_transparent_72%)]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_85%,_rgba(93,139,184,0.07)_0%,_transparent_50%)]"
-          />
-          {/* Subtle Horizontal Anamorphic Flare Line */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-[42%] h-px bg-gradient-to-r from-transparent via-gold-400/25 to-transparent"
-          />
-
-          <Container className="relative z-raised">
-            <div className="grid gap-12 lg:grid-cols-12 lg:items-end">
-              <div className="lg:col-span-8 flex flex-col items-start gap-6">
-                {settings.availabilityBadge && (
-                  <Badge variant="gold" dot>
-                    {settings.availabilityBadge}
-                  </Badge>
-                )}
-
-                <Heading
-                  as="h1"
-                  size="display-xl"
-                  eyebrow={content["home.hero.eyebrow"]}
-                  lead={content["home.hero.subcopy"]}
-                >
-                  {heroHeadline}
-                </Heading>
-
-                <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                  {data?.showreel && (
-                    <Button
-                      variant="primary"
-                      size="lg"
-                      magnetic
-                      onClick={() => setReelOpen(true)}
-                    >
-                      <Play />
-                      {content["home.hero.primaryCta"] || "Watch Showreel"}
-                    </Button>
-                  )}
-
-                  <Button variant="outline" size="lg" magnetic asChild>
-                    <Link to="/work">
-                      {content["home.hero.secondaryCta"] || "Explore Selected Work"}
-                      <ArrowRight />
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-
-              {/* Optical Frame Specification Slate */}
-              <div className="lg:col-span-4">
-                <Card
-                  variant="framed"
-                  className="bg-surface-1/75 backdrop-blur-sm p-6 gap-4"
-                >
-                  <div className="flex items-center justify-between">
-                    <Tag variant="gold" mono>
-                      MUMBAI · EST. 2020
-                    </Tag>
-                    <span className="font-mono text-xs text-ink-muted">
-                      2.39:1 // 4K
-                    </span>
-                  </div>
-                  <p className="font-sans text-sm leading-relaxed text-ink-secondary">
-                    End-to-end narrative series, brand commercials, VFX finishing,
-                    and AI-assisted previsualization under one studio roof.
-                  </p>
-                  <div className="flex items-center justify-between border-t border-border-subtle pt-3 text-xs text-ink-muted">
-                    <span>Andheri East, Mumbai</span>
-                    <Link
-                      to="/contact"
-                      className="font-medium text-primary hover:text-gold-300 transition-colors"
-                    >
-                      Book a Discovery Call
-                    </Link>
-                  </div>
-                </Card>
-              </div>
-            </div>
-          </Container>
-        </section>
-      )}
+      {/* 1. 3D OPTICAL WORLD HERO (instant HTML copy, lazy R3F scene behind it) */}
+      <HeroSection
+        content={content}
+        settings={settings}
+        onPlayReel={data && !data.showreel ? undefined : () => setReelOpen(true)}
+      />
 
       {/* 2. POSITIONING STATEMENT + KPI COUNTERS */}
       {(positioningStatement || (data && data.stats.length > 0)) && (
