@@ -1,5 +1,5 @@
 -- ============================================================================
--- WINGS STUDIOS INDIA — SEED DATA (supabase/seed.sql)
+-- WINGS STUDIOS INDIA â€” SEED DATA (supabase/seed.sql)
 -- Mirrors src/lib/content/seed.ts identically and idempotently.
 -- Safe to run multiple times in the Supabase SQL Editor.
 -- ============================================================================
@@ -44,7 +44,7 @@ values (
   '/assets/logowings.jpg',
   'Wings Studios India brand card',
   '/assets/logowings.jpg',
-  'Wings Studios India — Film & Digital Production House, Mumbai',
+  'Wings Studios India â€” Film & Digital Production House, Mumbai',
   '/assets/favicon.ico',
   'info@wingsstudiosindia.net',
   '+91 99678 92939',
@@ -57,10 +57,10 @@ values (
   ],
   'Mumbai, India',
   'https://www.google.com/maps/search/?api=1&query=ACME+Plaza+Andheri+Kurla+Road+Andheri+East+Mumbai',
-  'Booking Commercials, Series & VFX Slates — Mumbai',
+  'Booking Commercials, Series & VFX Slates â€” Mumbai',
   '{}'::jsonb,
-  '© 2026 Wings Studios India. All rights reserved.',
-  'Wings Studios India — Film & Digital Production House, Mumbai',
+  'Â© 2026 Wings Studios India. All rights reserved.',
+  'Wings Studios India â€” Film & Digital Production House, Mumbai',
   'Mumbai-based film and digital production company delivering narrative series, brand commercials, VFX compositing, and AI-assisted previsualization.'
 )
 on conflict (id) do update set
@@ -92,9 +92,9 @@ on conflict (id) do update set
 -- ----------------------------------------------------------------------------
 insert into public.site_content (key, value)
 values
-  ('home.hero.eyebrow', to_jsonb('Mumbai · Film & Digital Production House'::text)),
+  ('home.hero.eyebrow', to_jsonb('Mumbai Â· Film & Digital Production House'::text)),
   ('home.hero.headline', to_jsonb('Cinematic Storytelling Built for Modern Screens.'::text)),
-  ('home.hero.subcopy', to_jsonb('Wings Studios India delivers end-to-end series, commercial films, VFX compositing, and AI-assisted previsualization—from first script breakdown in Mumbai to final master delivery.'::text)),
+  ('home.hero.subcopy', to_jsonb('Wings Studios India delivers end-to-end series, commercial films, VFX compositing, and AI-assisted previsualizationâ€”from first script breakdown in Mumbai to final master delivery.'::text)),
   ('home.hero.primaryCta', to_jsonb('Watch Studio Showreel'::text)),
   ('home.hero.secondaryCta', to_jsonb('Explore Selected Work'::text)),
 
@@ -123,7 +123,7 @@ values
 
   ('cta.eyebrow', to_jsonb('Start a Conversation'::text)),
   ('cta.headline', to_jsonb('Have a Script, Treatment, or Campaign Brief?'::text)),
-  ('cta.subcopy', to_jsonb('Share your timeline and deliverables—our Mumbai production desk responds within one business day.'::text)),
+  ('cta.subcopy', to_jsonb('Share your timeline and deliverablesâ€”our Mumbai production desk responds within one business day.'::text)),
   ('cta.buttonLabel', to_jsonb('Send a Production Brief'::text)),
 
   ('work.eyebrow', to_jsonb('Portfolio Archive'::text)),
@@ -135,13 +135,13 @@ values
   ('services.subcopy', to_jsonb('From concept development and AI storyboarding to multi-camera principal photography, VFX compositing, colour grading, and final broadcast/OTT delivery.'::text)),
   ('services.ai.eyebrow', to_jsonb('The Future of Production'::text)),
   ('services.ai.headline', to_jsonb('AI-Assisted Filmmaking Without Losing the Human Frame'::text)),
-  ('services.ai.body', to_jsonb('We use AI where it sharpens preparation—rapid storyboarding, lighting previsualization, and shot iteration—so directors and crews spend set hours capturing authentic performance and craft.'::text)),
+  ('services.ai.body', to_jsonb('We use AI where it sharpens preparationâ€”rapid storyboarding, lighting previsualization, and shot iterationâ€”so directors and crews spend set hours capturing authentic performance and craft.'::text)),
 
   ('about.eyebrow', to_jsonb('About Wings Studios India'::text)),
   ('about.headline', to_jsonb('A Fully Integrated Film Studio in the Heart of Mumbai'::text)),
-  ('about.lead', to_jsonb('Wings Studios India is a film and digital production company delivering end-to-end creative and technical execution—from concept development to final master delivery.'::text)),
+  ('about.lead', to_jsonb('Wings Studios India is a film and digital production company delivering end-to-end creative and technical executionâ€”from concept development to final master delivery.'::text)),
   ('about.storyParagraph1', to_jsonb('Based in Andheri East, Mumbai''s production corridor, we partner with brands, advertising agencies, and content platforms to craft visual stories that hold attention and endure.'::text)),
-  ('about.storyParagraph2', to_jsonb('Our studio workflow bridges classical filmmaking discipline—script craft, production design, lighting, and editorial rhythm—with modern VFX pipelines and AI-assisted previsualization.'::text)),
+  ('about.storyParagraph2', to_jsonb('Our studio workflow bridges classical filmmaking disciplineâ€”script craft, production design, lighting, and editorial rhythmâ€”with modern VFX pipelines and AI-assisted previsualization.'::text)),
   ('about.visionEyebrow', to_jsonb('Our Vision'::text)),
   ('about.visionQuote', to_jsonb('To build a future-ready creative studio blending cinematic tradition with emerging technology.'::text)),
   ('about.visionSubtext', to_jsonb('We believe in stories that move people. Our commitment is to push visual boundaries while maintaining the dependability and craft that define great filmmaking.'::text)),
@@ -199,7 +199,7 @@ insert into public.showreel (
 )
 values (
   'studio-showreel-2026',
-  'Wings Studios India — Studio Showreel',
+  'Wings Studios India â€” Studio Showreel',
   'Narrative series, commercial tabletop craft, VFX compositing, and brand films produced in Mumbai.',
   '/assets/background_video.mp4',
   '/assets/whoweare-section.png',
@@ -276,7 +276,7 @@ values
     'lankasur',
     'Lankasur',
     'A high-stakes mythological crime-thriller series pairing atmospheric live-action cinematography with dramatic VFX worldbuilding.',
-    (select id from public.categories where slug = 'series'),
+    '10000000-0000-0000-0000-000000000001',
     '/assets/lankasur.jpg',
     'Lankasur series key poster art',
     '/assets/lankasur.jpg',
@@ -304,7 +304,7 @@ values
       {"role": "VFX & Editorial", "name": "Hari Nagendrababu"},
       {"role": "VFX & Compositing", "name": "Shiva"}
     ]'::jsonb,
-    'Lankasur — Series Case Study | Wings Studios India',
+    'Lankasur â€” Series Case Study | Wings Studios India',
     'Mythological crime-thriller episodic series produced with live-action cinematography and VFX worldbuilding by Wings Studios India.',
     '/assets/lankasur.jpg',
     'Lankasur series key art',
@@ -316,7 +316,7 @@ values
     'beanies-coffee',
     'Beanies Coffee',
     'High-craft tabletop and lifestyle commercial celebrating bold aroma, rich crema textures, and kinetic morning energy.',
-    (select id from public.categories where slug = 'ads'),
+    '10000000-0000-0000-0000-000000000002',
     '/assets/1.png',
     'Beanies Coffee commercial hero still',
     '/assets/1.png',
@@ -329,7 +329,7 @@ values
     false,
     true,
     'Create an instantly appetizing hero commercial and social reel suite that differentiates flavoured instant coffee in a crowded D2C category.',
-    'Macro sensory cinema—treating steam, roast granules, and golden liquid pours like luxury perfumery cinematography.',
+    'Macro sensory cinemaâ€”treating steam, roast granules, and golden liquid pours like luxury perfumery cinematography.',
     'Combined high-speed macro lens work with controlled lighting rigs and crisp rhythmic editorial cuts tailored for both widescreen and vertical social placements.',
     'Full multi-ratio commercial campaign delivered across broadcast digital and vertical social channels.',
     array[
@@ -343,7 +343,7 @@ values
       {"role": "Executive Producer", "name": "Gali Muralidhar"},
       {"role": "Offline / Online Edit & Grade", "name": "Hari Nagendrababu"}
     ]'::jsonb,
-    'Beanies Coffee — Commercial Case Study | Wings Studios India',
+    'Beanies Coffee â€” Commercial Case Study | Wings Studios India',
     'High-speed macro tabletop and lifestyle commercial produced by Wings Studios India.',
     '/assets/1.png',
     'Beanies Coffee commercial frame',
@@ -355,7 +355,7 @@ values
     'flexy',
     'Flexy',
     'Dynamic commercial film built around clean industrial motion, contemporary pacing, and tactile product storytelling.',
-    (select id from public.categories where slug = 'ads'),
+    '10000000-0000-0000-0000-000000000002',
     '/assets/2.png',
     'Flexy brand film campaign still',
     '/assets/2.png',
@@ -381,7 +381,7 @@ values
       {"role": "Business Development", "name": "Vaishali P Jadhav"},
       {"role": "Post & VFX", "name": "Shiva"}
     ]'::jsonb,
-    'Flexy — Brand Film Case Study | Wings Studios India',
+    'Flexy â€” Brand Film Case Study | Wings Studios India',
     'Commercial campaign and motion graphics produced by Wings Studios India.',
     '/assets/2.png',
     'Flexy commercial frame',
@@ -393,7 +393,7 @@ values
     'mussc',
     'Mussc',
     'Mood-driven commercial piece pairing sculpted contrast lighting with sound-first editorial momentum.',
-    (select id from public.categories where slug = 'ads'),
+    '10000000-0000-0000-0000-000000000002',
     '/assets/4.png',
     'Mussc lifestyle commercial master frame',
     '/assets/4.png',
@@ -418,7 +418,7 @@ values
       {"role": "Production House", "name": "Wings Studios India"},
       {"role": "Editorial & VFX", "name": "Hari Nagendrababu"}
     ]'::jsonb,
-    'Mussc — Commercial Case Study | Wings Studios India',
+    'Mussc â€” Commercial Case Study | Wings Studios India',
     'Lifestyle brand commercial produced and graded by Wings Studios India.',
     '/assets/4.png',
     'Mussc commercial frame',
@@ -430,7 +430,7 @@ values
     'capuf-embedded',
     'Capuf-Embedded',
     'Precision technology showcase turning complex embedded hardware engineering into clear, executive-ready visual narrative.',
-    (select id from public.categories where slug = 'ads'),
+    '10000000-0000-0000-0000-000000000002',
     '/assets/3.png',
     'Capuf-Embedded hardware product film frame',
     '/assets/3.png',
@@ -455,7 +455,7 @@ values
       {"role": "Production House", "name": "Wings Studios India"},
       {"role": "VFX & Motion Graphics", "name": "Shiva"}
     ]'::jsonb,
-    'Capuf-Embedded — Product Film | Wings Studios India',
+    'Capuf-Embedded â€” Product Film | Wings Studios India',
     'Enterprise hardware product film and 2.5D motion callouts by Wings Studios India.',
     '/assets/3.png',
     'Capuf-Embedded product film frame',
@@ -467,7 +467,7 @@ values
     'neural-previs-reel',
     'Anamorphic Previs Study (Sample)',
     'Internal studio look-development study translating script pages into lens-accurate animatics before set construction.',
-    (select id from public.categories where slug = 'ai-previs'),
+    '10000000-0000-0000-0000-000000000003',
     '',
     'Anamorphic previsualization placeholder frame',
     '',
@@ -544,23 +544,23 @@ insert into public.project_media (
   status
 )
 values
-  ('30000000-0000-0000-0000-000000000001', (select id from public.projects where slug = 'lankasur'), 'image', '/assets/lankasur.jpg', 'Lankasur key poster art and tonal grade reference', '', '', 'Key poster art and tonal grade reference', '16/9', 1, 'published'),
-  ('30000000-0000-0000-0000-000000000002', (select id from public.projects where slug = 'lankasur'), 'image', '', 'Lankasur on-set lighting breakdown still', '', '', 'On-set lighting breakdown still (placeholder slot)', '16/9', 2, 'published'),
-  ('30000000-0000-0000-0000-000000000003', (select id from public.projects where slug = 'lankasur'), 'image', '', 'Lankasur VFX composite pass frame', '', '', 'VFX composite pass frame (placeholder slot)', '4/5', 3, 'published'),
+  ('30000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', 'image', '/assets/lankasur.jpg', 'Lankasur key poster art and tonal grade reference', '', '', 'Key poster art and tonal grade reference', '16/9', 1, 'published'),
+  ('30000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000001', 'image', '', 'Lankasur on-set lighting breakdown still', '', '', 'On-set lighting breakdown still (placeholder slot)', '16/9', 2, 'published'),
+  ('30000000-0000-0000-0000-000000000003', '20000000-0000-0000-0000-000000000001', 'image', '', 'Lankasur VFX composite pass frame', '', '', 'VFX composite pass frame (placeholder slot)', '4/5', 3, 'published'),
 
-  ('30000000-0000-0000-0000-000000000004', (select id from public.projects where slug = 'beanies-coffee'), 'image', '/assets/1.png', 'Hero commercial frame for Beanies Coffee', '', '', 'Hero commercial frame — Beanies Coffee', '16/9', 1, 'published'),
-  ('30000000-0000-0000-0000-000000000005', (select id from public.projects where slug = 'beanies-coffee'), 'image', '', 'Macro tabletop rig behind the scenes', '', '', 'Macro tabletop rig BTS (placeholder slot)', '16/9', 2, 'published'),
+  ('30000000-0000-0000-0000-000000000004', '20000000-0000-0000-0000-000000000002', 'image', '/assets/1.png', 'Hero commercial frame for Beanies Coffee', '', '', 'Hero commercial frame â€” Beanies Coffee', '16/9', 1, 'published'),
+  ('30000000-0000-0000-0000-000000000005', '20000000-0000-0000-0000-000000000002', 'image', '', 'Macro tabletop rig behind the scenes', '', '', 'Macro tabletop rig BTS (placeholder slot)', '16/9', 2, 'published'),
 
-  ('30000000-0000-0000-0000-000000000006', (select id from public.projects where slug = 'flexy'), 'image', '/assets/2.png', 'Principal campaign still for Flexy', '', '', 'Principal campaign still — Flexy', '16/9', 1, 'published'),
-  ('30000000-0000-0000-0000-000000000007', (select id from public.projects where slug = 'flexy'), 'image', '', 'Flexy studio lighting setup still', '', '', 'Studio lighting setup still (placeholder slot)', '16/9', 2, 'published'),
+  ('30000000-0000-0000-0000-000000000006', '20000000-0000-0000-0000-000000000003', 'image', '/assets/2.png', 'Principal campaign still for Flexy', '', '', 'Principal campaign still â€” Flexy', '16/9', 1, 'published'),
+  ('30000000-0000-0000-0000-000000000007', '20000000-0000-0000-0000-000000000003', 'image', '', 'Flexy studio lighting setup still', '', '', 'Studio lighting setup still (placeholder slot)', '16/9', 2, 'published'),
 
-  ('30000000-0000-0000-0000-000000000008', (select id from public.projects where slug = 'mussc'), 'image', '/assets/4.png', 'Graded master frame for Mussc', '', '', 'Graded master frame — Mussc', '16/9', 1, 'published'),
+  ('30000000-0000-0000-0000-000000000008', '20000000-0000-0000-0000-000000000004', 'image', '/assets/4.png', 'Graded master frame for Mussc', '', '', 'Graded master frame â€” Mussc', '16/9', 1, 'published'),
 
-  ('30000000-0000-0000-0000-000000000009', (select id from public.projects where slug = 'capuf-embedded'), 'image', '/assets/3.png', 'Hardware showcase frame for Capuf-Embedded', '', '', 'Hardware showcase frame — Capuf-Embedded', '16/9', 1, 'published'),
-  ('30000000-0000-0000-0000-000000000010', (select id from public.projects where slug = 'capuf-embedded'), 'image', '', 'Capuf-Embedded motion callout breakdown', '', '', 'Motion callout breakdown (placeholder slot)', '16/9', 2, 'published'),
+  ('30000000-0000-0000-0000-000000000009', '20000000-0000-0000-0000-000000000005', 'image', '/assets/3.png', 'Hardware showcase frame for Capuf-Embedded', '', '', 'Hardware showcase frame â€” Capuf-Embedded', '16/9', 1, 'published'),
+  ('30000000-0000-0000-0000-000000000010', '20000000-0000-0000-0000-000000000005', 'image', '', 'Capuf-Embedded motion callout breakdown', '', '', 'Motion callout breakdown (placeholder slot)', '16/9', 2, 'published'),
 
-  ('30000000-0000-0000-0000-000000000011', (select id from public.projects where slug = 'neural-previs-reel'), 'image', '/assets/ai-film.png', 'Concept visualization mood plate', '', '', 'Concept visualization mood plate', '4/3', 1, 'published'),
-  ('30000000-0000-0000-0000-000000000012', (select id from public.projects where slug = 'neural-previs-reel'), 'image', '', 'Comparison live-action plate', '', '', 'Comparison live-action plate (coming soon)', '2.39/1', 2, 'published')
+  ('30000000-0000-0000-0000-000000000011', '20000000-0000-0000-0000-000000000006', 'image', '/assets/ai-film.png', 'Concept visualization mood plate', '', '', 'Concept visualization mood plate', '4/3', 1, 'published'),
+  ('30000000-0000-0000-0000-000000000012', '20000000-0000-0000-0000-000000000006', 'image', '', 'Comparison live-action plate', '', '', 'Comparison live-action plate (coming soon)', '2.39/1', 2, 'published')
 on conflict (id) do update set
   project_id = excluded.project_id,
   media_type = excluded.media_type,
@@ -594,7 +594,7 @@ values
     'pre-production',
     '01',
     'Pre-Production',
-    'From concept to script to storyboard—we lay the creative and logistical foundation for dependable shoots.',
+    'From concept to script to storyboardâ€”we lay the creative and logistical foundation for dependable shoots.',
     'Great films are won before the camera rolls. Our Mumbai pre-production unit develops treatments, scripts, shot lists, budgets, casting, and location locks so every shoot day runs with calm precision.',
     '/assets/pre-production.png',
     'Pre-production storyboarding and script breakdown desk',
@@ -649,7 +649,7 @@ values
     '04',
     'AI-Assisted Filmmaking',
     'Accelerate concept visualization, storyboarding, and pre-production iteration while preserving human craft.',
-    'We integrate AI tools responsibly into pre-production and look-development—allowing clients and directors to audition visual worlds, lighting schemes, and camera compositions rapidly before committing full set budgets.',
+    'We integrate AI tools responsibly into pre-production and look-developmentâ€”allowing clients and directors to audition visual worlds, lighting schemes, and camera compositions rapidly before committing full set budgets.',
     '/assets/ai-film.png',
     'AI-assisted concept visualization and shot planning',
     array[
@@ -700,7 +700,7 @@ values
     '01',
     'Discovery & Creative Brief',
     'Aligning objective, audience, tone, and scope',
-    'Gate 01 · Brief Lock',
+    'Gate 01 Â· Brief Lock',
     'We unpack your script, brand objective, target platforms, budget parameters, and delivery dates into a clear production roadmap.',
     array[
       'Scoped Production Brief',
@@ -717,7 +717,7 @@ values
     '02',
     'Script, Storyboard & AI Previs',
     'Seeing the film before stepping onto the floor',
-    'Gate 02 · Visual Blueprint',
+    'Gate 02 Â· Visual Blueprint',
     'Scripts are broken into shot lists, AI-assisted concept frames, casting decks, and confirmed locations so every department shares one visual blueprint.',
     array[
       'Shooting Script & Director''s Treatment',
@@ -734,7 +734,7 @@ values
     '03',
     'Principal Photography',
     'Studio-grade execution on set and location',
-    'Gate 03 · Production',
+    'Gate 03 Â· Production',
     'Our cinematographers, gaffers, art directors, and line producers capture every scheduled setup with live monitor review and redundant media backup.',
     array[
       '4K+ Camera Originals & Verified Backups',
@@ -751,7 +751,7 @@ values
     '04',
     'Editorial, VFX & Colour Grade',
     'Sculpting pace, atmosphere, and sonic depth',
-    'Gate 04 · Post Suite',
+    'Gate 04 Â· Post Suite',
     'Rough cuts progress cleanly through frame-accurate review links into VFX compositing, bespoke colour grading, original score, and sound mixing.',
     array[
       'Timecoded Client Review Cuts',
@@ -768,7 +768,7 @@ values
     '05',
     'Multi-Platform Master Delivery',
     'Broadcast, OTT, and social aspect-ratio handoff',
-    'Gate 05 · Final Master',
+    'Gate 05 Â· Final Master',
     'Final QC-verified masters, aspect-ratio cutdowns (16:9, 2.39:1, 9:16, 1:1), clean splits, and archival project bundles are delivered ready for air.',
     array[
       'Master ProRes / H.264 / OTT Deliverables',
