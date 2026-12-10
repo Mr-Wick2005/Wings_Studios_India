@@ -359,9 +359,9 @@ export default function DesignSystemPage() {
                     <Play />
                     Watch Showreel (Magnetic)
                   </Button>
-                  <Button variant="outline" size="lg" magnetic>
+                  <Button variant="outline" size="lg">
                     <Sparkles />
-                    Start a Brief (Magnetic)
+                    Start a Brief (Outline, no pull)
                   </Button>
                   <Button variant="primary" size="sm">
                     Small Action

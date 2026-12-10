@@ -144,3 +144,19 @@
 .animate-gradient {
   animation: gradient 8s linear infinite;
 }
+
+/* Cinematic cursor (src/components/motion/CinematicCursor.tsx).
+   The native pointer is hidden ONLY while the custom cursor is active
+   (fine pointer + motion allowed); native text/media controls keep theirs. */
+html.has-cinematic-cursor,
+html.has-cinematic-cursor * {
+  cursor: none;
+}
+
+html.has-cinematic-cursor :is(input, textarea, [contenteditable="true"]) {
+  cursor: text;
+}
+
+html.has-cinematic-cursor :is(video, iframe, input[type="range"]) {
+  cursor: auto;
+}

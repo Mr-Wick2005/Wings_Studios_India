@@ -16,6 +16,7 @@ import { ArrowRight, Play } from "lucide-react";
 import type { HeroScrollState, QualityTier } from "@/three/HeroScene";
 import { HeroFallback } from "@/three/fallbacks/HeroFallback";
 import { Badge, Button, Container, Heading } from "@/components/ui";
+import { loadGsap } from "@/lib/motion/gsap";
 import { cn } from "@/lib/utils";
 import type { SiteContent, SiteSettings } from "@/types/content";
 
@@ -233,10 +234,9 @@ export function HeroSection({ content, settings, onPlayReel }: HeroSectionProps)
     let disposed = false;
     let teardown: (() => void) | undefined;
 
-    Promise.all([import("gsap"), import("gsap/ScrollTrigger")])
-      .then(([{ gsap }, { ScrollTrigger }]) => {
+    loadGsap()
+      .then(({ gsap, ScrollTrigger }) => {
         if (disposed) return;
-        gsap.registerPlugin(ScrollTrigger);
 
         const mm = gsap.matchMedia();
         const ctx = gsap.context(() => {
@@ -404,7 +404,7 @@ export function HeroSection({ content, settings, onPlayReel }: HeroSectionProps)
                 </Link>
               </Button>
             )}
-            <Button variant="outline" size="lg" magnetic asChild>
+            <Button variant="outline" size="lg" asChild>
               <Link to="/work">
                 {content["home.hero.secondaryCta"] || "Explore Selected Work"}
                 <ArrowRight />

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 
 import type { SiteSettings } from "@/types/content";
 import { Button, Container, SmartImage } from "@/components/ui";
+import { useMagnetic } from "@/lib/motion/use-magnetic";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -17,6 +18,41 @@ const NAV_LINKS = [
 
 interface SiteHeaderProps {
   settings: SiteSettings;
+}
+
+/** Desktop nav link with a subtle magnetic pull (±6px, fine pointers only). */
+function MagneticNavLink({ label, to }: { label: string; to: string }) {
+  const magnet = useMagnetic({ strength: 0.22, maxOffset: 6 });
+
+  return (
+    <motion.span
+      className="inline-flex"
+      style={{ x: magnet.x, y: magnet.y }}
+      onPointerMove={magnet.onPointerMove}
+      onPointerLeave={magnet.onPointerLeave}
+    >
+      <NavLink
+        to={to}
+        end={to === "/"}
+        className={({ isActive }) =>
+          cn(
+            "relative rounded-xs px-3.5 py-2 font-sans text-sm font-medium transition-colors duration-micro",
+            "outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            isActive ? "text-primary" : "text-ink-secondary hover:text-foreground",
+          )
+        }
+      >
+        {({ isActive }) => (
+          <>
+            <span>{label}</span>
+            {isActive && (
+              <span aria-hidden="true" className="absolute inset-x-3.5 bottom-0.5 h-px bg-primary" />
+            )}
+          </>
+        )}
+      </NavLink>
+    </motion.span>
+  );
 }
 
 export function SiteHeader({ settings }: SiteHeaderProps) {
@@ -148,32 +184,7 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center gap-1">
             {NAV_LINKS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === "/"}
-                className={({ isActive }) =>
-                  cn(
-                    "relative rounded-xs px-3.5 py-2 font-sans text-sm font-medium transition-colors duration-micro",
-                    "outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    isActive
-                      ? "text-primary"
-                      : "text-ink-secondary hover:text-foreground",
-                  )
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <span>{item.label}</span>
-                    {isActive && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-x-3.5 bottom-0.5 h-px bg-primary"
-                      />
-                    )}
-                  </>
-                )}
-              </NavLink>
+              <MagneticNavLink key={item.to} label={item.label} to={item.to} />
             ))}
           </div>
 

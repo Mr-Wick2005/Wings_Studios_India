@@ -2,9 +2,10 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Loader2 } from "lucide-react";
-import { useMotionValue, useSpring, motion } from "motion/react";
+import { motion } from "motion/react";
 
 import { cn } from "@/lib/utils";
+import { useMagnetic } from "@/lib/motion/use-magnetic";
 
 const buttonVariants = cva(
   [
@@ -53,13 +54,16 @@ export interface ButtonProps
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   isLoading?: boolean;
-  /** Enables subtle spring-damped pointer pull on fine pointers (respects reduced motion). */
+  /**
+   * Spring-damped pointer pull (±10px max) on fine pointers, respecting reduced
+   * motion. Applied to primary CTAs only — ignored on every other variant.
+   */
   magnetic?: boolean;
-  /** Multiplier for pointer pull distance (default 0.28, clamped to ±10px). */
+  /** Fraction of pointer offset applied as pull (default 0.28). */
   magneticStrength?: number;
 }
 
-const SPRING_CONFIG = { stiffness: 240, damping: 22, mass: 0.6 };
+const MAGNETIC_MAX_OFFSET = 10;
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
@@ -79,34 +83,22 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref,
   ) => {
-    const rawX = useMotionValue(0);
-    const rawY = useMotionValue(0);
-    const x = useSpring(rawX, SPRING_CONFIG);
-    const y = useSpring(rawY, SPRING_CONFIG);
-
-    const canMagnet = React.useCallback(() => {
-      if (!magnetic || disabled || isLoading || typeof window === "undefined") {
-        return false;
-      }
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const fine = window.matchMedia("(pointer: fine)").matches;
-      return !reduced && fine;
-    }, [magnetic, disabled, isLoading]);
+    const isPrimary = variant == null || variant === "primary" || variant === "default";
+    const wantsMagnet = magnetic && isPrimary;
+    const magnet = useMagnetic({
+      enabled: wantsMagnet && !disabled && !isLoading,
+      strength: magneticStrength,
+      maxOffset: MAGNETIC_MAX_OFFSET,
+    });
 
     const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
       onPointerMove?.(e);
-      if (!canMagnet()) return;
-      const rect = e.currentTarget.getBoundingClientRect();
-      const offsetX = (e.clientX - (rect.left + rect.width / 2)) * magneticStrength;
-      const offsetY = (e.clientY - (rect.top + rect.height / 2)) * magneticStrength;
-      rawX.set(Math.max(-10, Math.min(10, offsetX)));
-      rawY.set(Math.max(-10, Math.min(10, offsetY)));
+      magnet.onPointerMove(e);
     };
 
     const handlePointerLeave = (e: React.PointerEvent<HTMLButtonElement>) => {
       onPointerLeave?.(e);
-      rawX.set(0);
-      rawY.set(0);
+      magnet.onPointerLeave();
     };
 
     const Comp = asChild ? Slot : "button";
@@ -115,10 +107,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <Comp
         ref={ref}
         data-slot="button"
-        data-magnetic={magnetic ? "true" : undefined}
+        data-magnetic={wantsMagnet ? "true" : undefined}
+        data-cursor={isPrimary ? "cta" : undefined}
         disabled={disabled || isLoading}
-        onPointerMove={magnetic ? handlePointerMove : onPointerMove}
-        onPointerLeave={magnetic ? handlePointerLeave : onPointerLeave}
+        onPointerMove={wantsMagnet ? handlePointerMove : onPointerMove}
+        onPointerLeave={wantsMagnet ? handlePointerLeave : onPointerLeave}
         className={cn(buttonVariants({ variant, size, className }))}
         {...props}
       >
@@ -133,13 +126,13 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       </Comp>
     );
 
-    if (!magnetic) {
+    if (!wantsMagnet) {
       return buttonNode;
     }
 
     return (
       <motion.span
-        style={{ x, y }}
+        style={{ x: magnet.x, y: magnet.y }}
         className="inline-flex w-fit"
         data-slot="button-magnetic-wrapper"
       >

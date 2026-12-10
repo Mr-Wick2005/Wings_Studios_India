@@ -163,6 +163,8 @@ export default function HomePage() {
                 type="button"
                 onClick={() => setReelOpen(true)}
                 aria-label={`Play ${data.showreel.title}`}
+                data-cursor="media"
+                data-cursor-label="Play"
                 className="group relative block w-full overflow-hidden rounded-xs text-left outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
               >
                 <SmartImage

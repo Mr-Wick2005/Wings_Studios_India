@@ -1,8 +1,10 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 
 import type { Project } from "@/types/content";
 import { Card, SmartImage, Tag } from "@/components/ui";
+import { useRichPointer } from "@/lib/motion/use-motion-preferences";
 import { cn } from "@/lib/utils";
 
 interface ProjectCardProps {
@@ -12,12 +14,81 @@ interface ProjectCardProps {
   className?: string;
 }
 
+/** Only self-hosted/direct files can preview inline (not YouTube/Vimeo pages). */
+const DIRECT_VIDEO = /\.(mp4|webm|m4v|mov)(\?.*)?$/i;
+
+function getPreviewVideo(project: Project): string | null {
+  return project.videoUrl && DIRECT_VIDEO.test(project.videoUrl) ? project.videoUrl : null;
+}
+
+/* --------------------------------------------------------------------------
+   Hover preview: rendered only when a direct video exists and the visitor has
+   a fine pointer with motion allowed. The <video> element is mounted lazily on
+   first hover (preload none until then), plays muted while hovered, and is
+   force-paused whenever the card leaves the viewport or the tab is hidden.
+   -------------------------------------------------------------------------- */
+function useHoverPreview(src: string | null) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [armed, setArmed] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [onScreen, setOnScreen] = useState(false);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const element = containerRef.current;
+    if (!src || !element) return;
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), {
+      threshold: 0.15,
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [src]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const shouldPlay = hovered && onScreen && document.visibilityState === "visible";
+    if (shouldPlay) {
+      video.play().catch(() => setPlaying(false));
+    } else {
+      video.pause();
+    }
+  }, [hovered, onScreen, armed]);
+
+  useEffect(() => {
+    if (!armed) return;
+    const pauseWhenHidden = () => {
+      if (document.visibilityState === "hidden") videoRef.current?.pause();
+    };
+    document.addEventListener("visibilitychange", pauseWhenHidden);
+    return () => document.removeEventListener("visibilitychange", pauseWhenHidden);
+  }, [armed]);
+
+  return {
+    containerRef,
+    videoRef,
+    armed,
+    playing,
+    setPlaying,
+    onEnter: () => {
+      setArmed(true);
+      setHovered(true);
+    },
+    onLeave: () => setHovered(false),
+  };
+}
+
 export function ProjectCard({
   project,
   aspectRatio = "16/9",
   priority = false,
   className,
 }: ProjectCardProps) {
+  const richPointer = useRichPointer();
+  const previewSrc = richPointer ? getPreviewVideo(project) : null;
+  const preview = useHoverPreview(previewSrc);
+
   const imageSrc =
     aspectRatio === "4/5" && project.portraitImage
       ? project.portraitImage
@@ -35,9 +106,13 @@ export function ProjectCard({
     >
       <Link
         to={`/work/${project.slug}`}
+        data-cursor="project"
+        data-cursor-label="View"
+        onPointerEnter={previewSrc ? preview.onEnter : undefined}
+        onPointerLeave={previewSrc ? preview.onLeave : undefined}
         className="flex h-full flex-col outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
-        <div className="relative overflow-hidden border-b border-border">
+        <div ref={preview.containerRef} className="relative overflow-hidden border-b border-border">
           <SmartImage
             src={imageSrc}
             alt={imageAlt}
@@ -46,6 +121,24 @@ export function ProjectCard({
             placeholderLabel="Project frame coming soon"
             className="transition-transform duration-reveal ease-cinematic group-hover:scale-[1.03]"
           />
+          {previewSrc && preview.armed && (
+            <video
+              ref={preview.videoRef}
+              src={previewSrc}
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-hidden="true"
+              tabIndex={-1}
+              onPlaying={() => preview.setPlaying(true)}
+              onPause={() => preview.setPlaying(false)}
+              className={cn(
+                "pointer-events-none absolute inset-0 size-full object-cover transition-opacity duration-ui ease-cinematic",
+                preview.playing ? "opacity-100" : "opacity-0",
+              )}
+            />
+          )}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-transparent opacity-60 transition-opacity duration-ui group-hover:opacity-40" />
 
           <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">

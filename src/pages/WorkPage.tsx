@@ -122,7 +122,6 @@ export default function WorkPage() {
               <Button
                 variant="outline"
                 size="lg"
-                magnetic
                 onClick={() => setReelOpen(true)}
               >
                 <Play />

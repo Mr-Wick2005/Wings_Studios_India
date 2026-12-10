@@ -37,6 +37,8 @@ export interface SectionProps
     VariantProps<typeof sectionVariants> {
   as?: "section" | "div" | "aside";
   grain?: boolean;
+  /** Opt into the shared GSAP scroll reveal (useScrollReveals). Default true. */
+  reveal?: boolean;
 }
 
 const Section = React.forwardRef<HTMLElement, SectionProps>(
@@ -47,6 +49,7 @@ const Section = React.forwardRef<HTMLElement, SectionProps>(
       tone,
       divider,
       grain = false,
+      reveal = true,
       className,
       children,
       ...props
@@ -58,6 +61,7 @@ const Section = React.forwardRef<HTMLElement, SectionProps>(
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         ref={ref as any}
         data-slot="section"
+        data-reveal={reveal ? "" : undefined}
         className={cn(
           sectionVariants({ spacing, tone, divider }),
           grain && "film-grain-subtle",
