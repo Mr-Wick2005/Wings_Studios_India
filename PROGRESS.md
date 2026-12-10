@@ -7,33 +7,25 @@
 
 ## Milestone Log
 
+### [x] 3D Hero Asset Production, Meshopt/WebP Compression, Typed `gltfjsx` Components & Licences — *Completed 2026-12-11*
+- **Blender MCP Connection Verified (Blender 5.3.1):** Installed/updated add-on via `uvx mcp-for-blender install-addon`, verified live handshake (`protocol_version: 19`), created & screenshotted `WSI_MCP_Test_Cube`, and enabled Poly Haven (CC0).
+- **Hero Assets Produced & Compressed (`public/models/`, `public/hdri/`):**
+  - `public/models/anamorphic-optical-bench.glb` — **124.1 KB** (down from 475.2 KB; **35,760 tris**; 15 individually addressable optical elements & 11-blade iris diaphragm for Beats 1–4)
+  - `public/models/vintage-cinema-camera.glb` — **405.5 KB** (down from 962.0 KB; **17,747 tris**; Poly Haven CC0 `vintage_video_camera`, 1024px WebP PBR)
+  - `public/models/film-projector-8mm.glb` — **508.3 KB** (down from 1,160.0 KB; **21,999 tris**; Poly Haven CC0 `filmstrip_projector_8mm`, cord removed, 1024px WebP PBR)
+  - `public/hdri/studio_small_06_1k.hdr` — **1,655.8 KB** (Poly Haven CC0 `studio_small_06`, 1024×512 high-contrast studio IBL)
+  - **Totals:** **75,506 triangles** (well under `< 50k` per hero / `< 150k` scene budget) and **2.631 MB combined** across all 3 GLBs + HDRI (strictly under the `< 3 MB` target; GLBs alone are **1.02 MB**).
+- **Typed R3F Components (`src/three/objects/`):** Generated via `gltfjsx --types` (`AnamorphicOpticalBench.tsx`, `VintageCinemaCamera.tsx`, `FilmProjector8mm.tsx`) with React-18-compatible `three`, `@react-three/fiber@^8.17.10`, and `@react-three/drei@^9.120.4`.
+- **Source Archival & Docs:** Saved master Blender file in gitignored `assets-src/wings-studios-hero-assets.blend`, updated `.gitignore` (`assets-src/`, `*.blend`, `*.blend1`, `.agents/mcp_config.json`), and authored `docs/ASSET_LICENSES.md` and `docs/ASSET_PIPELINE.md`.
+- **Decisions Needed From You Before Hero Scene Assembly:**
+  1. **Sketchfab / AI 3D Generators:** In Blender MCP, Sketchfab, Hyper3D Rodin, Tripo, and Hunyuan3D are currently **off** (no API keys configured). Decide whether to proceed with the current 100% CC0 Poly Haven + parametric **Anamorphic Optical Bench** asset set (`2.631 MB` total), or add a Sketchfab / Hyper3D key if you want to generate a different custom cinema rig/light model.
+  2. **HDRI Budget (`1.62 MB`):** `studio_small_06_1k.hdr` fits comfortably within the `< 3 MB` total (`2.631 MB`). If you want an even lighter mobile payload (`< 1.3 MB` total), we can optionally replace the `.hdr` with `<Environment>` `<Lightformer>` studio softboxes in R3F on mobile.
+
 ### [x] Production Brief Contact Flow, Serverless `netlify/functions/contact.ts`, Anti-Spam & Resend Notifications — *Completed 2026-12-11*
-- **Contact Form (`src/pages/ContactPage.tsx`, `src/components/ui/checkbox.tsx`, `src/lib/contactSchema.ts`, `src/lib/contactClient.ts`):**
-  - Built accessible production brief intake form with **Name**, **Work Email**, **Company / Brand**, **Project Type** (populated dynamically from live Supabase `categories`), **Budget Range (optional)**, **Timeline**, **Production Brief** (`6000`-char counter), and **Privacy Policy consent checkbox** linked to `/privacy`.
-  - Implemented distinct loading (`Sending Brief...` + disabled controls + `AbortController` timeout), error (inline Zod field errors + `role="alert"` banner with direct studio email fallback preserving user input), and success (`role="status"` reference ID confirmation + reset) states with zero secret keys in client code.
-- **Serverless Function (`netlify/functions/contact.ts`, `netlify.toml`, `tsconfig.functions.json`):**
-  - Validated payloads with shared Zod contract (`contactSubmissionSchema`).
-  - Added hidden off-screen **honeypot** trap (silently drops automated bot posts with zero DB/email side effects), **minimum human fill-time check** (`2.5s`), and **per-IP sliding-window rate limiter** (`5` requests / `15` minutes with `Retry-After` `429`).
-  - Persisted validated briefs into `public.enquiries` using server-only `SUPABASE_SERVICE_ROLE_KEY`.
-  - Wired studio notification emails via **Resend** (`RESEND_API_KEY`) to `CONTACT_TO_EMAIL` with `replyTo` set to the visitor's work email and HTML-escaped callsheet formatting.
-- **Verification Runbook & EmailJS Removal (`docs/CONTACT_TEST.md`):**
-  - Authored `docs/CONTACT_TEST.md` covering local `netlify dev` setup, anti-spam testing, Supabase verification, and 3-layer Resend delivery + `Reply-To` verification.
-  - Verified the full contact flow in Playwright + live Supabase, then removed legacy `src/components/Contact.tsx`, removed `emailjs` from `src/lib/content/index.ts`, and uninstalled `@emailjs/browser`.
+- Built `/contact` intake form (name, work email, company/brand, dynamic categories project type, optional budget range, timeline, brief, `/privacy` consent checkbox), `netlify/functions/contact.ts` (Zod, honeypot, time check, per-IP rate limit, service-role insert, Resend email with visitor `replyTo`), `docs/CONTACT_TEST.md`, and removed all legacy EmailJS code.
 
 ### [x] Hidden `/admin` CMS Workspace, WebP Media Uploader, Draft Preview & Enquiries Inbox — *Completed 2026-12-11*
-- **Zero-Byte Public Bundle Impact (`src/App.tsx`, `src/admin/AdminApp.tsx`):** Lazy-loaded `/admin/*` outside `<PublicLayout />` (`build/assets/AdminApp-*.js` emitted as a dedicated lazy chunk so `zod`, `@dnd-kit/*`, and all admin screens add zero bytes to the public visitor bundle).
-- **Hardened Single-Admin Auth Gate (`src/admin/AdminAuthContext.tsx`, `src/admin/screens/AdminLoginPage.tsx`):**
-  - Email + password login only (Supabase Auth; no sign-up, no social login).
-  - Enforced `public.is_admin()` RPC verification (immediately signs out any non-admin session and renders zero admin UI while unverified).
-  - Added 5-attempt / 5-minute lockout with live countdown banner, 30-minute inactivity session timeout, Sign Out button, and automatic `<meta name="robots" content="noindex, nofollow" />`.
-- **10 Complete Admin Screens (`src/admin/screens/*`, `src/admin/components/*`):**
-  - **Dashboard (`/admin`):** Live project totals, published vs. draft counts, new unread enquiries count, quick-action cards, and recent briefs feed.
-  - **CRUD + Draft/Published Toggle + `@dnd-kit` Drag-to-Reorder + Delete Confirm:** Projects, Categories, Services, Process Steps, Team Members, and Showreel.
-  - **Site Content (`/admin/content`):** Grouped editor for hero headline/subheadline/tagline/CTAs, positioning, about narrative, page headers, CTA copy, footer copyright text, and interactive editors for `studio.stats` and `studio.pillars`.
-  - **Site Settings (`/admin/settings`):** Contact email, phone, Mumbai office address, Google Maps link, social profiles, global SEO defaults, logo, brand card, favicon, and default OG share image.
-  - **Enquiries Inbox (`/admin/enquiries`):** Status filter tabs, full brief reader, 1-click Mark Handled / Reopen toggle, workflow status selector, private internal producer notes, delete confirmation, and 1-click **Export CSV**.
-- **Client-Side WebP Compression & `site-media` Storage (`src/admin/lib/imageUpload.ts`, `src/admin/components/ImageUploadField.tsx`):** Compresses uploads in-browser via `<canvas>` to WebP (`max 2000px`, `<= 5 MB`), uploads to `site-media`, enforces alt text via Zod schemas (`src/admin/lib/schemas.ts`), previews via `<SmartImage />`, and supports replace/remove.
-- **Admin-Only Draft Preview & JSON Backup (`src/lib/content/index.ts`, `src/components/layout/PublicLayout.tsx`, `src/admin/lib/adminApi.ts`):** Added `?preview=1` draft visibility gated strictly by `public.is_admin()` with an active preview banner, plus 1-click **Export JSON Backup**.
+- Lazy-loaded `/admin/*` (`AdminApp-*.js`), Supabase Auth + `is_admin()` guard, lockout, inactivity timeout, `noindex`, 10 CRUD/reorder screens, client-side WebP `site-media` uploads, `?preview=1` draft preview, and JSON/CSV exports.
 
 ### [x] Supabase Backend Schema, RLS, Storage, Seed SQL & Live Data Layer — *Completed 2026-12-10*
 - Created `.env.example`, `supabase/migrations/001_init.sql` (11 tables, `is_admin()`, full RLS, `site-media` bucket), `supabase/seed.sql`, `docs/SUPABASE_SETUP.md`, and Supabase-first `src/lib/content/` data layer with seed fallback.
@@ -51,5 +43,5 @@
 
 ## Upcoming Phases
 
-- [ ] **Interactive 3D Floating Film-Production World Hero** — Build the R3F optical world stage on `/` with 4 scroll beats, pointer parallax clamps, mobile simplification, and reduced-motion static fallback.
+- [ ] **Interactive 3D Floating Film-Production World Hero** — Assemble the R3F optical world stage on `/` using `src/three/objects/*` + procedural volumetric light beams, neural spline paths, GPU particles, 4 scroll beats, pointer parallax clamps, mobile simplification, and reduced-motion static fallback.
 - [ ] **SEO, JSON-LD, Accessibility & Lighthouse Production Polish** — Final structured metadata, OpenGraph audit, and Core Web Vitals verification.
