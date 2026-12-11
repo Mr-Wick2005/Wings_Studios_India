@@ -86,7 +86,7 @@ export function About({ image }: AboutProps) {
               initial={{ opacity: 0, y: 30 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 1, delay: 0.3 }}
-              className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-['Playfair_Display'] text-white mb-8 leading-tight"
+              className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-display text-white mb-8 leading-tight"
             >
               A Fully Integrated Film Studio
             </motion.h2>
@@ -99,7 +99,7 @@ export function About({ image }: AboutProps) {
             >
               <p className="text-[#CCCCCC] text-lg leading-relaxed">
                 Wings Studios India is a fully integrated film and digital
-                production company delivering end-to-end solutions—from concept
+                production company delivering end-to-end solutionsâ€”from concept
                 development to final delivery.
               </p>
               <p className="text-[#999999] leading-relaxed">
@@ -119,7 +119,7 @@ export function About({ image }: AboutProps) {
               className="mt-12 grid grid-cols-3 gap-8"
             >
               <div className="border-l-2 border-[#C9A24D] pl-4">
-                <div className="text-3xl md:text-4xl lg:text-5xl font-['Playfair_Display'] text-[#C9A24D] mb-2">
+                <div className="text-3xl md:text-4xl lg:text-5xl font-display text-[#C9A24D] mb-2">
                   {count1}+
                 </div>
                 <div className="text-sm text-[#999999] uppercase tracking-wide">
@@ -127,7 +127,7 @@ export function About({ image }: AboutProps) {
                 </div>
               </div>
               <div className="border-l-2 border-[#C9A24D] pl-4">
-                <div className="text-4xl lg:text-5xl font-['Playfair_Display'] text-[#C9A24D] mb-2">
+                <div className="text-4xl lg:text-5xl font-display text-[#C9A24D] mb-2">
                   {count2}+
                 </div>
                 <div className="text-sm text-[#999999] uppercase tracking-wide">
@@ -135,7 +135,7 @@ export function About({ image }: AboutProps) {
                 </div>
               </div>
               <div className="border-l-2 border-[#C9A24D] pl-4">
-                <div className="text-3xl md:text-4xl lg:text-5xl font-['Playfair_Display'] text-[#C9A24D] mb-2">
+                <div className="text-3xl md:text-4xl lg:text-5xl font-display text-[#C9A24D] mb-2">
                   {count3}
                 </div>
                 <div className="text-sm text-[#999999] uppercase tracking-wide">

@@ -46,7 +46,7 @@ export function Services({ services }: ServicesProps) {
           className="text-center mb-20"
         >
           <span className="text-[#C9A24D] text-xl tracking-[0.3em] uppercase mb-4 block">Our Services</span>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-['Playfair_Display'] text-white">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-display text-white">
             End-to-End Production
           </h2>
         </motion.div>
@@ -108,12 +108,12 @@ export function Services({ services }: ServicesProps) {
               {/* Content */}
               <div className="relative h-full flex flex-col justify-end p-8 lg:p-10">
                 {/* Service Number */}
-                <div className="text-[#C9A24D] font-['Playfair_Display'] text-lg mb-3">
+                <div className="text-[#C9A24D] font-display text-lg mb-3">
                   {String(index + 1).padStart(2, '0')}
                 </div>
 
                 {/* Title */}
-                <h3 className="text-3xl lg:text-4xl font-['Playfair_Display'] text-white mb-6">
+                <h3 className="text-3xl lg:text-4xl font-display text-white mb-6">
                   {service.title}
                 </h3>
 
