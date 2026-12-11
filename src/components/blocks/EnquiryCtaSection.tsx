@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
 import type { SiteContent, SiteSettings } from "@/types/content";
 import { Button, Container, Section } from "@/components/ui";
@@ -58,7 +58,7 @@ export function EnquiryCtaSection({
           <div className="lg:col-span-7 flex flex-col gap-8">
             <div className="flex flex-col gap-4">
               <span className="font-mono text-xs tracking-[0.18em] text-primary uppercase">
-                Commission a Production // Mumbai
+                Commission a Production
               </span>
               <h2 className="font-display text-editorial-hero font-semibold text-foreground text-balance">
                 {headline}
@@ -90,17 +90,30 @@ export function EnquiryCtaSection({
             {/* Verified Mumbai Desk Details */}
             <div className="grid gap-6 border-t border-border pt-6 sm:grid-cols-2 font-sans text-sm text-ink-secondary">
               {settings.phone && (
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1.5">
                   <span className="font-mono text-[11px] tracking-[0.15em] text-ink-muted uppercase">
                     Direct Producer Line
                   </span>
-                  <a
-                    href={`tel:${settings.phoneHref}`}
-                    className="inline-flex w-fit items-center gap-2 font-medium text-foreground transition-colors hover:text-primary"
-                  >
-                    <Phone className="size-3.5 text-primary" />
-                    <span>{settings.phone}</span>
-                  </a>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <a
+                      href={`tel:${settings.phoneHref}`}
+                      className="inline-flex w-fit items-center gap-2 font-medium text-foreground transition-colors hover:text-primary"
+                    >
+                      <Phone className="size-3.5 text-primary" />
+                      <span>{settings.phone}</span>
+                    </a>
+                    {settings.whatsappUrl && (
+                      <a
+                        href={settings.whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex w-fit items-center gap-1.5 font-mono text-xs uppercase tracking-[0.12em] text-primary transition-colors hover:text-foreground"
+                      >
+                        <MessageCircle className="size-3.5" />
+                        <span>WhatsApp</span>
+                      </a>
+                    )}
+                  </div>
                 </div>
               )}
 

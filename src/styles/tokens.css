@@ -1,8 +1,8 @@
 /* ==========================================================================
    WINGS STUDIOS INDIA — DESIGN SYSTEM TOKENS (Tailwind CSS v4)
    Cinematic Editorial Art Direction:
-     Deep Obsidian (#08090B) · Graphite (#17191D) · Warm Ivory (#F1EEE8)
-     Muted Steel (#A2A5AA) · Cinematic Blue (#536B80) · Burnt Copper (#B9784D)
+     Deep Obsidian (#08090B) · Secondary (#101115) · Surface (#17191D)
+     Warm Ivory (#F2F0EA) · Muted Steel (#A4A4A4) · Copper Accent (#C8895D)
    ========================================================================== */
 
 :root,
@@ -14,19 +14,19 @@
      ------------------------------------------------------------------------ */
   --palette-obsidian: #08090b;
   --palette-obsidian-deep: #040507;
-  --palette-surface-1: #101216;
+  --palette-surface-1: #101115;
   --palette-surface-2: #17191d;
-  --palette-surface-3: #21252c;
-  --palette-surface-glass: rgba(16, 18, 22, 0.84);
+  --palette-surface-3: #21242a;
+  --palette-surface-glass: rgba(16, 17, 21, 0.86);
 
-  /* Restrained Burnt Copper (replaces corporate gold; used with editorial discipline) */
-  --palette-copper-300: #d9a07a;
-  --palette-copper-400: #c98b61;
-  --palette-copper-500: #b9784d;
-  --palette-copper-600: #995e37;
-  --palette-copper-700: #704224;
+  /* Refined Warm Copper Accent */
+  --palette-copper-300: #dfa77f;
+  --palette-copper-400: #d1966d;
+  --palette-copper-500: #c8895d;
+  --palette-copper-600: #a56c44;
+  --palette-copper-700: #774b2d;
 
-  /* Desaturated Cinematic Blue (optical coating & secondary technical accent) */
+  /* Desaturated Cinematic Blue (secondary optical accent) */
   --palette-cinema-blue-300: #8ca6bc;
   --palette-cinema-blue-400: #6e8ba3;
   --palette-cinema-blue-500: #536b80;
@@ -40,10 +40,10 @@
   --palette-gold-700: var(--palette-copper-700);
 
   /* Warm Ivory & Muted Steel Typography Ramp */
-  --palette-ink-100: #f1eee8;
-  --palette-ink-200: #d4d0c8;
-  --palette-ink-400: #a2a5aa;
-  --palette-ink-600: #686d76;
+  --palette-ink-100: #f2f0ea;
+  --palette-ink-200: #d5d2ca;
+  --palette-ink-400: #a4a4a4;
+  --palette-ink-600: #6b6e75;
   --palette-ink-950: #08090b;
 
   /* ------------------------------------------------------------------------
@@ -75,7 +75,7 @@
   --muted-foreground: var(--palette-ink-400);
 
   --accent: var(--palette-copper-500);
-  --accent-muted: rgba(185, 120, 77, 0.13);
+  --accent-muted: rgba(200, 137, 93, 0.13);
   --accent-foreground: var(--palette-ink-950);
 
   --cinema-blue: var(--palette-cinema-blue-500);
@@ -98,12 +98,12 @@
   --info-muted: rgba(83, 107, 128, 0.2);
   --info-foreground: #07131e;
 
-  /* Crisp neutral editorial hairlines — never gaudy coloured borders on every box */
-  --border: rgba(241, 238, 232, 0.11);
-  --border-subtle: rgba(241, 238, 232, 0.06);
-  --border-strong: rgba(185, 120, 77, 0.48);
+  /* Crisp neutral editorial hairlines */
+  --border: #292a2d;
+  --border-subtle: rgba(242, 240, 234, 0.06);
+  --border-strong: rgba(200, 137, 93, 0.48);
 
-  --input: rgba(241, 238, 232, 0.16);
+  --input: rgba(242, 240, 234, 0.16);
   --input-background: var(--palette-surface-1);
   --ring: var(--palette-copper-400);
 
@@ -157,9 +157,9 @@
   --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.58);
   --shadow-md: 0 16px 36px -8px rgba(0, 0, 0, 0.75);
   --shadow-lg: 0 28px 64px -14px rgba(0, 0, 0, 0.88);
-  --shadow-cinema: 0 36px 90px -18px rgba(0, 0, 0, 0.94), 0 0 0 1px rgba(241, 238, 232, 0.08);
-  --shadow-gold-glow: 0 0 30px -6px rgba(185, 120, 77, 0.32);
-  --shadow-gold-rim: inset 0 0 0 1px rgba(185, 120, 77, 0.25);
+  --shadow-cinema: 0 36px 90px -18px rgba(0, 0, 0, 0.94), 0 0 0 1px rgba(242, 240, 234, 0.08);
+  --shadow-gold-glow: 0 0 30px -6px rgba(200, 137, 93, 0.32);
+  --shadow-gold-rim: inset 0 0 0 1px rgba(200, 137, 93, 0.25);
 
   /* ------------------------------------------------------------------------
      7. Z-INDEX STACKING TOKENS

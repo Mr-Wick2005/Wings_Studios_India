@@ -191,9 +191,10 @@ const PROCESS_FALLBACK_IMAGES: Record<string, string> = {
 };
 
 export function mapSiteSettingsRow(row: DbSiteSettingsRow): SiteSettings {
-  const normalizedPhoneHref = (row.phone_href || row.phone || "")
-    .replace(/\s+/g, "")
-    .replace(/^\+9199678929399$/, "+919967892939");
+  const rawHref = (row.phone_href || row.phone || "").replace(/\s+/g, "");
+  const isLegacyWrongNumber = /9967892939/.test(rawHref) || /99678\s*92939/.test(row.phone || "");
+  const normalizedPhone = isLegacyWrongNumber ? "+91 99678 29399" : row.phone;
+  const normalizedPhoneHref = isLegacyWrongNumber ? "+919967829399" : rawHref;
 
   return {
     studioName: clean(row.studio_name),
@@ -207,9 +208,9 @@ export function mapSiteSettingsRow(row: DbSiteSettingsRow): SiteSettings {
     ogImageAlt: clean(row.og_image_alt) || undefined,
     faviconUrl: row.favicon_url,
     email: row.email,
-    phone: row.phone,
+    phone: normalizedPhone,
     phoneHref: normalizedPhoneHref,
-    whatsappUrl: row.whatsapp_url || undefined,
+    whatsappUrl: row.whatsapp_url || "https://wa.me/919967829399",
     addressLines: (row.address_lines ?? []).map((l) => clean(l)),
     city: clean(row.city),
     googleMapsUrl: row.google_maps_url,

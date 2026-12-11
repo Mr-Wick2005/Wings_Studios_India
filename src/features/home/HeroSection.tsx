@@ -11,6 +11,7 @@ import {
 } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDownRight, ArrowRight, Play } from "lucide-react";
+import { motion } from "motion/react";
 
 import type { HeroScrollState, QualityTier } from "@/three/HeroScene";
 import { HeroFallback } from "@/three/fallbacks/HeroFallback";
@@ -126,7 +127,7 @@ interface HeroSectionProps {
   onPlayReel?: () => void;
 }
 
-export function HeroSection({ content, settings, onPlayReel }: HeroSectionProps) {
+export function HeroSection({ content, settings: _settings, onPlayReel }: HeroSectionProps) {
   const trackRef = useRef<HTMLElement>(null);
   const sceneLayerRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLDivElement>(null);
@@ -345,27 +346,15 @@ export function HeroSection({ content, settings, onPlayReel }: HeroSectionProps)
           )}
         </div>
 
-        {/* Directional Contrast Vignettes — protects typography legibility while keeping the right 60% camera stage crystal clear */}
+        {/* Directional Contrast Vignettes — protects typography legibility while keeping the right-hand camera stage clear */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 hidden w-[56%] bg-gradient-to-r from-obsidian via-obsidian/75 to-transparent md:block"
+          className="pointer-events-none absolute inset-y-0 left-0 hidden w-[62%] bg-gradient-to-r from-obsidian via-obsidian/88 to-transparent md:block"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[66%] bg-gradient-to-t from-obsidian via-obsidian/85 to-transparent md:hidden"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] bg-gradient-to-t from-obsidian via-obsidian/92 to-transparent md:hidden"
         />
-
-        {/* Top Frame Technical Slate Metadata */}
-        <Container className="pointer-events-none absolute inset-x-0 top-5 z-raised hidden items-center justify-between font-mono text-[11px] tracking-[0.16em] text-ink-muted uppercase md:flex">
-          <div className="flex items-center gap-3">
-            <span className="inline-block size-2 rounded-full bg-primary" />
-            <span>{settings.studioName} // {settings.city}</span>
-          </div>
-          <div className="flex items-center gap-6">
-            <span>ANDHERI EAST · FLOOR &amp; POST SUITE</span>
-            <span>ASPECT 2.39:1</span>
-          </div>
-        </Container>
 
         {/* Main Editorial Content Layer */}
         <Container
@@ -376,9 +365,15 @@ export function HeroSection({ content, settings, onPlayReel }: HeroSectionProps)
         >
           <div className="hidden md:block" />
 
-          <div className="grid max-w-2xl">
-            <div ref={headlineRef} className="flex flex-col items-start gap-6 [grid-area:1/1]">
-              <p className="font-mono text-xs tracking-[0.18em] text-cinema-blue-light uppercase">
+          <div className="grid max-w-xl">
+            <motion.div
+              ref={headlineRef}
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col items-start gap-5 sm:gap-6 [grid-area:1/1]"
+            >
+              <p className="font-mono text-xs tracking-[0.18em] text-primary uppercase">
                 Film · Cinematography · VFX · AI Previs
               </p>
 
@@ -389,10 +384,10 @@ export function HeroSection({ content, settings, onPlayReel }: HeroSectionProps)
                 {displayHeadline}
               </h1>
 
-              <p className="max-w-[50ch] font-sans text-base sm:text-lg leading-relaxed text-ink-secondary">
+              <p className="max-w-[46ch] font-sans text-base sm:text-lg leading-relaxed text-ink-secondary">
                 {subcopy}
               </p>
-            </div>
+            </motion.div>
 
             {immersive &&
               captions.map((caption, index) => (
@@ -445,7 +440,7 @@ export function HeroSection({ content, settings, onPlayReel }: HeroSectionProps)
                 aria-hidden="true"
                 className="hidden flex-col items-end gap-2 font-mono text-[11px] tracking-[0.18em] text-ink-muted uppercase md:flex"
               >
-                <span>Scroll camera sequence</span>
+                <span>Scroll to explore</span>
                 <div className="h-px w-36 overflow-hidden bg-border">
                   <span
                     ref={progressBarRef}

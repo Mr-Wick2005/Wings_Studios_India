@@ -59,7 +59,7 @@ export function ShowreelSection({
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="flex flex-col gap-2.5">
             <span className="font-mono text-xs tracking-[0.18em] text-primary uppercase">
-              02 // {content["home.showreel.eyebrow"] || "Studio Showreel"}
+              02 // {content["home.showreel.eyebrow"] || "Motion Reel"}
             </span>
             <h2
               id="home-showreel-heading"
@@ -71,7 +71,7 @@ export function ShowreelSection({
 
           <div className="flex flex-wrap items-center gap-4">
             <span className="font-mono text-xs tracking-[0.14em] text-ink-muted uppercase">
-              RUNTIME {showreel.duration} · {showreel.year} · MUMBAI
+              {showreel.duration} · {showreel.year}
             </span>
             {inlineActive ? (
               <Button
@@ -84,7 +84,7 @@ export function ShowreelSection({
               </Button>
             ) : (
               onOpenModal && (
-                <Button variant="ghost" size="sm" onClick={onOpenModal}>
+                <Button variant="outline" size="sm" onClick={onOpenModal}>
                   <Maximize2 />
                   Theater View
                 </Button>
@@ -136,34 +136,30 @@ export function ShowreelSection({
                   playsInline
                   aria-hidden="true"
                   tabIndex={-1}
-                  className="pointer-events-none absolute inset-0 size-full object-cover opacity-90 transition-opacity duration-ui"
+                  className="pointer-events-none absolute inset-0 size-full object-cover opacity-95 transition-opacity duration-ui"
                 />
               )}
 
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian/92 via-obsidian/35 to-obsidian/25 transition-opacity duration-ui group-hover:opacity-75" />
+              {/* Subtle bottom gradient scrim — keeps artwork bright and clear */}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian/70 via-obsidian/15 to-transparent transition-opacity duration-ui group-hover:opacity-60" />
 
-              <div className="pointer-events-none absolute inset-x-6 top-5 hidden items-center justify-between font-mono text-[11px] tracking-[0.18em] text-ink-secondary/80 uppercase sm:flex">
-                <span>REC // WINGS STUDIOS SHOWREEL</span>
-                <span>24 FPS · STEREO MASTER</span>
-              </div>
-
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
-                <span className="flex size-20 sm:size-24 items-center justify-center rounded-full border border-foreground/35 bg-obsidian/80 text-foreground shadow-cinema backdrop-blur-sm transition-all duration-ui ease-cinematic group-hover:scale-105 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
+              {/* Center Cinema Play Button */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
+                <span className="flex size-18 sm:size-22 items-center justify-center rounded-full border border-foreground/45 bg-obsidian/70 text-foreground shadow-cinema backdrop-blur-md transition-all duration-ui ease-cinematic group-hover:scale-108 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
                   <Play className="ml-1 size-7 sm:size-8 fill-current" />
                 </span>
-                <span className="font-mono text-xs tracking-[0.2em] text-foreground uppercase">
-                  Play Studio Showreel · {showreel.duration}
+                <span className="font-mono text-xs tracking-[0.2em] text-foreground/90 uppercase drop-shadow">
+                  Play Showreel
                 </span>
               </div>
 
-              <div className="pointer-events-none absolute inset-x-6 bottom-5 hidden items-end justify-between gap-6 sm:flex">
-                <p className="max-w-xl font-sans text-sm text-ink-secondary">
-                  {showreel.caption}
-                </p>
-                <span className="font-mono text-[11px] tracking-[0.16em] text-primary uppercase">
-                  Click for Audio &amp; Controls
-                </span>
-              </div>
+              {showreel.caption && (
+                <div className="pointer-events-none absolute inset-x-6 bottom-5 hidden items-end justify-between gap-6 sm:flex">
+                  <p className="max-w-xl font-sans text-sm text-foreground/85 drop-shadow">
+                    {showreel.caption}
+                  </p>
+                </div>
+              )}
             </button>
           )}
         </div>

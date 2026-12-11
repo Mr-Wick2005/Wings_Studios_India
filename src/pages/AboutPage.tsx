@@ -59,7 +59,7 @@ export default function AboutPage() {
         <Container className="grid gap-12 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7 flex flex-col gap-6">
             <span className="font-mono text-xs tracking-[0.18em] text-primary uppercase">
-              {content["about.eyebrow"] || "Behind the Studio"} // Mumbai
+              {content["about.eyebrow"] || "About Wings Studios India"}
             </span>
             <h1 className="font-display text-editorial-hero font-semibold text-foreground text-balance">
               {content["about.headline"] || settings.studioName}
@@ -112,7 +112,6 @@ export default function AboutPage() {
       {data && (
         <BehindStudioSection
           founder={data.founder}
-          members={data.members}
           content={content}
         />
       )}

@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Mail,
   MapPin,
+  MessageCircle,
   Phone,
   Send,
 } from "lucide-react";
@@ -748,7 +749,7 @@ export default function ContactPage() {
                     <div className="flex size-10 shrink-0 items-center justify-center rounded-sm border border-border bg-accent-muted text-primary">
                       <Phone className="size-4" />
                     </div>
-                    <div>
+                    <div className="flex flex-col gap-1">
                       <span className="font-mono text-[11px] uppercase tracking-wider text-ink-muted block">
                         Phone
                       </span>
@@ -757,6 +758,28 @@ export default function ContactPage() {
                         className="font-sans text-sm font-medium text-foreground hover:text-primary transition-colors"
                       >
                         {settings.phone}
+                      </a>
+                    </div>
+                  </div>
+                )}
+
+                {settings.whatsappUrl && (
+                  <div className="flex items-start gap-3.5">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-sm border border-border bg-accent-muted text-primary">
+                      <MessageCircle className="size-4" />
+                    </div>
+                    <div>
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-ink-muted block">
+                        WhatsApp
+                      </span>
+                      <a
+                        href={settings.whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-sans text-sm font-medium text-foreground hover:text-primary transition-colors"
+                      >
+                        <span>Message on WhatsApp</span>
+                        <ArrowUpRight className="size-3.5 text-primary" />
                       </a>
                     </div>
                   </div>

@@ -159,7 +159,7 @@ export function ProcessTimelineSection({
                   {step.deliverables.length > 0 && (
                     <ul className="mt-auto flex flex-col gap-1.5 border-t border-border-subtle pt-3.5 font-mono text-[11px] text-ink-muted">
                       {step.deliverables.slice(0, 2).map((d) => (
-                        <li key={d} className="truncate">
+                        <li key={d} className="leading-relaxed">
                           — {d}
                         </li>
                       ))}

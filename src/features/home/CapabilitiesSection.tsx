@@ -95,12 +95,13 @@ export function CapabilitiesSection({
                     </div>
 
                     <span
+                      aria-hidden="true"
                       className={cn(
-                        "font-mono text-[11px] tracking-[0.16em] uppercase transition-colors",
+                        "font-mono text-base transition-colors",
                         isActive ? "text-primary" : "text-ink-subtle",
                       )}
                     >
-                      {isActive ? "ACTIVE UNIT" : "INSPECT"}
+                      {isActive ? "—" : "+"}
                     </span>
                   </button>
 
@@ -192,9 +193,7 @@ export function CapabilitiesSection({
                 </div>
               </div>
 
-              <p className="font-mono text-[11px] tracking-[0.14em] text-ink-muted uppercase">
-                MUMBAI FLOOR · IN-HOUSE EDITORIAL &amp; VFX PIPELINE
-              </p>
+
             </div>
           )}
         </div>

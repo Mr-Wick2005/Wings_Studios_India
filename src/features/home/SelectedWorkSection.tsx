@@ -166,15 +166,13 @@ export function SelectedWorkSection({
                 priority
                 className="transition-transform duration-editorial ease-cinematic group-hover:scale-[1.025]"
               />
-              <div className="pointer-events-none absolute bottom-3 left-3 border border-border bg-obsidian/88 px-2.5 py-1 font-mono text-[10px] tracking-[0.16em] text-ink-secondary uppercase backdrop-blur-xs">
-                KEY ART · {leadProject.year}
-              </div>
+
             </div>
           </Link>
 
           <div className="lg:col-span-7 flex flex-col gap-7 lg:pl-8">
             <div className="flex flex-wrap items-center gap-3 font-mono text-xs tracking-[0.15em] uppercase">
-              <span className="text-primary">SLATE 01</span>
+              <span className="text-primary">01</span>
               <span className="text-ink-subtle">/</span>
               <span className="text-foreground">{leadProject.categoryLabel}</span>
               {leadProject.year && (
@@ -221,12 +219,9 @@ export function SelectedWorkSection({
                   autoPlay
                   preload="metadata"
                   aria-hidden="true"
-                  className="aspect-[21/9] w-full object-cover opacity-85 transition-all duration-reveal group-hover:scale-[1.02] group-hover:opacity-100"
+                  className="aspect-[21/9] w-full object-cover transition-transform duration-reveal ease-cinematic group-hover:scale-[1.02]"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-obsidian/65 via-transparent to-obsidian/45" />
-                <span className="pointer-events-none absolute bottom-3 left-4 font-mono text-[11px] tracking-[0.16em] text-foreground uppercase">
-                  ATMOSPHERIC MOTION PLATE · 2.39:1
-                </span>
+
               </Link>
             )}
 

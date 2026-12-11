@@ -144,7 +144,6 @@ export default function HomePage() {
       {data && (
         <BehindStudioSection
           founder={data.founder}
-          members={data.teamMembers}
           content={content}
         />
       )}

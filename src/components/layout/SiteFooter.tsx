@@ -52,9 +52,7 @@ export function SiteFooter({ settings }: SiteFooterProps) {
               </p>
             </div>
 
-            <span className="font-mono text-[11px] tracking-[0.16em] text-cinema-blue-light uppercase">
-              MUMBAI · MAHARASHTRA · INDIA
-            </span>
+
           </div>
 
           {/* Navigation Index */}

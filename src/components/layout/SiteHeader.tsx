@@ -173,14 +173,9 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
               compactPlaceholder
               className="h-9 w-auto sm:h-10"
             />
-            <div className="flex flex-col leading-none">
-              <span className="font-display text-sm sm:text-base font-semibold tracking-[0.08em] text-foreground uppercase">
-                {settings.shortName}
-              </span>
-              <span className="hidden font-mono text-[9px] tracking-[0.2em] text-ink-muted uppercase sm:block mt-0.5">
-                MUMBAI · INDIA
-              </span>
-            </div>
+            <span className="font-display text-sm sm:text-base font-semibold tracking-[0.08em] text-foreground uppercase leading-none">
+              {settings.shortName}
+            </span>
           </Link>
 
           {/* Desktop Navigation */}

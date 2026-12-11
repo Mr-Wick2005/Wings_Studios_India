@@ -26,8 +26,9 @@ export const SEED_SITE_SETTINGS: SiteSettings = {
   brandCardUrl: "/assets/logowings.jpg",
   faviconUrl: "/assets/favicon.ico",
   email: "info@wingsstudiosindia.net",
-  phone: "+91 99678 92939",
-  phoneHref: "+919967892939",
+  phone: "+91 99678 29399",
+  phoneHref: "+919967829399",
+  whatsappUrl: "https://wa.me/919967829399",
   addressLines: [
     "201, 2nd Floor, ACME Plaza No. 2",
     "Opp. Sangam Cinema, Andheri Kurla Road",
@@ -46,7 +47,7 @@ export const SEED_SITE_CONTENT: SiteContent = {
   "home.hero.eyebrow": "Mumbai · Film & Digital Production House",
   "home.hero.headline": "Stories Made to Move.",
   "home.hero.subcopy":
-    "Wings Studios India unites principal cinematography, VFX compositing, editorial craft, and AI-assisted visual planning under one roof in Mumbai.",
+    "Wings Studios India creates films, commercial campaigns, visual effects and AI-assisted previsualization — bringing ideas to life from the first frame to the final master.",
   "home.hero.primaryCta": "Watch Showreel",
   "home.hero.secondaryCta": "Explore Work",
 
