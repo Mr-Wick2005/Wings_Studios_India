@@ -1,145 +1,134 @@
-import { Navbar } from "./components/Navbar";
-import { Hero } from "./components/Hero";
-import { About } from "./components/About";
-import { Pillars } from "./components/Pillars";
-import { Services } from "./components/Services";
-import { AIFeature } from "./components/AIFeature";
-import { Projects } from "./components/Projects";
-import { Team } from "./components/Team";
-import { Vision } from "./components/Vision";
-import { Contact } from "./components/Contact";
-import { Footer } from "./components/Footer";
-import { ReactLenis } from "lenis/react";
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+
+import { PublicLayout } from "./components/layout/PublicLayout";
+import { Toaster } from "./components/ui";
+import HomePage from "./pages/HomePage";
+
+const WorkPage = lazy(() => import("./pages/WorkPage"));
+const ProjectDetailPage = lazy(() => import("./pages/ProjectDetailPage"));
+const ServicesPage = lazy(() => import("./pages/ServicesPage"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const ProcessPage = lazy(() => import("./pages/ProcessPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
+
+const AdminApp = lazy(() => import("./admin/AdminApp"));
+
+const DevDesignSystemPage = import.meta.env.DEV
+  ? lazy(() => import("./pages/DesignSystemPage"))
+  : null;
+
+function RouteFallback() {
+  return (
+    <div
+      aria-live="polite"
+      className="flex min-h-[60svh] items-center justify-center bg-background font-mono text-xs tracking-[0.18em] text-ink-muted uppercase"
+    >
+      Loading Slate...
+    </div>
+  );
+}
 
 export default function App() {
-  // Service data
-  const services = [
-    {
-      title: "Pre-Production",
-      description:
-        "From concept to script to storyboard—we lay the foundation for successful productions with meticulous planning.",
-      image: "/assets/pre-production.png",
-      features: [
-        "Concept Development",
-        "Scriptwriting & Storyboarding",
-        "Location Scouting",
-        "Casting & Talent Management",
-      ],
-    },
-    {
-      title: "Production",
-      description:
-        "State-of-the-art equipment, experienced crew, and seamless execution on set—bringing your vision to life.",
-      image: "/assets/production.png",
-      features: [
-        "Cinematography",
-        "Multi-Camera Shoots",
-        "Lighting & Art Direction",
-        "On-Set Direction",
-      ],
-    },
-    {
-      title: "Post-Production",
-      description:
-        "Where the magic happens—editing, color grading, VFX, sound design, and final delivery.",
-      image: "/assets/post-production.png",
-      features: [
-        "Video Editing",
-        "Color Grading",
-        "VFX & Motion Graphics",
-        "Sound Design & Mixing",
-      ],
-    },
-    {
-      title: "AI-Assisted Filmmaking",
-      description:
-        "Leverage cutting-edge AI tools for concept visualization, previsualization, and creative exploration.",
-      image: "/assets/ai-film.png",
-      features: [
-        "AI Storyboarding",
-        "Concept Art Generation",
-        "Script Analysis",
-        "Workflow Automation",
-      ],
-    },
-  ];
-
-  // Project data
-  const projects = [
-    // Films
-    {
-      id: 1,
-      title: "Lankasur",
-      category: "Series",
-      image: "/assets/lankasur.jpg",
-    },
-    {
-      id: 4,
-      title: "Beanies Coffee",
-      category: "Ads",
-      image: "/assets/1.png",
-    },
-    // Ads
-    {
-      id: 2,
-      title: "Flexy",
-      category: "Ads",
-      image: "/assets/2.png",
-    },
-    // Music
-    {
-      id: 3,
-      title: "Mussc",
-      category: "Ads",
-      image: "/assets/4.png",
-    },
-    // Digital/Others
-    {
-      id: 6,
-      title: "Capuf-Embedded",
-      category: "Ads",
-      image: "/assets/3.png",
-    },
-  ];
-
-  // Team data
-  const founder = {
-    name: "Gali Muralidhar",
-    role: "",
-    image: "/assets/galimurli.jpg",
-    description:
-      "With over 15 years in the film industry, our founder has led groundbreaking projects that have redefined cinematic storytelling. Passionate about merging traditional filmmaking with cutting-edge technology.",
-  };
-
-  const teamMembers = [
-    { name: "Hari Nagendrababu ", role: "VFX artist & editor", image: "/assets/hari.jpg" },
-    {
-      name: "Vaishali P jadhav ",
-      role: "Business development Executive",
-      image: "/assets/team-member1.jpg",
-    },
-    {
-      name: "Shiva ",
-      role: "VFX artist & editor",
-      image: "/assets/shiva.jpg",
-    },
-  ];
-
   return (
-    <ReactLenis root>
-      <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#1a140a] via-[#0B0B0B] to-[#0B0B0B] overflow-x-hidden">
-        <Navbar />
-        <Hero backgroundVideo="/assets/background_video.mp4" /> 
-        <About image="/assets/logowings.png"/>
-        <Pillars />
-        <Services services={services} />
-        <AIFeature image="https://images.unsplash.com/photo-1761223976379-04c361d3068a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxBSSUyMHRlY2hub2xvZ3klMjB2aXN1YWxpemF0aW9ufGVufDF8fHx8MTc2NTY0ODE4N3ww&ixlib=rb-4.1.0&q=80&w=1080" />
-        <Projects projects={projects} />
-        <Team founder={founder} members={teamMembers} />
-        <Vision />
-        <Contact />
-        <Footer />
-      </div>
-    </ReactLenis>
+    <BrowserRouter
+      future={{
+        v7_startTransition: true,
+        v7_relativeSplatPath: true,
+      }}
+    >
+      <Routes>
+        <Route
+          path="/admin/*"
+          element={
+            <Suspense fallback={null}>
+              <AdminApp />
+            </Suspense>
+          }
+        />
+
+        {import.meta.env.DEV && DevDesignSystemPage && (
+          <Route
+            path="/design"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <DevDesignSystemPage />
+              </Suspense>
+            }
+          />
+        )}
+
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route
+            path="/work"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <WorkPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/work/:slug"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <ProjectDetailPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/services"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <ServicesPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/about"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <AboutPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/process"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <ProcessPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/contact"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <ContactPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/privacy"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <PrivacyPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <NotFoundPage />
+              </Suspense>
+            }
+          />
+        </Route>
+      </Routes>
+      <Toaster />
+    </BrowserRouter>
   );
 }

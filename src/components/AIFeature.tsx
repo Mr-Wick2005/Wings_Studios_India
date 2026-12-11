@@ -129,7 +129,7 @@ export function AIFeature({ image }: AIFeatureProps) {
               initial={{ opacity: 0, y: 30 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 1, delay: 0.3 }}
-              className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-['Playfair_Display'] text-white mb-8 leading-tight"
+              className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-display text-white mb-8 leading-tight"
             >
               AI-Assisted Filmmaking
             </motion.h2>

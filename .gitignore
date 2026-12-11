@@ -140,3 +140,9 @@ build
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Agent MCP local config & raw 3D Blender source files
+.agents/mcp_config.json
+assets-src/
+*.blend
+*.blend1

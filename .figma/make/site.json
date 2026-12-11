@@ -1,0 +1,10 @@
+{
+  "description": "The app’s purpose and audience aren’t specified; the request describes bootstrapping and verifying its preview and deployment setup, not its user-facing functionality.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

@@ -1,12 +1,9 @@
-import { motion } from 'motion/react';
-import { useRef } from 'react';
-import SplashCursor from './SplashCursor';
+import { motion } from "motion/react";
+import { SmartImage } from "./ui";
 
 export function Footer() {
-  const footerRef = useRef<HTMLElement>(null);
-  
   return (
-    <footer ref={footerRef} className="relative bg-[#0B0B0B] border-t border-[#C9A24D]/10">
+    <footer className="relative bg-background border-t border-border">
       <div className="max-w-[1400px] mx-auto px-6 lg:px-12 py-12">
         <div className="flex flex-col md:flex-row justify-between items-center gap-6">
           {/* Logo */}
@@ -16,8 +13,14 @@ export function Footer() {
             transition={{ duration: 0.8 }}
             className="flex items-center gap-3"
           >
-            <img src="/assets/logowings.png" alt="Wings Studios Logo" className="h-10 w-auto object-contain" loading="lazy" />
-            <span className="text-white font-['Playfair_Display'] tracking-wide">
+            <SmartImage
+              src="/assets/logowings.png"
+              alt="Wings Studios Logo"
+              fit="contain"
+              compactPlaceholder
+              className="h-10 w-auto"
+            />
+            <span className="text-foreground font-display font-medium tracking-wide">
               WINGS STUDIOS
             </span>
           </motion.div>
@@ -27,9 +30,9 @@ export function Footer() {
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-[#999999] text-sm text-center md:text-left"
+            className="text-muted-foreground text-sm text-center md:text-left"
           >
-            © 2024 Wings Studios India. All rights reserved.
+            © 2026 Wings Studios India. All rights reserved.
           </motion.div>
 
           {/* Quick Links */}
@@ -39,16 +42,21 @@ export function Footer() {
             transition={{ duration: 0.8, delay: 0.3 }}
             className="flex gap-6 text-sm"
           >
-            <a href="#" className="text-[#999999] hover:text-[#C9A24D] transition-colors">
+            <a
+              href="#privacy"
+              className="text-muted-foreground hover:text-primary transition-colors duration-micro"
+            >
               Privacy Policy
             </a>
-            <a href="#" className="text-[#999999] hover:text-[#C9A24D] transition-colors">
+            <a
+              href="#terms"
+              className="text-muted-foreground hover:text-primary transition-colors duration-micro"
+            >
               Terms of Service
             </a>
           </motion.div>
         </div>
       </div>
-      <SplashCursor containerRef={footerRef} />
     </footer>
   );
 }
