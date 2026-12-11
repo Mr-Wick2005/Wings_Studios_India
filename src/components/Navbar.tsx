@@ -1,13 +1,14 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X } from 'lucide-react';
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { Menu, X } from "lucide-react";
+import { SmartImage } from "./ui";
 
 const navItems = [
-  { name: 'About', href: '#about' },
-  { name: 'Services', href: '#services' },
-  { name: 'Work', href: '#work' },
-  { name: 'Team', href: '#team' },
-  { name: 'Contact', href: '#contact' },
+  { name: "About", href: "#about" },
+  { name: "Services", href: "#services" },
+  { name: "Work", href: "#work" },
+  { name: "Team", href: "#team" },
+  { name: "Contact", href: "#contact" },
 ];
 
 export function Navbar() {
@@ -18,8 +19,8 @@ export function Navbar() {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   return (
@@ -28,8 +29,10 @@ export function Navbar() {
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          scrolled ? 'bg-[#0B0B0B]/95 backdrop-blur-md border-b border-[#C9A24D]/10' : 'bg-transparent'
+        className={`fixed top-0 left-0 right-0 z-nav transition-all duration-ui ${
+          scrolled
+            ? "bg-background/95 backdrop-blur-md border-b border-border"
+            : "bg-transparent"
         }`}
       >
         <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
@@ -37,14 +40,21 @@ export function Navbar() {
             {/* Logo */}
             <motion.a
               href="#"
-              className="relative z-10"
+              className="relative z-raised"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, delay: 0.2 }}
             >
               <div className="flex items-center gap-3">
-                <img src="/assets/logowings.png" alt="Wings Studios Logo" className="h-10 w-auto object-contain" loading="lazy" />
-                <span className="text-white font-['Playfair_Display'] tracking-wide hidden sm:block">
+                <SmartImage
+                  src="/assets/logowings.png"
+                  alt="Wings Studios Logo"
+                  fit="contain"
+                  priority
+                  compactPlaceholder
+                  className="h-10 w-auto"
+                />
+                <span className="text-foreground font-display font-medium tracking-wide hidden sm:block">
                   WINGS STUDIOS
                 </span>
               </div>
@@ -56,7 +66,7 @@ export function Navbar() {
                 <motion.a
                   key={item.name}
                   href={item.href}
-                  className="text-[#F5F5F5] hover:text-[#C9A24D] transition-colors duration-300 text-sm tracking-wide"
+                  className="text-foreground hover:text-primary transition-colors duration-micro text-sm tracking-wide"
                   initial={{ opacity: 0, y: -20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: 0.1 * index }}
@@ -68,8 +78,10 @@ export function Navbar() {
 
             {/* Mobile Menu Button */}
             <button
+              type="button"
+              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden text-[#C9A24D] z-10"
+              className="lg:hidden text-primary z-raised"
             >
               {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
             </button>
@@ -81,11 +93,11 @@ export function Navbar() {
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, x: '100%' }}
+            initial={{ opacity: 0, x: "100%" }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: '100%' }}
+            exit={{ opacity: 0, x: "100%" }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 bg-[#0B0B0B] z-40 lg:hidden"
+            className="fixed inset-0 bg-background z-sticky lg:hidden"
           >
             <div className="flex flex-col items-center justify-center h-full gap-8">
               {navItems.map((item, index) => (
@@ -93,7 +105,7 @@ export function Navbar() {
                   key={item.name}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-[#F5F5F5] hover:text-[#C9A24D] transition-colors duration-300 text-3xl font-['Playfair_Display']"
+                  className="text-foreground hover:text-primary transition-colors duration-micro text-3xl font-display"
                   initial={{ opacity: 0, x: 50 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.4, delay: 0.1 * index }}

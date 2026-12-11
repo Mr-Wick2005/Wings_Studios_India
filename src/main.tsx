@@ -1,6 +1,8 @@
-  import { createRoot } from "react-dom/client";
-  import App from "./App.tsx";
-  import "./index.css";
-  import "./custom.css";
+import { createRoot } from "react-dom/client";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/inter";
+import App from "./App.tsx";
+import "./index.css";
+import "./custom.css";
 
-  createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(<App />);

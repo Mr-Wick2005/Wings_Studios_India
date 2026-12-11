@@ -1,10 +1,21 @@
-import { cn } from "./utils";
+import * as React from "react";
 
-function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
+import { cn } from "@/lib/utils";
+
+export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
+  shimmer?: boolean;
+}
+
+function Skeleton({ className, shimmer = true, ...props }: SkeletonProps) {
   return (
     <div
       data-slot="skeleton"
-      className={cn("bg-accent animate-pulse rounded-md", className)}
+      aria-hidden="true"
+      className={cn(
+        "relative overflow-hidden rounded-sm bg-surface-2 border border-border-subtle",
+        shimmer ? "skeleton-shimmer" : "animate-pulse",
+        className,
+      )}
       {...props}
     />
   );
