@@ -1,156 +1,53 @@
 import { useEffect, useState } from "react";
 
-import {
-  getFeaturedProjects,
-  getProcessSteps,
-  getServices,
-  getShowreel,
-  getStudioPillars,
-  getStudioStats,
-  getTeamMembers,
-} from "@/lib/content";
-import type {
-  ProcessStep,
-  Project,
-  Service,
-  Showreel,
-  StudioPillar,
-  StudioStat,
-  TeamMember,
-} from "@/types/content";
 import { useSiteContext } from "@/components/layout/PublicLayout";
-import { EnquiryCtaSection } from "@/components/blocks/EnquiryCtaSection";
-import { BehindStudioSection } from "@/features/home/BehindStudioSection";
-import { CapabilitiesSection } from "@/features/home/CapabilitiesSection";
-import { HeroSection } from "@/features/home/HeroSection";
-import { ProcessTimelineSection } from "@/features/home/ProcessTimelineSection";
-import { SelectedWorkSection } from "@/features/home/SelectedWorkSection";
-import { ShowreelSection } from "@/features/home/ShowreelSection";
-import { StudioIntroSection } from "@/features/home/StudioIntroSection";
-import { WhyWingsSection } from "@/features/home/WhyWingsSection";
-import { Container, Section, Skeleton } from "@/components/ui";
+import {
+  FounderSpotlightSection,
+  HeroSection,
+  NowShowingSection,
+  ProcessNleSection,
+  ProjectorCtaSection,
+  ServicesClapperSection,
+  StatsRecognitionSection,
+  StudioReelLightbox,
+} from "@/sections";
 
-interface HomeData {
-  showreel: Showreel | null;
-  featuredProjects: Project[];
-  services: Service[];
-  processSteps: ProcessStep[];
-  stats: StudioStat[];
-  pillars: StudioPillar[];
-  founder: TeamMember | null;
-  teamMembers: TeamMember[];
-}
-
+/**
+ * Wings Studios India — Transparent Glassmorphic Cinema Production House Home Page
+ * Floats translucent frosted-glass slides over the persistent looping Studio Reel video:
+ *   - Hero (Clear Glass)
+ *   - Now Showing 35mm Film Negative Strip (Smoked Glass)
+ *   - Six Ways We Roll Clapperboards (Frosted Crystal Glass + Solid B&W Slates)
+ *   - Process NLE Editing Timeline (Frosted Crystal Glass)
+ *   - Founder Spotlight (Smoked Glass)
+ *   - Stats & Recognition Laurels (Frosted Crystal Glass)
+ *   - Projector Beam CTA (Smoked Glass) -> End Credits Glass Footer
+ */
 export default function HomePage() {
-  const { settings, content } = useSiteContext();
-  const [data, setData] = useState<HomeData | null>(null);
+  const { settings } = useSiteContext();
+  const [reelOpen, setReelOpen] = useState(false);
 
   useEffect(() => {
-    document.title = `${settings.studioName} — Mumbai Film & Digital Production House`;
+    document.title = `${settings.studioName} — Mumbai Film, VFX & AI Production House`;
   }, [settings.studioName]);
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      getShowreel(),
-      getFeaturedProjects(),
-      getServices(),
-      getProcessSteps(),
-      getStudioStats(),
-      getStudioPillars(),
-      getTeamMembers(),
-    ]).then(
-      ([
-        showreel,
-        featuredProjects,
-        services,
-        processSteps,
-        stats,
-        pillars,
-        team,
-      ]) => {
-        if (active) {
-          setData({
-            showreel,
-            featuredProjects,
-            services,
-            processSteps,
-            stats,
-            pillars,
-            founder: team.founder,
-            teamMembers: team.members,
-          });
-        }
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, []);
 
   return (
     <>
-      {/* SECTION 01 — CINEMATIC HERO & 3D STUDIO CINEMA CAMERA */}
-      <HeroSection
-        content={content}
-      />
+      <HeroSection onWatchReel={() => setReelOpen(true)} />
 
-      {/* SECTION 02 — STUDIO INTRODUCTION */}
-      <StudioIntroSection
-        content={content}
-        settings={settings}
-        stats={data?.stats ?? []}
-      />
+      <NowShowingSection />
 
-      {/* SECTION 03 — SELECTED WORK */}
-      {!data ? (
-        <Section spacing="lg" divider="bottom">
-          <Container className="layout-grid">
-            <Skeleton className="lg:col-span-5 aspect-[4/5] w-full" />
-            <Skeleton className="lg:col-span-7 aspect-video w-full" />
-          </Container>
-        </Section>
-      ) : (
-        <SelectedWorkSection
-          projects={data.featuredProjects}
-          content={content}
-        />
-      )}
+      <ServicesClapperSection />
 
-      {/* SECTION 04 — OUR CAPABILITIES */}
-      {data && data.services.length > 0 && (
-        <CapabilitiesSection services={data.services} content={content} />
-      )}
+      <ProcessNleSection />
 
-      {/* SECTION 05 — PRODUCTION NOTEBOOK */}
-      {data?.showreel && (
-        <ShowreelSection
-          showreel={data.showreel}
-          content={content}
-        />
-      )}
+      <FounderSpotlightSection />
 
-      {/* SECTION 06 — WHY WINGS STUDIOS */}
-      {data && data.pillars.length > 0 && (
-        <WhyWingsSection pillars={data.pillars} />
-      )}
+      <StatsRecognitionSection />
 
-      {/* SECTION 07 — OUR PROCESS */}
-      {data && data.processSteps.length > 0 && (
-        <ProcessTimelineSection steps={data.processSteps} content={content} />
-      )}
+      <ProjectorCtaSection />
 
-      {/* SECTION 08 — BEHIND THE STUDIO */}
-      {data && (
-        <BehindStudioSection
-          founder={data.founder}
-          content={content}
-        />
-      )}
-
-      {/* SECTION 09 — PROJECT ENQUIRY */}
-      <EnquiryCtaSection content={content} settings={settings} />
-
+      <StudioReelLightbox open={reelOpen} onOpenChange={setReelOpen} />
     </>
   );
 }

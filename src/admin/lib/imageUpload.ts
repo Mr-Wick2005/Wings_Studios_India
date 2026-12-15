@@ -2,14 +2,21 @@ import { supabase } from "@/lib/supabase/client";
 import { slugify } from "./schemas";
 
 /* ==========================================================================
-   CLIENT-SIDE WEBP IMAGE COMPRESSOR & SUPABASE STORAGE (site-media) UPLOADER
-   Compresses raster images in the browser to WebP (max 2000px longest edge),
-   enforces the 5 MB bucket limit, uploads to `site-media`, and returns URL.
+   MEDIA UPLOADER — CLIENT-SIDE WEBP IMAGES & DIRECT VIDEO UPLOADS (site-media)
+   - Images: compressed to WebP <= 2000px longest edge (<= 5 MB)
+   - Videos: MP4, WebM, MOV uploaded directly to `site-media` (<= 50 MB)
    ========================================================================== */
 
 const MAX_DIMENSION = 2000;
 const WEBP_QUALITY = 0.86;
-const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024; // 50 MB
+
+const ALLOWED_VIDEO_MIMES = new Set([
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
+]);
 
 export interface CompressedImageResult {
   blob: Blob;
@@ -39,12 +46,13 @@ export async function compressImageToWebP(
   file: File,
 ): Promise<CompressedImageResult> {
   if (!file.type.startsWith("image/")) {
-    throw new Error("Only image files (PNG, JPEG, WebP, AVIF, GIF, SVG) are allowed.");
+    throw new Error(
+      "Only image files (PNG, JPEG, WebP, AVIF, GIF, SVG) are allowed.",
+    );
   }
 
-  // Keep vector SVGs intact if under 5 MB; compress all raster formats to WebP <= 2000px
   if (file.type === "image/svg+xml") {
-    if (file.size > MAX_BYTES) {
+    if (file.size > MAX_IMAGE_BYTES) {
       throw new Error("SVG file exceeds the 5 MB limit.");
     }
     return {
@@ -66,10 +74,16 @@ export async function compressImageToWebP(
   if (srcWidth > MAX_DIMENSION || srcHeight > MAX_DIMENSION) {
     if (srcWidth >= srcHeight) {
       targetWidth = MAX_DIMENSION;
-      targetHeight = Math.max(1, Math.round((srcHeight * MAX_DIMENSION) / srcWidth));
+      targetHeight = Math.max(
+        1,
+        Math.round((srcHeight * MAX_DIMENSION) / srcWidth),
+      );
     } else {
       targetHeight = MAX_DIMENSION;
-      targetWidth = Math.max(1, Math.round((srcWidth * MAX_DIMENSION) / srcHeight));
+      targetWidth = Math.max(
+        1,
+        Math.round((srcWidth * MAX_DIMENSION) / srcHeight),
+      );
     }
   }
 
@@ -79,7 +93,9 @@ export async function compressImageToWebP(
 
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    throw new Error("Browser canvas 2D context is unavailable for WebP compression.");
+    throw new Error(
+      "Browser canvas 2D context is unavailable for WebP compression.",
+    );
   }
 
   ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
@@ -95,7 +111,7 @@ export async function compressImageToWebP(
     );
   });
 
-  if (blob.size > MAX_BYTES) {
+  if (blob.size > MAX_IMAGE_BYTES) {
     throw new Error(
       `Compressed WebP image (${(blob.size / (1024 * 1024)).toFixed(2)} MB) exceeds the 5 MB limit.`,
     );
@@ -116,6 +132,7 @@ export interface UploadedSiteMedia {
   width: number;
   height: number;
   sizeBytes: number;
+  mediaKind?: "image" | "video";
 }
 
 export async function uploadImageToSiteMedia(
@@ -140,10 +157,14 @@ export async function uploadImageToSiteMedia(
     });
 
   if (uploadError) {
-    throw new Error(uploadError.message || "Failed to upload image to site-media.");
+    throw new Error(
+      uploadError.message || "Failed to upload image to site-media.",
+    );
   }
 
-  const { data } = supabase.storage.from("site-media").getPublicUrl(storagePath);
+  const { data } = supabase.storage
+    .from("site-media")
+    .getPublicUrl(storagePath);
 
   return {
     publicUrl: data.publicUrl,
@@ -151,12 +172,66 @@ export async function uploadImageToSiteMedia(
     width: compressed.width,
     height: compressed.height,
     sizeBytes: compressed.blob.size,
+    mediaKind: "image",
+  };
+}
+
+export async function uploadVideoToSiteMedia(
+  file: File,
+  folder = "videos",
+): Promise<UploadedSiteMedia> {
+  if (!supabase) {
+    throw new Error("Supabase is not configured. Check .env.local keys.");
+  }
+
+  const mime = file.type || "video/mp4";
+  if (!ALLOWED_VIDEO_MIMES.has(mime)) {
+    throw new Error("Only MP4, WebM, and MOV video files are supported.");
+  }
+
+  if (file.size > MAX_VIDEO_BYTES) {
+    throw new Error(
+      `Video file (${(file.size / (1024 * 1024)).toFixed(1)} MB) exceeds the 50 MB limit.`,
+    );
+  }
+
+  const ext =
+    mime === "video/webm" ? "webm" : mime === "video/quicktime" ? "mov" : "mp4";
+  const baseName = slugify(file.name.replace(/\.[^.]+$/, "")) || "clip";
+  const uniqueSuffix = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const storagePath = `${folder}/${uniqueSuffix}-${baseName}.${ext}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from("site-media")
+    .upload(storagePath, file, {
+      contentType: mime,
+      cacheControl: "31536000",
+      upsert: false,
+    });
+
+  if (uploadError) {
+    throw new Error(
+      uploadError.message || "Failed to upload video to site-media.",
+    );
+  }
+
+  const { data } = supabase.storage
+    .from("site-media")
+    .getPublicUrl(storagePath);
+
+  return {
+    publicUrl: data.publicUrl,
+    storagePath,
+    width: 0,
+    height: 0,
+    sizeBytes: file.size,
+    mediaKind: "video",
   };
 }
 
 /**
  * Best-effort cleanup of an uploaded object in `site-media` when an admin
- * replaces or removes a previously uploaded storage image.
+ * replaces or removes a previously uploaded storage file.
  */
 export async function removeSiteMediaByPublicUrl(url: string): Promise<void> {
   if (!supabase || !url) return;

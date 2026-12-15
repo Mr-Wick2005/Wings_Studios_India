@@ -7,9 +7,9 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
 }
 
 const sizeClasses: Record<NonNullable<InputProps["inputSize"]>, string> = {
-  sm: "h-[var(--control-height-sm)] px-3 text-sm",
-  md: "h-[var(--control-height-md)] px-3.5 text-base",
-  lg: "h-[var(--control-height-lg)] px-4 text-base",
+  sm: "h-8 px-3 text-xs",
+  md: "h-10 px-3.5 text-sm",
+  lg: "h-12 px-4 text-base",
 };
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -22,10 +22,10 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         className={cn(
           "flex w-full min-w-0 rounded-sm border border-input bg-input-background font-sans text-foreground",
           "placeholder:text-ink-subtle selection:bg-primary/30 selection:text-foreground",
-          "transition-[border-color,box-shadow,background-color] duration-micro ease-standard outline-none",
+          "transition-[border-color,box-shadow,background-color] duration-micro ease-standard",
           "hover:border-border-strong/70",
-          "focus-visible:border-primary focus-visible:bg-surface-2 focus-visible:ring-2 focus-visible:ring-ring/35",
-          "aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/30",
+          "focus-visible:border-signal focus-visible:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal",
+          "aria-invalid:border-destructive",
           "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45",
           "file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-xs file:font-medium file:text-foreground",
           sizeClasses[inputSize],

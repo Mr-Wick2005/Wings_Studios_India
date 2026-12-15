@@ -1,102 +1,100 @@
 import { useCallback, useEffect, useState } from "react";
-import { Plus } from "lucide-react";
+import { ExternalLink, RotateCcw, Save } from "lucide-react";
 
-import {
-  deleteTableRow,
-  requireSupabase,
-  toggleTableStatus,
-  updateTableSortOrder,
-} from "../lib/adminApi";
-import { formatZodErrors, slugify, teamMemberSchema } from "../lib/schemas";
-import { ConfirmDeleteModal } from "../components/ConfirmDeleteModal";
+import { requireSupabase } from "../lib/adminApi";
+import { slugify } from "../lib/schemas";
 import { ImageUploadField } from "../components/ImageUploadField";
-import { SortableList } from "../components/SortableList";
-import type { ContentStatus } from "@/types/content";
 import {
-  Badge,
+  DEFAULT_FOUNDER_CMS,
+  type FounderCmsData,
+} from "@/lib/content/cmsData";
+import {
   Button,
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
   Heading,
   Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Skeleton,
-  SmartImage,
   Textarea,
   toast,
 } from "@/components/ui";
 
-interface TeamAdminRow {
+interface FounderDbRow {
   id: string;
   slug: string;
   name: string;
   role: string;
-  bio: string;
-  photo_url: string;
-  photo_alt: string;
+  bio: string | null;
+  photo_url: string | null;
+  photo_alt: string | null;
   is_founder: boolean;
-  linkedin_url: string;
-  imdb_url: string;
-  sort_order: number;
-  status: ContentStatus;
+  linkedin_url: string | null;
+  imdb_url: string | null;
 }
-
-interface TeamFormState {
-  name: string;
-  slug: string;
-  role: string;
-  bio: string;
-  photo_url: string;
-  photo_alt: string;
-  is_founder: boolean;
-  linkedin_url: string;
-  imdb_url: string;
-  status: ContentStatus;
-}
-
-const EMPTY_FORM: TeamFormState = {
-  name: "",
-  slug: "",
-  role: "",
-  bio: "",
-  photo_url: "",
-  photo_alt: "",
-  is_founder: false,
-  linkedin_url: "",
-  imdb_url: "",
-  status: "published",
-};
 
 export default function TeamScreen() {
-  const [items, setItems] = useState<TeamAdminRow[]>([]);
+  const [founderRowId, setFounderRowId] = useState<string | null>(null);
+  const [form, setForm] = useState<FounderCmsData>(DEFAULT_FOUNDER_CMS);
+  const [highlightsText, setHighlightsText] = useState(
+    DEFAULT_FOUNDER_CMS.highlights.join("\n"),
+  );
   const [loading, setLoading] = useState(true);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [formOpen, setFormOpen] = useState(false);
-  const [form, setForm] = useState<TeamFormState>(EMPTY_FORM);
-  const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
 
-  const [deleteTarget, setDeleteTarget] = useState<TeamAdminRow | null>(null);
-  const [deleting, setDeleting] = useState(false);
-
-  const fetchRows = useCallback(async () => {
+  const fetchFounder = useCallback(async () => {
     setLoading(true);
     try {
       const client = requireSupabase();
-      const { data, error } = await client
-        .from("team_members")
-        .select("*")
-        .order("sort_order", { ascending: true });
-      if (error) throw new Error(error.message);
-      setItems((data ?? []) as TeamAdminRow[]);
+      const [{ data: teamRows, error: teamErr }, { data: cmsRow }] =
+        await Promise.all([
+          client
+            .from("team_members")
+            .select("*")
+            .eq("is_founder", true)
+            .order("sort_order", { ascending: true })
+            .limit(1),
+          client
+            .from("site_content")
+            .select("value")
+            .eq("key", "cms.founder")
+            .maybeSingle(),
+        ]);
+
+      if (teamErr) throw new Error(teamErr.message);
+
+      const cmsOverride =
+        cmsRow?.value && typeof cmsRow.value === "object"
+          ? ({
+              ...DEFAULT_FOUNDER_CMS,
+              ...(cmsRow.value as Partial<FounderCmsData>),
+            } satisfies FounderCmsData)
+          : DEFAULT_FOUNDER_CMS;
+
+      const dbRow = (teamRows?.[0] as FounderDbRow | undefined) ?? null;
+      setFounderRowId(dbRow?.id ?? null);
+
+      const merged: FounderCmsData = {
+        ...cmsOverride,
+        id: dbRow?.id || cmsOverride.id,
+        name: dbRow?.name || cmsOverride.name,
+        role: dbRow?.role || cmsOverride.role,
+        bio: dbRow?.bio || cmsOverride.bio,
+        photoUrl: dbRow?.photo_url || cmsOverride.photoUrl,
+        photoAlt:
+          dbRow?.photo_alt ||
+          cmsOverride.photoAlt ||
+          `${dbRow?.name || cmsOverride.name} — ${dbRow?.role || cmsOverride.role}`,
+        linkedinUrl: dbRow?.linkedin_url || cmsOverride.linkedinUrl,
+        imdbUrl: dbRow?.imdb_url || cmsOverride.imdbUrl,
+      };
+
+      setForm(merged);
+      setHighlightsText(merged.highlights.join("\n"));
     } catch (err) {
-      toast.error("Failed to load team members", {
+      toast.error("Failed to load founder profile", {
         description: err instanceof Error ? err.message : undefined,
       });
     } finally {
@@ -105,68 +103,93 @@ export default function TeamScreen() {
   }, []);
 
   useEffect(() => {
-    document.title = "Team — Studio Admin";
-    void fetchRows();
-  }, [fetchRows]);
-
-  const openCreate = () => {
-    setEditingId(null);
-    setForm(EMPTY_FORM);
-    setErrors({});
-    setFormOpen(true);
-  };
-
-  const openEdit = (row: TeamAdminRow) => {
-    setEditingId(row.id);
-    setForm({
-      name: row.name,
-      slug: row.slug,
-      role: row.role,
-      bio: row.bio ?? "",
-      photo_url: row.photo_url ?? "",
-      photo_alt: row.photo_alt ?? "",
-      is_founder: row.is_founder,
-      linkedin_url: row.linkedin_url ?? "",
-      imdb_url: row.imdb_url ?? "",
-      status: row.status,
-    });
-    setErrors({});
-    setFormOpen(true);
-  };
+    document.title = "Founder Profile — Studio Admin";
+    void fetchFounder();
+  }, [fetchFounder]);
 
   const handleSave = async (event: React.FormEvent) => {
     event.preventDefault();
-    setErrors({});
-
-    const parsed = teamMemberSchema.safeParse(form);
-    if (!parsed.success) {
-      setErrors(formatZodErrors(parsed.error));
-      toast.error("Please fix highlighted team member fields.");
+    if (!form.name.trim() || !form.role.trim()) {
+      toast.error("Founder name and role are required.");
       return;
     }
 
     setSaving(true);
     try {
       const client = requireSupabase();
-      if (editingId) {
-        const { error } = await client
+      const cleanedHighlights = highlightsText
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      const nextPayload: FounderCmsData = {
+        ...form,
+        name: form.name.trim(),
+        role: form.role.trim(),
+        photoUrl: form.photoUrl.trim(),
+        photoAlt:
+          form.photoAlt.trim() || `${form.name.trim()} — ${form.role.trim()}`,
+        bio: form.bio.trim(),
+        extendedBio: form.extendedBio.trim(),
+        quote: form.quote.trim(),
+        highlights:
+          cleanedHighlights.length > 0
+            ? cleanedHighlights
+            : DEFAULT_FOUNDER_CMS.highlights,
+        linkedinUrl: form.linkedinUrl.trim(),
+        imdbUrl: form.imdbUrl.trim(),
+      };
+
+      // 1. Sync `team_members` single founder record
+      const dbFields = {
+        name: nextPayload.name,
+        slug: slugify(nextPayload.name) || "founder",
+        role: nextPayload.role,
+        bio: nextPayload.bio,
+        photo_url: nextPayload.photoUrl,
+        photo_alt: nextPayload.photoAlt,
+        is_founder: true,
+        linkedin_url: nextPayload.linkedinUrl,
+        imdb_url: nextPayload.imdbUrl,
+        sort_order: 1,
+        status: "published" as const,
+      };
+
+      if (founderRowId) {
+        const { error: updateErr } = await client
           .from("team_members")
-          .update(parsed.data)
-          .eq("id", editingId);
-        if (error) throw new Error(error.message);
-        toast.success("Team member updated");
+          .update(dbFields)
+          .eq("id", founderRowId);
+        if (updateErr) throw new Error(updateErr.message);
       } else {
-        const { error } = await client.from("team_members").insert({
-          ...parsed.data,
-          sort_order: items.length + 1,
-        });
-        if (error) throw new Error(error.message);
-        toast.success("Team member added");
+        const { data: inserted, error: insertErr } = await client
+          .from("team_members")
+          .insert(dbFields)
+          .select("id")
+          .single();
+        if (insertErr) throw new Error(insertErr.message);
+        if (inserted?.id) {
+          setFounderRowId(inserted.id as string);
+          nextPayload.id = inserted.id as string;
+        }
       }
-      setFormOpen(false);
-      await fetchRows();
+
+      // 2. Persist extended Founder spotlight fields in `site_content`
+      const { error: cmsErr } = await client
+        .from("site_content")
+        .upsert([{ key: "cms.founder", value: nextPayload }], {
+          onConflict: "key",
+        });
+      if (cmsErr) throw new Error(cmsErr.message);
+
+      setForm(nextPayload);
+      setHighlightsText(nextPayload.highlights.join("\n"));
+      toast.success("Founder profile updated", {
+        description:
+          "Portrait and founder biography are now live on the homepage and /directors.",
+      });
     } catch (err) {
-      toast.error("Could not save team member", {
+      toast.error("Could not save founder profile", {
         description: err instanceof Error ? err.message : undefined,
       });
     } finally {
@@ -174,318 +197,304 @@ export default function TeamScreen() {
     }
   };
 
-  const handleReorder = async (reordered: TeamAdminRow[]) => {
-    setItems(reordered);
-    try {
-      await updateTableSortOrder(
-        "team_members",
-        reordered.map((r) => r.id),
-      );
-      toast.success("Team roster order saved");
-    } catch (err) {
-      toast.error("Failed to reorder team", {
-        description: err instanceof Error ? err.message : undefined,
-      });
-      void fetchRows();
-    }
-  };
-
-  const handleToggleStatus = async (row: TeamAdminRow) => {
-    const next: ContentStatus = row.status === "published" ? "draft" : "published";
-    try {
-      await toggleTableStatus("team_members", row.id, next);
-      setItems((prev) =>
-        prev.map((item) => (item.id === row.id ? { ...item, status: next } : item)),
-      );
-      toast.success(`Team member marked as ${next}`);
-    } catch (err) {
-      toast.error("Status update failed", {
-        description: err instanceof Error ? err.message : undefined,
-      });
-    }
-  };
-
-  const handleDelete = async () => {
-    if (!deleteTarget) return;
-    setDeleting(true);
-    try {
-      await deleteTableRow("team_members", deleteTarget.id);
-      toast.success("Team member deleted");
-      setDeleteTarget(null);
-      await fetchRows();
-    } catch (err) {
-      toast.error("Delete failed", {
-        description: err instanceof Error ? err.message : undefined,
-      });
-    } finally {
-      setDeleting(false);
-    }
-  };
+  if (loading) {
+    return (
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-12 w-72" />
+        <Skeleton className="h-96 w-full" />
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-6">
+    <form onSubmit={handleSave} noValidate className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <Heading
           as="h1"
           size="h1"
-          eyebrow="People Behind the Frame"
-          lead="Manage Founder & Core Team profiles displayed on /about."
+          eyebrow="Founder Spotlight"
+          lead="Manage the Founder portrait (left) and biography content (right) displayed on the homepage and /founder."
         >
-          Team Members
+          Founder Profile
         </Heading>
 
-        <Button type="button" variant="primary" onClick={openCreate}>
-          <Plus />
-          Add Team Member
-        </Button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button variant="outline" size="sm" asChild>
+            <a href="/#founder" target="_blank" rel="noopener noreferrer">
+              <ExternalLink />
+              View on Homepage
+            </a>
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setForm(DEFAULT_FOUNDER_CMS);
+              setHighlightsText(DEFAULT_FOUNDER_CMS.highlights.join("\n"));
+              toast.info("Loaded default Founder copy — save to publish.");
+            }}
+          >
+            <RotateCcw />
+            Reset Defaults
+          </Button>
+          <Button type="submit" variant="primary" isLoading={saving}>
+            <Save />
+            Save Founder Profile
+          </Button>
+        </div>
       </div>
 
-      {formOpen && (
-        <Card variant="framed">
-          <CardHeader>
-            <CardTitle>
-              {editingId ? "Edit Team Member" : "Add Team Member"}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSave} noValidate className="flex flex-col gap-5">
-              <div className="grid gap-4 sm:grid-cols-3">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-medium text-foreground">
-                    Full Name *
-                  </label>
-                  <Input
-                    value={form.name}
-                    onChange={(e) => {
-                      const name = e.target.value;
-                      setForm((prev) => ({
-                        ...prev,
-                        name,
-                        slug: editingId ? prev.slug : slugify(name),
-                      }));
-                    }}
-                    placeholder="Gali Muralidhar"
-                    aria-invalid={Boolean(errors.name)}
-                  />
-                  {errors.name && (
-                    <p className="text-xs text-destructive">{errors.name}</p>
-                  )}
-                </div>
+      {/* Portrait Upload (Left Column of Public Section) */}
+      <Card variant="framed">
+        <CardHeader>
+          <CardTitle>Founder Portrait Image (Left Side)</CardTitle>
+          <CardDescription>
+            Displayed in full colour at 4:5 portrait framing on the left side of the Founder section.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ImageUploadField
+            label="Founder Portrait"
+            folder="founder"
+            aspectRatio="4/5"
+            url={form.photoUrl}
+            alt={form.photoAlt}
+            onUrlChange={(photoUrl) =>
+              setForm((prev) => ({ ...prev, photoUrl }))
+            }
+            onAltChange={(photoAlt) =>
+              setForm((prev) => ({ ...prev, photoAlt }))
+            }
+            helperText="Recommended vertical portrait (4:5). Automatically compressed to WebP."
+          />
+        </CardContent>
+      </Card>
 
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-medium text-foreground">
-                    Role / Title *
-                  </label>
-                  <Input
-                    value={form.role}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, role: e.target.value }))
-                    }
-                    placeholder="Founder & Executive Producer"
-                    aria-invalid={Boolean(errors.role)}
-                  />
-                  {errors.role && (
-                    <p className="text-xs text-destructive">{errors.role}</p>
-                  )}
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-medium text-foreground">
-                    Status
-                  </label>
-                  <Select
-                    value={form.status}
-                    onValueChange={(v) =>
-                      setForm((prev) => ({ ...prev, status: v as ContentStatus }))
-                    }
-                  >
-                    <SelectTrigger aria-label="Status">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="published">Published</SelectItem>
-                      <SelectItem value="draft">Draft</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-3 items-end">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-medium text-foreground">
-                    Slug *
-                  </label>
-                  <Input
-                    value={form.slug}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, slug: e.target.value }))
-                    }
-                    placeholder="gali-muralidhar"
-                    aria-invalid={Boolean(errors.slug)}
-                  />
-                  {errors.slug && (
-                    <p className="text-xs text-destructive">{errors.slug}</p>
-                  )}
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-medium text-foreground">
-                    LinkedIn URL (optional)
-                  </label>
-                  <Input
-                    value={form.linkedin_url}
-                    onChange={(e) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        linkedin_url: e.target.value,
-                      }))
-                    }
-                    placeholder="https://www.linkedin.com/in/..."
-                    aria-invalid={Boolean(errors.linkedin_url)}
-                  />
-                  {errors.linkedin_url && (
-                    <p className="text-xs text-destructive">
-                      {errors.linkedin_url}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-medium text-foreground">
-                    IMDb URL (optional)
-                  </label>
-                  <Input
-                    value={form.imdb_url}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, imdb_url: e.target.value }))
-                    }
-                    placeholder="https://www.imdb.com/name/..."
-                    aria-invalid={Boolean(errors.imdb_url)}
-                  />
-                  {errors.imdb_url && (
-                    <p className="text-xs text-destructive">{errors.imdb_url}</p>
-                  )}
-                </div>
-              </div>
-
-              <label className="flex items-center gap-2.5 rounded-xs border border-border bg-surface-1 px-3.5 py-2.5 cursor-pointer w-fit">
-                <input
-                  type="checkbox"
-                  checked={form.is_founder}
-                  onChange={(e) =>
-                    setForm((prev) => ({
-                      ...prev,
-                      is_founder: e.target.checked,
-                    }))
-                  }
-                  className="size-4 accent-primary"
-                />
-                <span className="font-sans text-xs font-medium text-foreground">
-                  Highlight in Founder Spotlight section on /about
-                </span>
+      {/* Identity & Headings (Right Column of Public Section) */}
+      <Card variant="framed">
+        <CardHeader>
+          <CardTitle>Identity, Headline &amp; Bio (Right Side)</CardTitle>
+          <CardDescription>
+            Every heading, badge, paragraph, and quote rendered beside the Founder&rsquo;s portrait.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-foreground">
+                Founder Full Name *
               </label>
-
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-foreground">
-                  Bio / Experience Summary
-                </label>
-                <Textarea
-                  value={form.bio}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, bio: e.target.value }))
-                  }
-                  className="min-h-24"
-                  aria-invalid={Boolean(errors.bio)}
-                />
-                {errors.bio && (
-                  <p className="text-xs text-destructive">{errors.bio}</p>
-                )}
-              </div>
-
-              <ImageUploadField
-                label="Portrait Photo (4:5)"
-                folder="team"
-                aspectRatio="4/5"
-                url={form.photo_url}
-                alt={form.photo_alt}
-                onUrlChange={(url) =>
-                  setForm((prev) => ({ ...prev, photo_url: url }))
+              <Input
+                value={form.name}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, name: e.target.value }))
                 }
-                onAltChange={(alt) =>
-                  setForm((prev) => ({ ...prev, photo_alt: alt }))
-                }
-                urlError={errors.photo_url}
-                altError={errors.photo_alt}
-                helperText="Recommended 4:5 portrait (e.g. 1200×1500, compressed to WebP)."
+                placeholder="Gali Muralidhar"
               />
-
-              <div className="flex justify-end gap-2.5">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => setFormOpen(false)}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" variant="primary" isLoading={saving}>
-                  {editingId ? "Save Changes" : "Add Member"}
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-      )}
-
-      {loading ? (
-        <div className="flex flex-col gap-2.5">
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
-        </div>
-      ) : (
-        <SortableList
-          items={items}
-          emptyMessage="No team members added yet."
-          previewHref={() => "/about?preview=1"}
-          onReorder={handleReorder}
-          onToggleStatus={handleToggleStatus}
-          onEdit={openEdit}
-          onDelete={setDeleteTarget}
-          renderSummary={(member) => (
-            <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-11 shrink-0 overflow-hidden rounded-xs border border-border">
-                <SmartImage
-                  src={member.photo_url}
-                  alt={member.photo_alt || member.name}
-                  aspectRatio="4/5"
-                  compactPlaceholder
-                />
-              </div>
-              <div className="flex flex-col gap-0.5 min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-display text-base font-medium text-foreground">
-                    {member.name}
-                  </span>
-                  {member.is_founder && (
-                    <Badge variant="gold">Founder</Badge>
-                  )}
-                </div>
-                <span className="font-sans text-xs text-ink-secondary">
-                  {member.role}
-                </span>
-              </div>
             </div>
-          )}
-        />
-      )}
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-foreground">
+                Role / Title *
+              </label>
+              <Input
+                value={form.role}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, role: e.target.value }))
+                }
+                placeholder="Founder & Creative Director"
+              />
+            </div>
+          </div>
 
-      <ConfirmDeleteModal
-        open={Boolean(deleteTarget)}
-        onOpenChange={(open) => !open && setDeleteTarget(null)}
-        title="Delete Team Member"
-        itemName={deleteTarget?.name ?? ""}
-        isDeleting={deleting}
-        onConfirm={handleDelete}
-      />
-    </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-foreground">
+                Section Eyebrow
+              </label>
+              <Input
+                value={form.eyebrow}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, eyebrow: e.target.value }))
+                }
+                placeholder="FOUNDER & CREATIVE DIRECTOR"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-foreground">
+                Section Headline Prefix
+              </label>
+              <Input
+                value={form.headlinePrefix}
+                onChange={(e) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    headlinePrefix: e.target.value,
+                  }))
+                }
+                placeholder="LED BY "
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-foreground">
+                Red Accent Word
+              </label>
+              <Input
+                value={form.headlineAccent}
+                onChange={(e) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    headlineAccent: e.target.value,
+                  }))
+                }
+                placeholder="EXPERIENCE"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-foreground">
+                Tenure Badge
+              </label>
+              <Input
+                value={form.tenureBadge}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, tenureBadge: e.target.value }))
+                }
+                placeholder="15+ YEARS IN INDIAN CINEMA"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-foreground">
+                Location Badge
+              </label>
+              <Input
+                value={form.locationBadge}
+                onChange={(e) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    locationBadge: e.target.value,
+                  }))
+                }
+                placeholder="ANDHERI EAST · MUMBAI"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-foreground">
+              Primary Biography Paragraph
+            </label>
+            <Textarea
+              value={form.bio}
+              onChange={(e) =>
+                setForm((prev) => ({ ...prev, bio: e.target.value }))
+              }
+              className="min-h-24"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-foreground">
+              Extended Story Paragraph
+            </label>
+            <Textarea
+              value={form.extendedBio}
+              onChange={(e) =>
+                setForm((prev) => ({ ...prev, extendedBio: e.target.value }))
+              }
+              className="min-h-24"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-foreground">
+              Founder Pull-Quote
+            </label>
+            <Textarea
+              value={form.quote}
+              onChange={(e) =>
+                setForm((prev) => ({ ...prev, quote: e.target.value }))
+              }
+              className="min-h-20"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-foreground">
+              Key Focus Highlights (one bullet per line)
+            </label>
+            <Textarea
+              value={highlightsText}
+              onChange={(e) => setHighlightsText(e.target.value)}
+              className="min-h-24"
+              placeholder="Narrative Episodic & Commercial Direction"
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-foreground">
+                Featured Reel Label
+              </label>
+              <Input
+                value={form.reelLabel}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, reelLabel: e.target.value }))
+                }
+                placeholder="LANKASUR · BEANIES COFFEE"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-foreground">
+                Featured Project Slug (links to /work/slug)
+              </label>
+              <Input
+                value={form.reelSlug}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, reelSlug: e.target.value }))
+                }
+                placeholder="lankasur"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-foreground">
+                LinkedIn URL (optional)
+              </label>
+              <Input
+                value={form.linkedinUrl}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, linkedinUrl: e.target.value }))
+                }
+                placeholder="https://linkedin.com/in/..."
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-foreground">
+                IMDb URL (optional)
+              </label>
+              <Input
+                value={form.imdbUrl}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, imdbUrl: e.target.value }))
+                }
+                placeholder="https://imdb.com/name/..."
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="flex justify-end border-t border-border pt-4">
+        <Button type="submit" variant="primary" size="lg" isLoading={saving}>
+          <Save />
+          Save Founder Profile
+        </Button>
+      </div>
+    </form>
   );
 }

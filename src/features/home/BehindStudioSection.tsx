@@ -22,7 +22,7 @@ export function BehindStudioSection({
 
   return (
     <Section spacing="lg" tone="elevated" divider="bottom">
-      <Container className="flex flex-col gap-10 lg:gap-12">
+      <Container className="flex flex-col gap-12 lg:gap-16">
         {/* Section Header */}
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between border-b border-border pb-8">
           <div className="flex flex-col gap-3 max-w-2xl">
@@ -44,9 +44,9 @@ export function BehindStudioSection({
         </div>
 
         {/* Dedicated Founder Editorial Presentation */}
-        <div className="layout-grid lg:items-center">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
           <div className="lg:col-span-5">
-            <div className="film-frame mx-auto max-w-sm overflow-hidden border border-foreground/20 bg-obsidian shadow-cinema lg:mx-0">
+            <div className="mx-auto max-w-md overflow-hidden border border-border bg-obsidian shadow-cinema lg:mx-0">
               <SmartImage
                 src={founder.photoUrl}
                 alt={`${founder.name} — Founder & Creative Director`}

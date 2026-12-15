@@ -1,29 +1,41 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import {
   Link,
+  Outlet,
   useLocation,
-  useNavigationType,
-  useOutlet,
   useSearchParams,
 } from "react-router-dom";
 import { Eye, X } from "lucide-react";
-import { AnimatePresence, MotionConfig } from "motion/react";
+import { MotionConfig } from "motion/react";
 
+import { isCurrentSessionAdmin } from "@/lib/content";
 import {
-  getSiteContent,
-  getSiteSettings,
-  isCurrentSessionAdmin,
-} from "@/lib/content";
-import { SEED_SITE_CONTENT, SEED_SITE_SETTINGS } from "@/lib/content/seed";
+  DEFAULT_CMS_BUNDLE,
+  fetchLiveCmsBundle,
+  type CmsBundle,
+} from "@/lib/content/cmsData";
 import type { SiteContent, SiteSettings } from "@/types/content";
+import { LenisProvider, useLenis } from "@/hooks/useLenis";
+import { ensureGsapRegistered } from "@/lib/motion/gsap";
+import { GlobalVideoBackdrop } from "@/components/cinema";
 import { CinematicCursor } from "@/components/motion/CinematicCursor";
-import { PageTransition } from "@/components/motion/PageTransition";
+import {
+  RouteTransitionProvider,
+  useRouteTransition,
+} from "@/components/motion/RouteTransitionContext";
+import { SlateTransition } from "@/components/motion/SlateTransition";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 
-interface SiteContextValue {
+export interface SiteContextValue {
   settings: SiteSettings;
   content: SiteContent;
+  cms: CmsBundle;
 }
 
 const SiteContext = createContext<SiteContextValue | null>(null);
@@ -36,61 +48,98 @@ export function useSiteContext(): SiteContextValue {
   return ctx;
 }
 
-const RESTORE_TIMEOUT_MS = 1500;
-
-function scrollToHash(): boolean {
-  const targetId = decodeURIComponent(window.location.hash.replace(/^#/, ""));
-  if (!targetId) return false;
-  requestAnimationFrame(() => {
-    document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth" });
-  });
-  return true;
-}
-
-function restoreScrollPosition(savedY: number | undefined) {
-  if (savedY === undefined) {
-    if (!scrollToHash()) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    return;
-  }
-  const started = performance.now();
-  const attempt = () => {
-    const maxY = document.documentElement.scrollHeight - window.innerHeight;
-    window.scrollTo({ top: Math.min(savedY, Math.max(0, maxY)), left: 0, behavior: "instant" });
-    if (maxY < savedY && performance.now() - started < RESTORE_TIMEOUT_MS) {
-      requestAnimationFrame(attempt);
-    }
-  };
-  attempt();
-}
-
-export function PublicLayout() {
+/**
+ * Handles pin-safe hash anchor scrolling AFTER route transitions and
+ * ScrollTrigger recreation complete, plus intercepts in-page `#anchor` clicks
+ * so GSAP pinned spacers never break hash navigation.
+ */
+function RouteScrollManager() {
   const location = useLocation();
-  const outlet = useOutlet();
-  const navigationType = useNavigationType();
-  const previousPathname = useRef(location.pathname);
-  const previousKey = useRef(location.key);
-  const savedPositions = useRef(new Map<string, number>());
-  const pendingRestore = useRef<number | undefined>(undefined);
+  const { scrollTo, lenis } = useLenis();
+  const { isTransitioning, transitionEpoch } = useRouteTransition();
+
+  useEffect(() => {
+    if (isTransitioning) return;
+
+    const { ScrollTrigger } = ensureGsapRegistered();
+
+    if (location.hash) {
+      const targetId = decodeURIComponent(location.hash.replace(/^#/, ""));
+      const id = window.setTimeout(() => {
+        ScrollTrigger.refresh();
+        const node = document.getElementById(targetId);
+        if (node) {
+          scrollTo(node, { duration: 0.9, offset: -88 });
+          if (targetId === "main-content") {
+            node.focus({ preventScroll: true });
+          }
+        }
+      }, 120);
+      return () => window.clearTimeout(id);
+    }
+
+    scrollTo(0, { immediate: true });
+    const rafId = window.requestAnimationFrame(() => {
+      lenis?.resize();
+      ScrollTrigger.refresh();
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [
+    location.pathname,
+    location.hash,
+    isTransitioning,
+    transitionEpoch,
+    scrollTo,
+    lenis,
+  ]);
+
+  useEffect(() => {
+    const onAnchorClick = (e: MouseEvent) => {
+      const target = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>(
+        'a[href^="#"]',
+      );
+      if (!target) return;
+      const href = target.getAttribute("href");
+      if (!href || href === "#") return;
+
+      const id = decodeURIComponent(href.slice(1));
+      const el = document.getElementById(id);
+      if (!el) return;
+
+      e.preventDefault();
+      window.history.pushState(null, "", `#${id}`);
+      scrollTo(el, {
+        duration: id === "main-content" ? 0.45 : 0.9,
+        offset: -88,
+      });
+      if (id === "main-content" || el.hasAttribute("tabindex")) {
+        el.focus({ preventScroll: true });
+      }
+    };
+
+    document.addEventListener("click", onAnchorClick);
+    return () => document.removeEventListener("click", onAnchorClick);
+  }, [scrollTo]);
+
+  return null;
+}
+
+function PublicShellInner() {
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Instant first-frame paint with verified seed content; live Supabase overrides hydrate seamlessly.
-  const [siteState, setSiteState] = useState<SiteContextValue>(() => ({
-    settings: SEED_SITE_SETTINGS,
-    content: SEED_SITE_CONTENT,
-  }));
+  const [cms, setCms] = useState<CmsBundle>(() => DEFAULT_CMS_BUNDLE);
   const [adminPreviewActive, setAdminPreviewActive] = useState(false);
 
   const previewParam = searchParams.get("preview") === "1";
 
   useEffect(() => {
     let active = true;
-    Promise.all([getSiteSettings(), getSiteContent()]).then(
-      ([settings, content]) => {
-        if (active) {
-          setSiteState({ settings, content });
-        }
-      },
-    );
+    fetchLiveCmsBundle().then((bundle) => {
+      if (active) {
+        setCms(bundle);
+      }
+    });
     return () => {
       active = false;
     };
@@ -110,69 +159,58 @@ export function PublicLayout() {
     };
   }, [previewParam]);
 
-  useEffect(() => {
-    const previous = window.history.scrollRestoration;
-    window.history.scrollRestoration = "manual";
-    return () => {
-      window.history.scrollRestoration = previous;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (previousKey.current !== location.key) {
-      savedPositions.current.set(previousKey.current, window.scrollY);
-      previousKey.current = location.key;
-    }
-    pendingRestore.current =
-      navigationType === "POP" ? savedPositions.current.get(location.key) : undefined;
-
-    const samePage = previousPathname.current === location.pathname;
-    previousPathname.current = location.pathname;
-    if (samePage && location.hash) scrollToHash();
-  }, [location.key, location.pathname, location.hash, navigationType]);
-
-  const handleExitComplete = useCallback(
-    () => restoreScrollPosition(pendingRestore.current),
-    [],
-  );
-
   const exitPreview = () => {
     const next = new URLSearchParams(searchParams);
     next.delete("preview");
     setSearchParams(next);
   };
 
+  const contextValue: SiteContextValue = {
+    settings: cms.settings,
+    content: cms.content,
+    cms,
+  };
+
   return (
-    <SiteContext.Provider value={siteState}>
+    <SiteContext.Provider value={contextValue}>
       <MotionConfig reducedMotion="user">
+        <a href="#main-content" className="skip-to-content">
+          SKIP TO MAIN CONTENT
+        </a>
+
+        <RouteScrollManager />
+        <SlateTransition />
         <CinematicCursor />
-        <div className="flex min-h-screen flex-col bg-background text-foreground">
+
+        {/* Persistent Fullscreen Studio Reel Background Video (no poster flash) */}
+        <GlobalVideoBackdrop videoUrl={cms.reel.videoUrl} />
+
+        <div aria-hidden="true" className="global-film-grain" />
+
+        <div className="relative z-10 flex min-h-screen flex-col bg-transparent text-paper">
           {adminPreviewActive && (
             <div
               role="region"
               aria-label="Admin draft preview banner"
-              className="z-toast flex flex-wrap items-center justify-between gap-3 border-b border-primary/50 bg-accent-muted px-4 py-2 text-xs text-foreground"
+              className="z-toast flex flex-wrap items-center justify-between gap-3 border-b border-signal/50 bg-accent-muted/80 px-4 py-2 text-xs text-paper backdrop-blur-md"
             >
               <div className="flex items-center gap-2">
-                <Eye className="size-3.5 text-primary shrink-0" />
-                <span className="font-medium text-gold-300">
+                <Eye className="size-3.5 text-signal-text shrink-0" />
+                <span className="font-mono uppercase tracking-[0.12em]">
                   Admin Draft Preview Active
-                </span>
-                <span className="hidden sm:inline text-ink-secondary">
-                  — Draft &amp; published items are visible to your admin session only.
                 </span>
               </div>
               <div className="flex items-center gap-4">
                 <Link
                   to="/admin"
-                  className="font-medium text-primary hover:text-gold-300 transition-colors"
+                  className="font-mono uppercase tracking-[0.12em] text-signal-text hover:underline"
                 >
                   Return to Admin
                 </Link>
                 <button
                   type="button"
                   onClick={exitPreview}
-                  className="inline-flex items-center gap-1 text-ink-secondary hover:text-foreground transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 font-mono uppercase tracking-[0.12em] text-paper/85 hover:text-paper cursor-pointer"
                 >
                   <X className="size-3.5" />
                   <span>Exit Preview</span>
@@ -181,15 +219,27 @@ export function PublicLayout() {
             </div>
           )}
 
-          <SiteHeader settings={siteState.settings} />
-          <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-            <AnimatePresence mode="wait" initial={false} onExitComplete={handleExitComplete}>
-              <PageTransition key={location.pathname}>{outlet}</PageTransition>
-            </AnimatePresence>
+          <SiteHeader settings={cms.settings} />
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="flex-1 bg-transparent focus:outline-none"
+          >
+            <Outlet />
           </main>
-          <SiteFooter settings={siteState.settings} />
+          <SiteFooter settings={cms.settings} />
         </div>
       </MotionConfig>
     </SiteContext.Provider>
+  );
+}
+
+export function PublicLayout() {
+  return (
+    <LenisProvider>
+      <RouteTransitionProvider>
+        <PublicShellInner />
+      </RouteTransitionProvider>
+    </LenisProvider>
   );
 }

@@ -37,3 +37,13 @@ export function useRichPointer(): boolean {
   const reduced = usePrefersReducedMotion();
   return fine && !reduced;
 }
+
+/** Unified motion-preferences tuple used by cinema sections & hooks. */
+export function useMotionPreferences(): {
+  reducedMotion: boolean;
+  isFinePointer: boolean;
+} {
+  const reducedMotion = usePrefersReducedMotion();
+  const isFinePointer = useMediaQuery(FINE_POINTER_QUERY);
+  return { reducedMotion, isFinePointer };
+}

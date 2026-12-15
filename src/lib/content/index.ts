@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
+import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/lazyClient";
 import type {
   Category,
   ProcessStep,
@@ -72,6 +72,7 @@ function isPreviewQueryRequested(): boolean {
 }
 
 export async function isCurrentSessionAdmin(): Promise<boolean> {
+  const supabase = await getSupabaseClient();
   if (!supabase) return false;
   const {
     data: { session },
@@ -89,6 +90,7 @@ async function shouldIncludeDrafts(): Promise<boolean> {
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     return {
       ...SEED_SITE_SETTINGS,
@@ -113,6 +115,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
 }
 
 export async function getSiteContent(): Promise<SiteContent> {
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     return { ...SEED_SITE_CONTENT };
   }
@@ -134,6 +137,7 @@ export async function getSiteContent(): Promise<SiteContent> {
  * vanity counters (`50+`, `30+`, `2020`) if still stored in `site_content`.
  */
 export async function getStudioStats(): Promise<StudioStat[]> {
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     return sortStats(SEED_STATS);
   }
@@ -164,6 +168,7 @@ export async function getStudioStats(): Promise<StudioStat[]> {
 }
 
 export async function getStudioPillars(): Promise<StudioPillar[]> {
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     return sortPillars(SEED_PILLARS);
   }
@@ -183,7 +188,6 @@ export async function getStudioPillars(): Promise<StudioPillar[]> {
     SEED_PILLARS,
   );
 
-  // Merge in the full 5 editorial differentiators if DB still holds the 3-card seed
   if (extracted.length < SEED_PILLARS.length) {
     return sortPillars(SEED_PILLARS);
   }
@@ -192,6 +196,7 @@ export async function getStudioPillars(): Promise<StudioPillar[]> {
 }
 
 export async function getShowreel(): Promise<Showreel | null> {
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     return SEED_SHOWREEL ? { ...SEED_SHOWREEL } : null;
   }
@@ -217,6 +222,7 @@ export async function getShowreel(): Promise<Showreel | null> {
 }
 
 export async function getCategories(): Promise<Category[]> {
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     return [...SEED_CATEGORIES].sort((a, b) => a.order - b.order);
   }
@@ -257,6 +263,7 @@ export async function getProjects(
     );
   }
 
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     await wait(delayMs);
     let list = [...SEED_PROJECTS].sort((a, b) => a.order - b.order);
@@ -310,7 +317,7 @@ export async function getFeaturedProjects(): Promise<Project[]> {
 export async function getProjectBySlug(
   slug: string,
 ): Promise<ProjectDetailPayload | null> {
-  const ordered = supabase
+  const ordered = isSupabaseConfigured
     ? await getProjects({ delayMs: 0 })
     : [...SEED_PROJECTS].sort((a, b) => a.order - b.order);
 
@@ -345,6 +352,7 @@ export async function getProjectBySlug(
 }
 
 export async function getServices(): Promise<Service[]> {
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     return [...SEED_SERVICES].sort((a, b) => a.order - b.order);
   }
@@ -369,6 +377,7 @@ export async function getServices(): Promise<Service[]> {
 }
 
 export async function getProcessSteps(): Promise<ProcessStep[]> {
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     return [...SEED_PROCESS_STEPS].sort((a, b) => a.order - b.order);
   }
@@ -396,6 +405,7 @@ export async function getTeamMembers(): Promise<{
   founder: TeamMember | null;
   members: TeamMember[];
 }> {
+  const supabase = await getSupabaseClient();
   if (!supabase) {
     const ordered = [...SEED_TEAM_MEMBERS].sort((a, b) => a.order - b.order);
     return {

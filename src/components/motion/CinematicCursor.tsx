@@ -1,168 +1,103 @@
-import { useEffect, useState } from "react";
-import { motion, useMotionValue, useSpring } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { useMotionPreferences } from "@/lib/motion/use-motion-preferences";
 
-import { cn } from "@/lib/utils";
-import { useRichPointer } from "@/lib/motion/use-motion-preferences";
-
-/* ==========================================================================
-   CINEMATIC CURSOR — fine-pointer desktop only.
-   States resolved from the element under the pointer:
-     default · link · project ("View") · media ("Drag"/"Play") · cta
-   Opt in anywhere with data-cursor="project|media|cta|link" and optionally
-   data-cursor-label="…". Native inputs and video controls keep the native
-   cursor (custom cursor hides). The overlay is pointer-events:none, so clicks, drags and text
-   selection are untouched. Off on touch / coarse pointers and under
-   prefers-reduced-motion — the native pointer is only hidden while active.
-   ========================================================================== */
-
-type CursorState = "default" | "link" | "project" | "media" | "cta" | "text";
-
-interface ResolvedCursor {
-  state: CursorState;
-  label: string;
-}
-
-const ACTIVE_CLASS = "has-cinematic-cursor";
-const INTERACTIVE_SELECTOR = "a[href], button, [role='button'], summary, label[for], select";
-/** Native controls keep the OS cursor (I-beam, video scrubbing); the overlay hides. */
-const NATIVE_SELECTOR = "input, textarea, [contenteditable='true'], iframe, video";
-
-const DEFAULT_LABELS: Partial<Record<CursorState, string>> = {
-  project: "View",
-  media: "Drag",
-};
-
-/** Ring diameter per state, in px. */
-const RING_SIZE: Record<CursorState, number> = {
-  default: 32,
-  link: 48,
-  cta: 60,
-  project: 84,
-  media: 72,
-  text: 0,
-};
-
-function resolveCursor(target: EventTarget | null): ResolvedCursor {
-  if (!(target instanceof Element)) return { state: "default", label: "" };
-  if (target.closest(NATIVE_SELECTOR)) return { state: "text", label: "" };
-
-  const tagged = target.closest<HTMLElement>("[data-cursor]");
-  const taggedState = tagged?.dataset.cursor as CursorState | undefined;
-  if (tagged && taggedState && taggedState in RING_SIZE) {
-    return {
-      state: taggedState,
-      label: tagged.dataset.cursorLabel ?? DEFAULT_LABELS[taggedState] ?? "",
-    };
-  }
-  if (target.closest(INTERACTIVE_SELECTOR)) return { state: "link", label: "" };
-  return { state: "default", label: "" };
-}
-
-const RING_SPRING = { stiffness: 520, damping: 42, mass: 0.6 } as const;
-
+/**
+ * Part 1 Cursor:
+ * - Preserves default system cursor everywhere
+ * - Over [data-cursor="drag"] strips: native grab/grabbing hand via CSS
+ * - Over [data-cursor="play"] video/preview tiles: small circular PLAY follower
+ *   that trails smoothly via requestAnimationFrame lerp (0.15).
+ */
 export function CinematicCursor() {
-  const enabled = useRichPointer();
-  const [cursor, setCursor] = useState<ResolvedCursor>({ state: "default", label: "" });
+  const { reducedMotion, isFinePointer } = useMotionPreferences();
+  const followerRef = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
-  const [pressed, setPressed] = useState(false);
-
-  const x = useMotionValue(-100);
-  const y = useMotionValue(-100);
-  const ringX = useSpring(x, RING_SPRING);
-  const ringY = useSpring(y, RING_SPRING);
+  const [label, setLabel] = useState("PLAY");
 
   useEffect(() => {
-    if (!enabled) return;
-    const root = document.documentElement;
-    root.classList.add(ACTIVE_CLASS);
+    if (reducedMotion || !isFinePointer || typeof window === "undefined") {
+      return;
+    }
 
-    const handleMove = (event: PointerEvent) => {
-      if (event.pointerType === "touch") {
-        setVisible(false);
-        return;
+    let rafId = 0;
+    let targetX = -100;
+    let targetY = -100;
+    let curX = -100;
+    let curY = -100;
+    let isActive = false;
+
+    const tick = () => {
+      curX += (targetX - curX) * 0.15;
+      curY += (targetY - curY) * 0.15;
+      if (followerRef.current) {
+        followerRef.current.style.transform = `translate3d(${curX}px, ${curY}px, 0) translate(-50%, -50%)`;
       }
-      x.set(event.clientX);
-      y.set(event.clientY);
-      setVisible(true);
+      if (
+        isActive ||
+        Math.abs(targetX - curX) > 0.5 ||
+        Math.abs(targetY - curY) > 0.5
+      ) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
     };
-    const handleOver = (event: PointerEvent) => {
-      const next = resolveCursor(event.target);
-      setCursor((prev) => (prev.state === next.state && prev.label === next.label ? prev : next));
-    };
-    const handleLeaveWindow = (event: MouseEvent) => {
-      if (!event.relatedTarget) setVisible(false);
-    };
-    const handleDown = () => setPressed(true);
-    const handleUp = () => setPressed(false);
-    const hide = () => setVisible(false);
 
-    window.addEventListener("pointermove", handleMove, { passive: true });
-    document.addEventListener("pointerover", handleOver, { passive: true });
-    document.addEventListener("mouseout", handleLeaveWindow);
-    window.addEventListener("pointerdown", handleDown, { passive: true });
-    window.addEventListener("pointerup", handleUp, { passive: true });
-    window.addEventListener("blur", hide);
+    const onMove = (e: MouseEvent) => {
+      targetX = e.clientX;
+      targetY = e.clientY;
+
+      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>(
+        '[data-cursor="play"]',
+      );
+
+      if (el) {
+        if (!isActive) {
+          curX = targetX;
+          curY = targetY;
+          isActive = true;
+          setVisible(true);
+        }
+        setLabel(el.dataset.cursorLabel || "PLAY");
+      } else if (isActive) {
+        isActive = false;
+        setVisible(false);
+      }
+
+      if (!rafId && isActive) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const onLeave = () => {
+      isActive = false;
+      setVisible(false);
+    };
+
+    window.addEventListener("mousemove", onMove, { passive: true });
+    document.addEventListener("mouseleave", onLeave);
 
     return () => {
-      root.classList.remove(ACTIVE_CLASS);
-      window.removeEventListener("pointermove", handleMove);
-      document.removeEventListener("pointerover", handleOver);
-      document.removeEventListener("mouseout", handleLeaveWindow);
-      window.removeEventListener("pointerdown", handleDown);
-      window.removeEventListener("pointerup", handleUp);
-      window.removeEventListener("blur", hide);
+      window.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseleave", onLeave);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [enabled, x, y]);
+  }, [reducedMotion, isFinePointer]);
 
-  if (!enabled) return null;
-
-  const { state, label } = cursor;
-  const size = RING_SIZE[state];
-  const showDot = state === "default" || state === "link";
-  const filled = state === "project" || state === "media";
+  if (reducedMotion || !isFinePointer) return null;
 
   return (
     <div
+      ref={followerRef}
       aria-hidden="true"
-      className={cn(
-        "pointer-events-none fixed inset-0 z-grain transition-opacity duration-micro ease-standard",
-        visible && state !== "text" ? "opacity-100" : "opacity-0",
-      )}
+      className={`pointer-events-none fixed left-0 top-0 z-cursor flex size-[74px] items-center justify-center rounded-full border border-signal bg-signal/95 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-white shadow-[0_12px_32px_rgba(214,42,47,0.45)] transition-opacity duration-200 will-change-transform ${
+        visible ? "opacity-100 scale-100" : "opacity-0 scale-90"
+      }`}
     >
-      {/* Lagging ring */}
-      <motion.div
-        className="absolute left-0 top-0"
-        style={{ x: ringX, y: ringY }}
-      >
-        <motion.div
-          className={cn(
-            "flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border",
-            filled
-              ? "border-primary bg-primary text-primary-foreground"
-              : state === "cta"
-                ? "border-gold-300 bg-primary/10"
-                : "border-gold-400/70",
-          )}
-          animate={{ width: size, height: size, scale: pressed ? 0.88 : 1 }}
-          transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
-        >
-          {label && (
-            <span className="select-none font-sans text-[11px] font-semibold uppercase tracking-[0.14em]">
-              {label}
-            </span>
-          )}
-        </motion.div>
-      </motion.div>
-
-      {/* Precise dot (exact pointer position) */}
-      <motion.div className="absolute left-0 top-0" style={{ x, y }}>
-        <div
-          className={cn(
-            "size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold-300 transition-opacity duration-micro",
-            showDot ? "opacity-100" : "opacity-0",
-          )}
-        />
-      </motion.div>
+      <span className="inline-flex items-center gap-1">
+        <span className="text-[8px]">▶</span>
+        {label}
+      </span>
     </div>
   );
 }

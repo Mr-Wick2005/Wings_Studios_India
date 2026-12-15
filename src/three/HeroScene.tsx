@@ -217,7 +217,7 @@ export default function HeroScene({
   const glOptions = useMemo(
     () => ({
       antialias,
-      alpha: true,
+      alpha: false,
       stencil: false,
       depth: true,
       powerPreference: "high-performance" as const,
@@ -238,6 +238,7 @@ export default function HeroScene({
       tabIndex={-1}
       data-hero-tier={tier}
     >
+      <color attach="background" args={["#08090b"]} />
       <fog attach="fog" args={["#08090b", 6.5, 14]} />
 
       {!warm && <ShaderWarmup onDone={handleWarm} />}

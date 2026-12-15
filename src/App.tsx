@@ -2,13 +2,15 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 import { PublicLayout } from "./components/layout/PublicLayout";
-import { Toaster } from "./components/ui";
+import { Toaster } from "./components/ui/toast";
 import HomePage from "./pages/HomePage";
 
 const WorkPage = lazy(() => import("./pages/WorkPage"));
 const ProjectDetailPage = lazy(() => import("./pages/ProjectDetailPage"));
 const ServicesPage = lazy(() => import("./pages/ServicesPage"));
+const DirectorsPage = lazy(() => import("./pages/DirectorsPage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
+const JournalPage = lazy(() => import("./pages/JournalPage"));
 const ProcessPage = lazy(() => import("./pages/ProcessPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
@@ -24,9 +26,9 @@ function RouteFallback() {
   return (
     <div
       aria-live="polite"
-      className="flex min-h-[60svh] items-center justify-center bg-background font-mono text-xs tracking-[0.18em] text-ink-muted uppercase"
+      className="flex min-h-[70svh] items-center justify-center bg-transparent font-mono text-[11px] uppercase tracking-[0.18em] text-paper/85"
     >
-      Loading Slate...
+      LOADING SLATE...
     </div>
   );
 }
@@ -87,10 +89,42 @@ export default function App() {
             }
           />
           <Route
+            path="/directors"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <DirectorsPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/founder"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <DirectorsPage />
+              </Suspense>
+            }
+          />
+          <Route
             path="/about"
             element={
               <Suspense fallback={<RouteFallback />}>
                 <AboutPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/studio"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <AboutPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/journal"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <JournalPage />
               </Suspense>
             }
           />

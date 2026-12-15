@@ -1,72 +1,32 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-
-import { getFeaturedProjects } from "@/lib/content";
-import type { Project } from "@/types/content";
-import { useSiteContext } from "@/components/layout/PublicLayout";
-import { ProjectCard } from "@/components/blocks/ProjectCard";
-import { Button, Container, Heading, Section, Tag } from "@/components/ui";
+import { useEffect } from "react";
+import { STUDIO } from "@/content";
+import { CinemaButton, SectionLabel } from "@/components/cinema";
 
 export default function NotFoundPage() {
-  const { settings, content } = useSiteContext();
-  const [suggested, setSuggested] = useState<Project[]>([]);
-
   useEffect(() => {
-    document.title = `404 Not Found — ${settings.studioName}`;
-    getFeaturedProjects().then((rows) => setSuggested(rows.slice(0, 2)));
-  }, [settings.studioName]);
+    document.title = `404 — ${STUDIO.studioName}`;
+  }, []);
 
   return (
-    <>
-      <Section spacing="lg" tone="gradient" divider="bottom" grain>
-        <Container size="narrow" className="flex flex-col items-center text-center gap-6">
-          <Tag variant="gold" mono>
-            {content["notFound.code"] || "ERR // 00:04:04:00"}
-          </Tag>
-          <Heading
-            as="h1"
-            size="display-xl"
-            align="center"
-            lead={
-              content["notFound.subcopy"] ||
-              "The page you requested could not be found."
-            }
-          >
-            {content["notFound.headline"] || "Out of Frame"}
-          </Heading>
-
-          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
-            <Button variant="primary" size="lg" magnetic asChild>
-              <Link to="/">
-                <ArrowLeft />
-                Return to Home
-              </Link>
-            </Button>
-            <Button variant="outline" size="lg" asChild>
-              <Link to="/work">
-                Browse Selected Work
-                <ArrowRight />
-              </Link>
-            </Button>
-          </div>
-        </Container>
-      </Section>
-
-      {suggested.length > 0 && (
-        <Section spacing="md" tone="obsidian">
-          <Container className="flex flex-col gap-8">
-            <Heading eyebrow="Continue Exploring" size="h2">
-              Featured Productions
-            </Heading>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {suggested.map((project) => (
-                <ProjectCard key={project.id} project={project} />
-              ))}
-            </div>
-          </Container>
-        </Section>
-      )}
-    </>
+    <section className="surface-ink flex min-h-[82svh] items-center justify-center px-5 py-32 text-center">
+      <div className="mx-auto flex max-w-2xl flex-col items-center gap-6">
+        <SectionLabel label="SLATE // 404" tone="ink" />
+        <h1 className="type-display-hero text-paper">
+          LEFT IN THE <span className="text-signal">EDIT</span> SUITE.
+        </h1>
+        <p className="type-body max-w-md text-paper/80">
+          The scene you requested does not exist or has moved to a different
+          reel.
+        </p>
+        <div className="flex flex-wrap justify-center gap-4 pt-2">
+          <CinemaButton to="/" variant="red" size="md" icon="play">
+            RETURN TO HOME
+          </CinemaButton>
+          <CinemaButton to="/work" variant="ghost-dark" size="md" icon="arrow">
+            EXPLORE FILMS
+          </CinemaButton>
+        </div>
+      </div>
+    </section>
   );
 }

@@ -1,18 +1,22 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { Button, Container, Section, SmartImage } from "@/components/ui";
+import { useRichPointer } from "@/lib/motion/use-motion-preferences";
 import { cn } from "@/lib/utils";
 import type { Project, SiteContent } from "@/types/content";
 
 /* ==========================================================================
    SECTION 04 — SELECTED WORK
-   Art-directed campaign showcase on the shared editorial grid:
+   Replaces generic 2-column card grids with an art-directed campaign showcase:
      1. Lead Theatrical Feature (Lankasur): True vertical poster (731x1280) +
         widescreen motion preview stage & directorial dossier.
-     2. Balanced Campaign Pair (Beanies Coffee 7-col + Flexy 5-col).
+     2. Asymmetric Staggered Campaign Pair (Beanies Coffee 7-col + Flexy 5-col offset).
      3. Panoramic 2.15:1 Anamorphic Feature Banner (Mussc).
    ========================================================================== */
+
+const DIRECT_VIDEO = /\.(mp4|webm|m4v|mov)(\?.*)?$/i;
 
 function CampaignMotionPlate({
   project,
@@ -25,10 +29,50 @@ function CampaignMotionPlate({
   priority?: boolean;
   className?: string;
 }) {
+  const richPointer = useRichPointer();
+  const videoSrc =
+    richPointer && project.videoUrl && DIRECT_VIDEO.test(project.videoUrl)
+      ? project.videoUrl
+      : null;
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [armed, setArmed] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!videoSrc || !el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.15 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [videoSrc]);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (hovered && inView && document.visibilityState === "visible") {
+      vid.play().catch(() => setPlaying(false));
+    } else {
+      vid.pause();
+    }
+  }, [hovered, inView, armed]);
+
   return (
     <div
+      ref={containerRef}
+      onPointerEnter={() => {
+        if (videoSrc) setArmed(true);
+        setHovered(true);
+      }}
+      onPointerLeave={() => setHovered(false)}
       className={cn(
-        "film-frame relative overflow-hidden border border-border bg-surface-1",
+        "relative overflow-hidden border border-border bg-surface-1",
         className,
       )}
     >
@@ -39,6 +83,24 @@ function CampaignMotionPlate({
         priority={priority}
         className="transition-transform duration-editorial ease-cinematic group-hover:scale-[1.03]"
       />
+      {videoSrc && armed && (
+        <video
+          ref={videoRef}
+          src={videoSrc}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          tabIndex={-1}
+          onPlaying={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          className={cn(
+            "pointer-events-none absolute inset-0 size-full object-cover transition-opacity duration-ui ease-cinematic",
+            playing ? "opacity-100" : "opacity-0",
+          )}
+        />
+      )}
     </div>
   );
 }
@@ -64,7 +126,7 @@ export function SelectedWorkSection({
 
   return (
     <Section spacing="lg" tone="obsidian" divider="bottom">
-      <Container className="flex flex-col gap-12 lg:gap-16">
+      <Container className="flex flex-col gap-16 lg:gap-28">
         {/* Section Header */}
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between border-b border-border pb-8">
           <div className="flex flex-col gap-3 max-w-2xl">
@@ -89,7 +151,7 @@ export function SelectedWorkSection({
         </div>
 
         {/* 1. LEAD FEATURE EXHIBITION (Honors vertical key poster + live motion reel) */}
-        <article data-reveal="slide-left" className="layout-grid lg:items-center">
+        <article className="grid gap-10 lg:grid-cols-12 lg:items-center">
           <Link
             to={`/work/${leadProject.slug}`}
             data-cursor="project"
@@ -141,6 +203,28 @@ export function SelectedWorkSection({
               </p>
             </Link>
 
+            {leadProject.videoUrl && DIRECT_VIDEO.test(leadProject.videoUrl) && (
+              <Link
+                to={`/work/${leadProject.slug}`}
+                data-cursor="media"
+                data-cursor-label="Preview"
+                aria-label={`View ${leadProject.title} motion reel and case study`}
+                className="group relative block overflow-hidden border border-border bg-surface-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <video
+                  src={leadProject.videoUrl}
+                  muted
+                  loop
+                  playsInline
+                  autoPlay
+                  preload="metadata"
+                  aria-hidden="true"
+                  className="aspect-[21/9] w-full object-cover transition-transform duration-reveal ease-cinematic group-hover:scale-[1.02]"
+                />
+
+              </Link>
+            )}
+
             {leadProject.deliverables.length > 0 && (
               <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-5 font-mono text-xs text-ink-muted">
                 {leadProject.deliverables.slice(0, 4).map((d) => (
@@ -161,11 +245,11 @@ export function SelectedWorkSection({
           </div>
         </article>
 
-        {/* 2. Balanced campaign pair on the shared 12-column grid */}
+        {/* 2. ASYMMETRIC STAGGERED CAMPAIGN PAIR (7-col wide + 5-col offset) */}
         {(secondProject || thirdProject) && (
-          <div className="layout-grid lg:items-start">
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
             {secondProject && (
-              <article data-reveal="slide-left" className="lg:col-span-7">
+              <article className="lg:col-span-7">
                 <Link
                   to={`/work/${secondProject.slug}`}
                   data-cursor="project"
@@ -203,7 +287,7 @@ export function SelectedWorkSection({
             )}
 
             {thirdProject && (
-              <article data-reveal="slide-right" className="lg:col-span-5">
+              <article className="lg:col-span-5 lg:mt-24">
                 <Link
                   to={`/work/${thirdProject.slug}`}
                   data-cursor="project"
@@ -243,7 +327,7 @@ export function SelectedWorkSection({
 
         {/* 3. FULL-WIDTH PANORAMIC WIDESCREEN SPOTLIGHT (Mussc 2.15:1) */}
         {fourthProject && (
-          <article data-reveal="slide-right" className="border-t border-border pt-12 lg:pt-14">
+          <article className="border-t border-border pt-12 lg:pt-16">
             <Link
               to={`/work/${fourthProject.slug}`}
               data-cursor="project"

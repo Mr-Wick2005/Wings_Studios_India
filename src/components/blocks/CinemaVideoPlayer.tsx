@@ -8,15 +8,19 @@ import {
   VolumeX,
 } from "lucide-react";
 
-import { MediaPlaceholder, SmartImage } from "@/components/ui";
+import { MediaPlaceholder } from "@/components/ui/media-placeholder";
+import { SmartImage } from "@/components/ui/smart-image";
+import { resolveVideoPosterUrl } from "@/lib/assets/manifest";
 import { cn } from "@/lib/utils";
 
 /* ==========================================================================
    CINEMA VIDEO PLAYER — Custom Studio Screening Player
-   - Poster frame rendered via <SmartImage> (WebP-backed, zero layout shift)
+   - Optional poster frame rendered via <SmartImage> AND native HTML `<video poster=...>`
+     only when an explicit poster URL is supplied
+   - `preload="metadata"` on every `<video>`
    - Custom Play/Pause, scrubbable timeline, live timecode, Mute/Unmute, Fullscreen
    - Automatically pauses via IntersectionObserver when scrolled off-screen
-     or when the browser tab becomes hidden. Never autoplays with audio.
+     or when the browser tab becomes hidden. Never autoplays with audio unprompted.
    ========================================================================== */
 
 export interface CinemaVideoPlayerProps {
@@ -60,6 +64,7 @@ export function CinemaVideoPlayer({
   const [videoFailed, setVideoFailed] = useState(false);
 
   const cleanSrc = typeof src === "string" ? src.trim() : "";
+  const resolvedPoster = resolveVideoPosterUrl(poster);
 
   // Start playback when explicitly launched by a user gesture (e.g. modal or inline reveal)
   useEffect(() => {
@@ -70,7 +75,6 @@ export function CinemaVideoPlayer({
       setMuted(false);
       setHasStarted(true);
       video.play().catch(() => {
-        // Browser policy fallback: play muted if unmuted play was blocked
         video.muted = true;
         setMuted(true);
         video.play().catch(() => setPlaying(false));
@@ -178,7 +182,8 @@ export function CinemaVideoPlayer({
     );
   }
 
-  const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
+  const progressPct =
+    duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
   return (
     <div
@@ -189,15 +194,15 @@ export function CinemaVideoPlayer({
       onKeyDown={handleKeyDown}
       style={{ aspectRatio: aspectRatio.replace(":", "/") }}
       className={cn(
-        "group relative w-full overflow-hidden bg-obsidian-deep select-none outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "group relative w-full overflow-hidden bg-obsidian-deep select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-signal",
         className,
       )}
     >
-      {/* Poster layer visible prior to first playback */}
-      {!hasStarted && poster && (
+      {/* Poster layer visible prior to first playback (only when an explicit poster exists) */}
+      {!hasStarted && resolvedPoster && (
         <div className="pointer-events-none absolute inset-0 z-raised">
           <SmartImage
-            src={poster}
+            src={resolvedPoster}
             alt={title}
             aspectRatio="fill"
             wrapperClassName="size-full"
@@ -210,6 +215,7 @@ export function CinemaVideoPlayer({
       <video
         ref={videoRef}
         src={cleanSrc}
+        poster={resolvedPoster || undefined}
         muted={muted}
         playsInline
         preload="metadata"
@@ -231,11 +237,11 @@ export function CinemaVideoPlayer({
           type="button"
           onClick={togglePlay}
           aria-label={`Play ${title}`}
-          data-cursor="media"
-          data-cursor-label="Play"
-          className="absolute inset-0 z-raised flex items-center justify-center bg-obsidian/30 transition-colors duration-ui hover:bg-obsidian/15 cursor-pointer outline-none"
+          data-cursor="play"
+          data-cursor-label="PLAY"
+          className="absolute inset-0 z-raised flex items-center justify-center bg-obsidian/30 transition-colors duration-ui hover:bg-obsidian/15 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-signal"
         >
-          <span className="flex size-16 sm:size-20 items-center justify-center rounded-full border border-foreground/30 bg-obsidian/85 text-foreground shadow-cinema backdrop-blur-sm transition-transform duration-ui ease-cinematic group-hover:scale-105 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
+          <span className="flex size-16 sm:size-20 items-center justify-center rounded-full border border-foreground/35 bg-obsidian/85 text-foreground shadow-cinema backdrop-blur-sm transition-transform duration-ui ease-cinematic group-hover:scale-105 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
             <Play className="ml-0.5 size-6 sm:size-7 fill-current" />
           </span>
         </button>
@@ -244,13 +250,15 @@ export function CinemaVideoPlayer({
       {/* Custom Cinema Control Bar */}
       <div
         className={cn(
-          "absolute inset-x-0 bottom-0 z-sticky flex flex-col gap-2.5 bg-gradient-to-t from-obsidian/95 via-obsidian/70 to-transparent px-4 pb-3.5 pt-8 transition-opacity duration-ui sm:px-6 sm:pb-4",
-          playing ? "opacity-0 group-hover:opacity-100 focus-within:opacity-100" : "opacity-100",
+          "absolute inset-x-0 bottom-0 z-sticky flex flex-col gap-2.5 bg-gradient-to-t from-obsidian/95 via-obsidian/75 to-transparent px-4 pb-3.5 pt-8 transition-opacity duration-ui sm:px-6 sm:pb-4",
+          playing
+            ? "opacity-0 group-hover:opacity-100 focus-within:opacity-100"
+            : "opacity-100",
         )}
       >
         {/* Scrubbable Progress Track */}
         <div className="relative flex items-center">
-          <div className="pointer-events-none h-1 w-full overflow-hidden bg-foreground/20">
+          <div className="pointer-events-none h-1 w-full overflow-hidden bg-foreground/25">
             <div
               className="h-full bg-primary transition-[width] duration-75"
               style={{ width: `${progressPct}%` }}
@@ -264,7 +272,7 @@ export function CinemaVideoPlayer({
             value={currentTime}
             onChange={handleScrub}
             aria-label="Seek video timeline"
-            className="absolute inset-0 h-4 w-full cursor-pointer opacity-0"
+            className="absolute inset-0 h-4 w-full cursor-pointer opacity-0 focus-visible:opacity-100"
           />
         </div>
 
@@ -275,7 +283,7 @@ export function CinemaVideoPlayer({
               type="button"
               onClick={togglePlay}
               aria-label={playing ? "Pause video" : "Play video"}
-              className="inline-flex size-8 items-center justify-center rounded-xs border border-border bg-surface-1/80 text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+              className="inline-flex size-8 items-center justify-center rounded-xs border border-border bg-surface-1/85 text-foreground transition-colors hover:border-primary hover:text-signal-text cursor-pointer"
             >
               {playing ? (
                 <Pause className="size-3.5 fill-current" />
@@ -288,26 +296,31 @@ export function CinemaVideoPlayer({
               type="button"
               onClick={toggleMute}
               aria-label={muted ? "Unmute audio" : "Mute audio"}
-              className="inline-flex size-8 items-center justify-center rounded-xs border border-border bg-surface-1/80 text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+              className="inline-flex size-8 items-center justify-center rounded-xs border border-border bg-surface-1/85 text-foreground transition-colors hover:border-primary hover:text-signal-text cursor-pointer"
             >
-              {muted ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
+              {muted ? (
+                <VolumeX className="size-3.5" />
+              ) : (
+                <Volume2 className="size-3.5" />
+              )}
             </button>
 
-            <span className="font-mono text-[11px] tracking-[0.12em] text-ink-secondary">
-              {formatTimecode(currentTime)} <span className="text-ink-subtle">/</span>{" "}
+            <span className="font-mono text-[11px] tracking-[0.12em] text-paper/85">
+              {formatTimecode(currentTime)}{" "}
+              <span className="text-paper/65">/</span>{" "}
               {formatTimecode(duration)}
             </span>
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="hidden font-mono text-xs tracking-[0.16em] text-ink-muted uppercase sm:inline">
+            <span className="hidden font-mono text-[10px] tracking-[0.16em] text-paper/75 uppercase sm:inline">
               {title}
             </span>
             <button
               type="button"
               onClick={toggleFullscreen}
               aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-              className="inline-flex size-8 items-center justify-center rounded-xs border border-border bg-surface-1/80 text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+              className="inline-flex size-8 items-center justify-center rounded-xs border border-border bg-surface-1/85 text-foreground transition-colors hover:border-primary hover:text-signal-text cursor-pointer"
             >
               {isFullscreen ? (
                 <Minimize2 className="size-3.5" />

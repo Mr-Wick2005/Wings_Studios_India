@@ -1,3 +1,10 @@
-This Figma Make file includes components from [shadcn/ui](https://ui.shadcn.com/) used under [MIT license](https://github.com/shadcn-ui/ui/blob/main/LICENSE.md).
+# Wings Studios India — Open-Source & Media Attributions
 
-This Figma Make file includes photos from [Unsplash](https://unsplash.com) used under [license](https://unsplash.com/license).
+## Original Studio Media
+- All film stills, production photography, team portraits, showreel footage, and brand emblems in `public/assets/` are original or authorized studio assets belonging to Wings Studios India (Mumbai).
+
+## Open-Source UI, Typography & Libraries
+- UI primitives built with [shadcn/ui](https://ui.shadcn.com/) and [Radix UI](https://www.radix-ui.com/) (MIT License).
+- Icons provided by [Lucide](https://lucide.dev/) (ISC License).
+- Self-hosted typefaces via [Fontsource](https://fontsource.org/): Anton, DM Sans, and JetBrains Mono (SIL Open Font License 1.1).
+- Smooth scrolling via [Lenis](https://lenis.darkroom.engineering/) (MIT License), UI transitions via [Motion](https://motion.dev/) (MIT License), and scroll choreography via [GSAP](https://gsap.com/) (Standard License).

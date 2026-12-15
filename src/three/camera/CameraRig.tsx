@@ -15,26 +15,24 @@ interface CameraKey {
 const KEYS: CameraKey[] = [
   // Beat 1 · Dramatic Three-Quarter Hero View — framed cleanly on the right half
   // so the left-aligned editorial headline never competes with the lens barrel.
-  { p: 0.04, position: [2.68, 0.34, 4.18], lookAt: [-0.82, 0.12, 0.22], fov: 40 },
+  { p: 0.04, position: [2.68, 0.34, 4.18], lookAt: [-1.42, 0.12, 0.22], fov: 34 },
 
   // Beat 2 · Operator Profile & Mechanical Focus-Pull Reveal — showcases side OLED EVF,
   // 12G-SDI BNC ports, top rotary dials, 0.8-MOD gear rotation & 11-blade iris.
-  { p: 0.38, position: [-1.85, 0.42, 3.45], lookAt: [-0.72, 0.14, 0.28], fov: 39 },
+  { p: 0.38, position: [-1.85, 0.42, 3.45], lookAt: [-1.05, 0.14, 0.28], fov: 34 },
 
   // Beat 3 · Low Heroic Anamorphic Front Objective — low-angle perspective across
   // the Ø114mm front hood, multi-coated curved glass reflection & aperture blades.
-  { p: 0.70, position: [1.45, -0.24, 3.22], lookAt: [-0.72, 0.08, 0.78], fov: 39 },
+  { p: 0.70, position: [1.45, -0.24, 3.22], lookAt: [-1.18, 0.08, 0.78], fov: 33 },
 
   // Beat 4 · Director's Overhead Crane Transition — rises over the top handle &
   // angled 5" monitor as the stage transitions naturally into Section 02.
-  { p: 0.96, position: [1.75, 1.38, 3.18], lookAt: [-0.68, 0.16, 0.22], fov: 40 },
+  { p: 0.96, position: [1.75, 1.38, 3.18], lookAt: [-1.12, 0.16, 0.22], fov: 35 },
 ];
 
 const PARALLAX_X = 0.16;
 const PARALLAX_Y = 0.10;
-// Deliberately weighted like a fluid cinema head: scroll sets the destination,
-// while the camera eases into it instead of snapping through the four beats.
-const PROGRESS_LAMBDA = 2.15;
+const PROGRESS_LAMBDA = 5.5;
 const POINTER_LAMBDA = 4.2;
 
 function progressToCurveT(progress: number): number {

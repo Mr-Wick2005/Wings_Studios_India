@@ -37,7 +37,7 @@ export function CapabilitiesSection({
 
   return (
     <Section spacing="lg" tone="elevated" divider="bottom">
-      <Container className="flex flex-col gap-10 lg:gap-14">
+      <Container className="flex flex-col gap-14 lg:gap-20">
         {/* Editorial Section Header */}
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="flex flex-col gap-3 max-w-2xl">
@@ -58,7 +58,7 @@ export function CapabilitiesSection({
         </div>
 
         {/* Asymmetric Split-Screen Composition */}
-        <div className="layout-grid lg:items-start">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
           {/* Left Interactive Typographic Chapters */}
           <div className="lg:col-span-7 divide-y divide-border border-y border-border">
             {ordered.map((service) => {

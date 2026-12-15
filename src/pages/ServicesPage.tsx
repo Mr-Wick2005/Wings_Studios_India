@@ -1,228 +1,247 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
 
-import { getServices } from "@/lib/content";
-import type { Service } from "@/types/content";
+import { useLenis } from "@/hooks/useLenis";
+import { ensureGsapRegistered } from "@/lib/motion/gsap";
+import { useMotionPreferences } from "@/lib/motion/use-motion-preferences";
+import { useRouteTransition } from "@/components/motion/RouteTransitionContext";
 import { useSiteContext } from "@/components/layout/PublicLayout";
-import { EnquiryCtaSection } from "@/components/blocks/EnquiryCtaSection";
-import {
-  Button,
-  Container,
-  Section,
-  Skeleton,
-  SmartImage,
-} from "@/components/ui";
+import { CinemaButton, PageHead, SectionLabel } from "@/components/cinema";
+import { SmartImage } from "@/components/ui/smart-image";
+import { ProjectorCtaSection } from "@/sections";
 import { cn } from "@/lib/utils";
 
+/**
+ * Services Page (Transparent Frosted Glass Slides) — 100% live from /admin/services
+ */
 export default function ServicesPage() {
-  const { settings, content } = useSiteContext();
-  const [services, setServices] = useState<Service[] | null>(null);
+  const { cms } = useSiteContext();
+  const { services, settings, content } = cms;
+  const { scrollTo } = useLenis();
+  const { reducedMotion } = useMotionPreferences();
+  const { isTransitioning, transitionEpoch } = useRouteTransition();
+  const [activeSlug, setActiveSlug] = useState(services[0]?.slug ?? "");
+  const stackRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    document.title = `Capabilities — ${settings.studioName}`;
+    document.title = `Services — ${settings.studioName}`;
   }, [settings.studioName]);
 
   useEffect(() => {
-    let active = true;
-    getServices().then((rows) => {
-      if (active) setServices(rows);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+    const elements = services
+      .map((s) => document.getElementById(s.slug))
+      .filter((el): el is HTMLElement => Boolean(el));
 
-  const editorialImageFor = (index: number, fallback: string) =>
-    [
-      "/assets/generated/previs-desk.png",
-      "/assets/generated/soundstage-wide.png",
-      "/assets/generated/post-suite.png",
-      "/assets/ai-film.png",
-    ][index] || fallback;
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveSlug(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-25% 0px -45% 0px", threshold: [0.1, 0.4, 0.7] },
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [services]);
+
+  useEffect(() => {
+    const stack = stackRef.current;
+    if (!stack || reducedMotion || isTransitioning) return;
+
+    const { gsap } = ensureGsapRegistered();
+    const ctx = gsap.context(() => {
+      const frames = stack.querySelectorAll<HTMLElement>("[data-service-clip]");
+      frames.forEach((frame) => {
+        gsap.fromTo(
+          frame,
+          { clipPath: "inset(100% 0% 0% 0%)" },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            duration: 1.05,
+            ease: "expo.out",
+            scrollTrigger: {
+              trigger: frame,
+              start: "top 82%",
+              once: true,
+            },
+          },
+        );
+      });
+    }, stack);
+
+    return () => ctx.revert();
+  }, [reducedMotion, isTransitioning, transitionEpoch, services.length]);
 
   return (
     <>
-      {/* Editorial Header */}
-      <Section spacing="md" tone="obsidian" divider="bottom" grain>
-        <Container className="flex flex-col gap-10">
-          <div className="flex flex-col gap-4 max-w-3xl">
-            <span className="font-mono text-xs tracking-[0.18em] text-primary uppercase">
-              {content["services.eyebrow"] || "Our Capabilities"} // Mumbai
-            </span>
-            <h1 className="font-display text-editorial-hero font-semibold text-foreground">
-              {content["services.headline"] || "End-to-End Film Production"}
-            </h1>
-            <p className="max-w-[60ch] font-sans text-base sm:text-lg leading-relaxed text-ink-secondary">
-              {content["services.subcopy"] ||
-                "From concept treatments and AI previsualization to principal photography, VFX compositing, colour grading, and final master delivery."}
-            </p>
-          </div>
+      <PageHead
+        numeral="02"
+        frameCaption="FRAME 02 · UNITS"
+        breadcrumb="SERVICES"
+        hudLabel="SERVICES"
+        headlinePrefix="SIX WAYS WE "
+        headlineAccent="ROLL"
+        intro={
+          content["services.subcopy"] ||
+          "From script breakdowns and AI storyboarding to multi-camera principal photography, VFX compositing, DI colour grading, and broadcast/OTT mastering out of Mumbai."
+        }
+        stats={[
+          {
+            label: "PRODUCTION UNITS",
+            value: String(services.length).padStart(2, "0"),
+          },
+          { label: "MUMBAI CORRIDOR", value: "ANDHERI" },
+          { label: "MASTER QC", value: "4K UHD" },
+        ]}
+        offsetSeconds={4820}
+      />
 
-          {services && services.length > 0 && (
-            <nav
-              aria-label="Service units"
-              className="flex flex-wrap items-center gap-3 border-t border-border pt-6"
-            >
-              {services.map((srv) => (
-                <a
-                  key={srv.id}
-                  href={`#${srv.slug}`}
-                  className="inline-flex items-center gap-2.5 border border-border bg-surface-1 px-4 py-2 font-mono text-xs tracking-[0.14em] text-ink-secondary uppercase transition-colors hover:border-primary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span className="text-primary">{srv.number}</span>
-                  <span>{srv.title}</span>
-                </a>
-              ))}
-            </nav>
-          )}
-        </Container>
-      </Section>
+      <section className="surface-paper py-16 sm:py-24 lg:py-28">
+        <div className="mx-auto grid w-full max-w-[90rem] gap-12 px-5 sm:px-10 lg:grid-cols-12 lg:px-14">
+          <aside className="lg:col-span-4">
+            <div className="glass-panel lg:sticky lg:top-28 flex flex-col gap-6 rounded-[6px] p-6">
+              <SectionLabel label="PRODUCTION UNITS" tone="ink" />
 
-      {/* Editorial Capability Chapters */}
-      {!services ? (
-        <Section spacing="md">
-          <Container className="flex flex-col gap-10">
-            <Skeleton className="h-80 w-full" />
-            <Skeleton className="h-80 w-full" />
-          </Container>
-        </Section>
-      ) : (
-        services.length > 0 && (
-          <Section spacing="lg" tone="obsidian" divider="bottom">
-            <Container className="divide-y divide-border">
-              {services.map((service, index) => {
-                const isReversed = index % 2 === 1;
-                return (
-                  <article
-                    key={service.id}
-                    id={service.slug}
-                    className={cn(
-                      "layout-grid scroll-mt-28 lg:items-center",
-                      index === 0 ? "pb-12 lg:pb-16" : "py-12 lg:py-16",
-                    )}
-                  >
-                    <div
+              <nav
+                aria-label="Services index"
+                className="flex flex-col border-l border-white/20"
+              >
+                {services.map((srv) => {
+                  const isActive = activeSlug === srv.slug;
+                  return (
+                    <button
+                      key={srv.id}
+                      type="button"
+                      aria-current={isActive ? "location" : undefined}
+                      onClick={() => {
+                        setActiveSlug(srv.slug);
+                        scrollTo(`#${srv.slug}`, {
+                          duration: 1.0,
+                          offset: -104,
+                        });
+                      }}
                       className={cn(
-                        "lg:col-span-6 overflow-hidden border border-border bg-surface-1",
-                        isReversed && "lg:order-2",
+                        "relative flex items-center gap-3 rounded-[2px] py-3 pl-5 text-left font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer",
+                        isActive
+                          ? "text-paper font-semibold"
+                          : "text-paper/75 hover:text-paper",
                       )}
                     >
-                      <SmartImage
-                        src={editorialImageFor(index, service.coverImage)}
-                        alt={service.title}
-                        aspectRatio={index === 1 ? "3/2" : "4/3"}
-                        priority={index === 0}
-                        className="transition-transform duration-editorial ease-cinematic hover:scale-[1.02]"
-                      />
-                    </div>
-
-                    <div
-                      className={cn(
-                        "lg:col-span-6 flex flex-col items-start gap-6 border-l-2 border-primary pl-6",
-                        isReversed ? "lg:order-1 lg:pr-10" : "lg:pl-10",
+                      {isActive && (
+                        <motion.span
+                          layoutId="service-index-marker"
+                          transition={{
+                            type: "spring",
+                            stiffness: 420,
+                            damping: 32,
+                          }}
+                          aria-hidden="true"
+                          className="absolute left-[-1.5px] top-1.5 bottom-1.5 w-[3px] bg-signal"
+                        />
                       )}
-                    >
-                      <span className="font-mono text-xs tracking-[0.18em] text-primary uppercase">
-                        UNIT {service.number} // WINGS STUDIOS
+                      <span
+                        className={cn(
+                          "tabular-nums",
+                          isActive ? "text-signal-text" : "text-paper/70",
+                        )}
+                      >
+                        {srv.scene}
                       </span>
-
-                      <h2 className="font-display text-editorial-chapter font-semibold text-foreground">
-                        {service.title}
-                      </h2>
-
-                      <p className="max-w-[56ch] font-sans text-base sm:text-lg leading-relaxed text-ink-secondary">
-                        {service.description}
-                      </p>
-
-                      {service.deliverables.length > 0 && (
-                        <ul className="grid w-full gap-3 border-t border-border pt-5 sm:grid-cols-2">
-                          {service.deliverables.map((item) => (
-                            <li
-                              key={item}
-                              className="flex items-center gap-2.5 font-sans text-sm text-foreground/90"
-                            >
-                              <span
-                                aria-hidden="true"
-                                className="size-1.5 shrink-0 rounded-full bg-primary"
-                              />
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-
-                      <div className="pt-2">
-                        <Button variant="outline" asChild>
-                          <Link
-                            to={`/contact?service=${encodeURIComponent(service.title)}`}
-                          >
-                            Commission {service.title}
-                            <ArrowRight />
-                          </Link>
-                        </Button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </Container>
-          </Section>
-        )
-      )}
-
-      {/* Hybrid AI-Assisted Filmmaking & Engagement Architecture */}
-      {content["services.ai.headline"] && (
-        <Section spacing="lg" tone="elevated" divider="bottom">
-          <Container className="layout-grid lg:items-start">
-            <div className="lg:col-span-7 flex flex-col gap-5">
-              <span className="font-mono text-xs tracking-[0.18em] text-cinema-blue-light uppercase">
-                {content["services.ai.eyebrow"] || "Hybrid Filmmaking"}
-              </span>
-              <h2 className="font-display text-editorial-statement font-semibold text-foreground text-balance">
-                {content["services.ai.headline"]}
-              </h2>
-              <p className="max-w-[58ch] font-sans text-base sm:text-lg leading-relaxed text-ink-secondary">
-                {content["services.ai.body"]}
-              </p>
+                      <span>{srv.title}</span>
+                    </button>
+                  );
+                })}
+              </nav>
             </div>
+          </aside>
 
-            <div className="lg:col-span-5 border-t border-border pt-6 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-              <span className="font-mono text-xs tracking-[0.18em] text-primary uppercase block mb-5">
-                Engagement Models
-              </span>
-              <div className="divide-y divide-border-subtle">
-                <div className="pb-4">
-                  <strong className="font-display text-lg font-medium text-foreground block">
-                    01 · Turnkey Film &amp; Series Production
-                  </strong>
-                  <span className="font-sans text-sm text-ink-secondary">
-                    Script development through final graded broadcast/OTT master.
-                  </span>
+          <div ref={stackRef} className="lg:col-span-8 flex flex-col gap-10">
+            {services.map((srv) => (
+              <article
+                key={srv.id}
+                id={srv.slug}
+                className="glass-panel scroll-mt-28 flex flex-col gap-7 rounded-[6px] p-6 sm:p-8"
+              >
+                <div className="flex flex-col gap-2">
+                  <div
+                    data-service-clip=""
+                    className="overflow-hidden rounded-[4px] border border-white/18 bg-black/40"
+                  >
+                    <SmartImage
+                      src={srv.coverImage}
+                      alt={srv.title}
+                      aspectRatio="16/9"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-paper/75">
+                    <span>
+                      {srv.scene} — {srv.category}
+                    </span>
+                    <span>WINGS STUDIOS · MUMBAI</span>
+                  </div>
                 </div>
-                <div className="py-4">
-                  <strong className="font-display text-lg font-medium text-foreground block">
-                    02 · Mumbai Line Production &amp; Floor Partner
-                  </strong>
-                  <span className="font-sans text-sm text-ink-secondary">
-                    Crew, cinema camera packages, lighting grip, and local execution.
-                  </span>
-                </div>
-                <div className="pt-4">
-                  <strong className="font-display text-lg font-medium text-foreground block">
-                    03 · Dedicated Post, VFX &amp; AI Previs Unit
-                  </strong>
-                  <span className="font-sans text-sm text-ink-secondary">
-                    Editorial, compositing, colour finishing, or pre-shoot animatics.
-                  </span>
-                </div>
-              </div>
-            </div>
-          </Container>
-        </Section>
-      )}
 
-      <EnquiryCtaSection content={content} settings={settings} />
+                <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl leading-[0.92] text-paper text-glass-shadow">
+                  {srv.title}
+                </h2>
+
+                <p className="type-body max-w-[58ch] text-paper/85">
+                  {srv.description}
+                </p>
+
+                <div className="grid max-w-md grid-cols-2 gap-6 border-y border-white/16 py-4 font-mono text-[11px] uppercase tracking-[0.12em]">
+                  <div>
+                    <span className="block text-paper/75 text-[10px]">
+                      STARTING SCOPE
+                    </span>
+                    <span className="mt-0.5 block text-signal-text font-semibold">
+                      {srv.fromBudget}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-paper/75 text-[10px]">
+                      TYPICAL TURNAROUND
+                    </span>
+                    <span className="mt-0.5 block text-paper font-semibold">
+                      {srv.turnaround}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {srv.deliverables.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-[2px] border border-white/22 bg-white/[0.07] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.11em] text-paper/90"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="pt-2">
+                  <CinemaButton
+                    to={`/contact?service=${encodeURIComponent(srv.title)}`}
+                    variant="ghost-dark"
+                    size="md"
+                    icon="play"
+                  >
+                    COMMISSION {srv.title}
+                  </CinemaButton>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <ProjectorCtaSection />
     </>
   );
 }

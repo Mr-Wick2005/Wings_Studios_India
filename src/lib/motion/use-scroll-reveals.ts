@@ -11,8 +11,7 @@ import { REDUCED_MOTION_QUERY } from "./use-motion-preferences";
      upward settle (`y: 16 -> 0`) as they enter the viewport.
    ========================================================================== */
 
-const REVEAL_SELECTOR =
-  '[data-reveal], main section:not(:first-child) h2, main section article, main section [data-slot="smart-image"]';
+const REVEAL_SELECTOR = "[data-reveal], section h2, section article";
 
 export function useScrollReveals(scopeRef: RefObject<HTMLElement>): void {
   useEffect(() => {
@@ -29,61 +28,30 @@ export function useScrollReveals(scopeRef: RefObject<HTMLElement>): void {
         const seen = new WeakSet<Element>();
         const observer = new IntersectionObserver(
           (entries) => {
+            const entering: HTMLElement[] = [];
             for (const entry of entries) {
               if (entry.isIntersecting && entry.target instanceof HTMLElement) {
                 observer.unobserve(entry.target);
-                const element = entry.target;
-                const reveal = element.dataset.reveal;
-                const isMedia = element.dataset.slot === "smart-image";
-                const isArticle = element.tagName === "ARTICLE";
-                const articleIndex = isArticle
-                  ? Array.from(scope.querySelectorAll("article")).indexOf(element)
-                  : 0;
-
-                if (isMedia || reveal === "media") {
-                  gsap.fromTo(
-                    element,
-                    { clipPath: "inset(0 0 100% 0)", scale: 1.035 },
-                    {
-                      clipPath: "inset(0 0 0% 0)",
-                      scale: 1,
-                      duration: 1.05,
-                      ease: "power4.out",
-                      overwrite: true,
-                      clearProps: "clipPath,transform",
-                    },
-                  );
-                  continue;
-                }
-
-                const explicitX =
-                  reveal === "slide-left"
-                    ? -64
-                    : reveal === "slide-right"
-                      ? 64
-                      : isArticle
-                        ? articleIndex % 2 === 0
-                          ? -36
-                          : 36
-                        : 0;
-
-                gsap.fromTo(
-                  element,
-                  { x: explicitX, y: explicitX ? 0 : 30, opacity: 0 },
-                  {
-                    x: 0,
-                    y: 0,
-                    opacity: 1,
-                    duration: explicitX ? 0.95 : 0.8,
-                    ease: "power4.out",
-                    overwrite: true,
-                    clearProps: "opacity,transform",
-                  },
-                );
+                entering.push(entry.target);
               }
             }
+            if (entering.length > 0) {
+              gsap.fromTo(
+                entering,
+                { y: 16, opacity: 0.35 },
+                {
+                  y: 0,
+                  opacity: 1,
+                  duration: 0.52,
+                  ease: "power3.out",
+                  stagger: 0.045,
+                  overwrite: true,
+                  clearProps: "opacity,transform",
+                },
+              );
+            }
           },
-          { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+          { rootMargin: "0px 0px -4% 0px", threshold: 0.04 },
         );
 
         const scan = () => {

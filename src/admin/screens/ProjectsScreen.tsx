@@ -11,6 +11,7 @@ import {
 import { formatZodErrors, projectSchema, slugify } from "../lib/schemas";
 import { ConfirmDeleteModal } from "../components/ConfirmDeleteModal";
 import { ImageUploadField } from "../components/ImageUploadField";
+import { MediaUploadField } from "../components/MediaUploadField";
 import { SortableList } from "../components/SortableList";
 import type { ContentStatus } from "@/types/content";
 import {
@@ -762,22 +763,18 @@ export default function ProjectsScreen() {
                 />
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-foreground">
-                  Master Video Link (MP4 / Stream URL)
-                </label>
-                <Input
-                  value={form.video_url}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, video_url: e.target.value }))
-                  }
-                  placeholder="https://... or /assets/background_video.mp4"
-                  aria-invalid={Boolean(errors.video_url)}
-                />
-                {errors.video_url && (
-                  <p className="text-xs text-destructive">{errors.video_url}</p>
-                )}
-              </div>
+              <MediaUploadField
+                label="Master Project Video (MP4 / WebM / Stream URL)"
+                folder="projects/videos"
+                accept="video"
+                url={form.video_url}
+                posterUrl={form.cover_image_url}
+                onUrlChange={(video_url) =>
+                  setForm((prev) => ({ ...prev, video_url }))
+                }
+                error={errors.video_url}
+                helperText="Upload MP4/WebM/MOV (max 50 MB) or enter a video URL."
+              />
 
               {/* Case Study Narrative */}
               <div className="grid md:grid-cols-2 gap-4">
@@ -1093,24 +1090,24 @@ export default function ProjectsScreen() {
                         altError={errors[`gallery.${idx}.alt_text`]}
                       />
                     ) : (
-                      <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-medium text-foreground">
-                          Video Clip URL
-                        </label>
-                        <Input
-                          inputSize="sm"
-                          value={slide.url}
-                          onChange={(e) =>
-                            setForm((prev) => ({
-                              ...prev,
-                              gallery: prev.gallery.map((g, i) =>
-                                i === idx ? { ...g, url: e.target.value } : g,
-                              ),
-                            }))
-                          }
-                          placeholder="https://... or /assets/..."
-                        />
-                      </div>
+                      <MediaUploadField
+                        label={`Gallery Video #${idx + 1}`}
+                        folder="projects/gallery"
+                        accept="video"
+                        aspectRatio={slide.aspect_ratio}
+                        url={slide.url}
+                        posterUrl={slide.poster_url || form.cover_image_url}
+                        onUrlChange={(url) =>
+                          setForm((prev) => ({
+                            ...prev,
+                            gallery: prev.gallery.map((g, i) =>
+                              i === idx ? { ...g, url } : g,
+                            ),
+                          }))
+                        }
+                        error={errors[`gallery.${idx}.url`]}
+                        helperText="Upload a gallery clip (MP4/WebM, max 50 MB) or paste a stream URL."
+                      />
                     )}
 
                     <div className="flex flex-col gap-1">

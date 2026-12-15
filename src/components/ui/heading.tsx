@@ -8,10 +8,12 @@ const headingVariants = cva(
   {
     variants: {
       size: {
-        "display-xl": "text-editorial-hero font-semibold",
-        "display-lg": "text-editorial-statement font-semibold",
-        h1: "text-editorial-poster font-semibold",
-        h2: "text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight",
+        "display-xl":
+          "text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold leading-[1.03]",
+        "display-lg":
+          "text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.06]",
+        h1: "text-3xl sm:text-4xl lg:text-5xl font-semibold leading-[1.1]",
+        h2: "text-2xl sm:text-3xl lg:text-4xl font-medium leading-[1.15]",
         h3: "text-xl sm:text-2xl font-medium leading-[1.22]",
         h4: "text-lg sm:text-xl font-medium leading-[1.3]",
       },
