@@ -1,31 +1,70 @@
 /* ==========================================================================
-   Lazy GSAP loader — single shared promise so every consumer (hero scroll
-   choreography, scroll reveals) downloads GSAP + ScrollTrigger exactly once
-   and keeps it out of the main chunk.
+   GSAP & PLUGINS — SINGLE REGISTERED INSTANCE
+   Registers only the plugins actively used by Wings Studios India:
+   ScrollTrigger, SplitText, ScrambleTextPlugin, Draggable, and InertiaPlugin.
    ========================================================================== */
 
-import type { gsap as GsapInstance } from "gsap";
-import type { ScrollTrigger as ScrollTriggerClass } from "gsap/ScrollTrigger";
+import {
+  gsap,
+  ScrollTrigger,
+  SplitText,
+  ScrambleTextPlugin,
+  Draggable,
+  InertiaPlugin,
+} from "gsap/all";
+
+let registered = false;
+
+export function ensureGsapRegistered() {
+  if (!registered && typeof window !== "undefined") {
+    gsap.registerPlugin(
+      ScrollTrigger,
+      SplitText,
+      ScrambleTextPlugin,
+      Draggable,
+      InertiaPlugin,
+    );
+    gsap.defaults({
+      ease: "expo.out",
+    });
+    registered = true;
+  }
+  return {
+    gsap,
+    ScrollTrigger,
+    SplitText,
+    ScrambleTextPlugin,
+    Draggable,
+    InertiaPlugin,
+  };
+}
+
+/**
+ * Kills every active ScrollTrigger instance (reverting pin spacers cleanly)
+ * and clears cached scroll positions prior to a route transition.
+ */
+export function killAllScrollTriggers() {
+  if (typeof window === "undefined") return;
+  const { ScrollTrigger: ST } = ensureGsapRegistered();
+  ST.getAll().forEach((trigger) => trigger.kill(true));
+  ST.clearScrollMemory();
+}
 
 export interface GsapModules {
-  gsap: typeof GsapInstance;
-  ScrollTrigger: typeof ScrollTriggerClass;
+  gsap: typeof gsap;
+  ScrollTrigger: typeof ScrollTrigger;
 }
 
-let pending: Promise<GsapModules> | null = null;
-
-export function loadGsap(): Promise<GsapModules> {
-  if (!pending) {
-    pending = Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(
-      ([gsapModule, scrollTriggerModule]) => {
-        gsapModule.gsap.registerPlugin(scrollTriggerModule.ScrollTrigger);
-        return { gsap: gsapModule.gsap, ScrollTrigger: scrollTriggerModule.ScrollTrigger };
-      },
-    );
-    // Allow a retry on the next call if the chunk failed to load (e.g. offline).
-    pending.catch(() => {
-      pending = null;
-    });
-  }
-  return pending;
+export async function loadGsap(): Promise<GsapModules> {
+  const mods = ensureGsapRegistered();
+  return { gsap: mods.gsap, ScrollTrigger: mods.ScrollTrigger };
 }
+
+export {
+  gsap,
+  ScrollTrigger,
+  SplitText,
+  ScrambleTextPlugin,
+  Draggable,
+  InertiaPlugin,
+};

@@ -1,353 +1,307 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertCircle, ArrowUpRight, Film, RotateCcw } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 
-import { getCategories, getProjects } from "@/lib/content";
-import type { Category, Project } from "@/types/content";
+import { resolveVideoPosterUrl } from "@/lib/assets/manifest";
+import { useMotionPreferences } from "@/lib/motion/use-motion-preferences";
 import { useSiteContext } from "@/components/layout/PublicLayout";
-import { EnquiryCtaSection } from "@/components/blocks/EnquiryCtaSection";
-import { ProjectCard } from "@/components/blocks/ProjectCard";
 import {
-  Button,
-  Container,
-  Section,
-  Skeleton,
-  SmartImage,
-} from "@/components/ui";
+  CinemaButton,
+  PageHead,
+  SectionLabel,
+} from "@/components/cinema";
+import { SmartImage } from "@/components/ui/smart-image";
+import { ProjectorCtaSection } from "@/sections";
 import { cn } from "@/lib/utils";
 
-type FetchState = "loading" | "ready" | "error";
-
+/**
+ * Work Index Page (Transparent Frosted Glass Slides) — 100% live from /admin/projects & /admin/categories
+ */
 export default function WorkPage() {
-  const { settings, content } = useSiteContext();
+  const { cms } = useSiteContext();
+  const { films, categories, settings, content } = cms;
+  const { reducedMotion } = useMotionPreferences();
   const [searchParams, setSearchParams] = useSearchParams();
-
   const activeCategory = searchParams.get("category") || "all";
-  const simulateError = searchParams.get("simulateError") === "1";
 
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [status, setStatus] = useState<FetchState>("loading");
-  const [errorMessage, setErrorMessage] = useState("");
+  const filteredFilms = useMemo(() => {
+    if (activeCategory === "all") return films;
+    return films.filter((f) => f.categorySlug === activeCategory);
+  }, [activeCategory, films]);
+
+  const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
+  const [previewSlug, setPreviewSlug] = useState<string>(
+    filteredFilms[0]?.slug ?? films[0]?.slug ?? "",
+  );
 
   useEffect(() => {
     document.title = `Selected Work — ${settings.studioName}`;
   }, [settings.studioName]);
 
   useEffect(() => {
-    let active = true;
-    Promise.resolve(getCategories()).then((cats) => {
-      if (active) {
-        setCategories(cats);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const loadProjects = useCallback(
-    async (categorySlug: string, forceError: boolean) => {
-      setStatus("loading");
-      setErrorMessage("");
-      try {
-        const rows = await getProjects({
-          categorySlug,
-          simulateError: forceError,
-        });
-        setProjects(rows);
-        setStatus("ready");
-      } catch (err) {
-        setErrorMessage(
-          err instanceof Error
-            ? err.message
-            : "Could not load the portfolio catalogue.",
-        );
-        setStatus("error");
-      }
-    },
-    [],
-  );
-
-  useEffect(() => {
-    void loadProjects(activeCategory, simulateError);
-  }, [activeCategory, simulateError, loadProjects]);
-
-  const handleSelectCategory = (slug: string) => {
-    const next = new URLSearchParams(searchParams);
-    next.delete("simulateError");
-    if (slug === "all") {
-      next.delete("category");
-    } else {
-      next.set("category", slug);
+    if (
+      filteredFilms.length > 0 &&
+      !filteredFilms.some((f) => f.slug === previewSlug)
+    ) {
+      setPreviewSlug(filteredFilms[0].slug);
     }
-    setSearchParams(next);
-  };
+  }, [filteredFilms, previewSlug]);
 
-  const handleRetry = () => {
+  const activePreview =
+    filteredFilms.find((f) => f.slug === previewSlug) ??
+    filteredFilms[0] ??
+    films[0];
+
+  const selectCategory = (slug: string) => {
     const next = new URLSearchParams(searchParams);
-    next.delete("simulateError");
+    if (slug === "all") next.delete("category");
+    else next.set("category", slug);
     setSearchParams(next);
-    void loadProjects(activeCategory, false);
   };
-
-  const activeCategoryLabel =
-    activeCategory === "all"
-      ? "All Productions"
-      : categories.find((c) => c.slug === activeCategory)?.label ||
-        activeCategory;
-
-  const rawSubcopy = content["work.subcopy"] || "";
-  const cleanSubcopy =
-    rawSubcopy.includes("sample production notes") || !rawSubcopy
-      ? "Original episodic series, commercial brand films, and visual-effects-driven productions crafted by Wings Studios India."
-      : rawSubcopy;
-
-  const verticalFeature = projects.find(
-    (p) => p.slug === "lankasur" || p.aspectRatio === "4/5",
-  );
-  const widescreenSlates = verticalFeature
-    ? projects.filter((p) => p.id !== verticalFeature.id)
-    : projects;
 
   return (
     <>
-      {/* Editorial Portfolio Header */}
-      <Section spacing="md" tone="obsidian" divider="bottom" grain>
-        <Container className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex flex-col gap-4 max-w-3xl">
-            <span className="font-mono text-xs tracking-[0.18em] text-primary uppercase">
-              Portfolio Index // Mumbai
-            </span>
-            <h1 className="font-display text-editorial-hero font-semibold text-foreground">
-              {content["work.headline"] || "Selected Work"}
-            </h1>
-            <p className="max-w-[58ch] font-sans text-base sm:text-lg leading-relaxed text-ink-secondary">
-              {cleanSubcopy}
-            </p>
-          </div>
+      <PageHead
+        numeral="01"
+        frameCaption="FRAME 01 · ARCHIVE"
+        breadcrumb="WORK"
+        hudLabel="WORK"
+        headlinePrefix="FILMS WE "
+        headlineAccent="MADE"
+        intro={
+          content["work.subcopy"] ||
+          "Original episodic drama, macro tabletop commercials, hardware product films, and AI previsualization studies crafted out of Andheri East, Mumbai."
+        }
+        stats={[
+          {
+            label: "FILMS & SLATES",
+            value: String(films.length).padStart(2, "0"),
+          },
+          { label: "STUDIO UNITS", value: "04" },
+          { label: "INDUSTRY TENURE", value: "15+ YRS" },
+        ]}
+        offsetSeconds={7956}
+      />
 
-          <div className="grid shrink-0 grid-cols-2 gap-px border border-border bg-border font-mono text-xs tracking-[0.14em] uppercase">
-            <span className="bg-surface-1 px-4 py-3 text-primary">Archive / 06</span>
-            <span className="bg-surface-1 px-4 py-3 text-ink-muted">Mumbai / India</span>
-          </div>
-        </Container>
-      </Section>
+      <section
+        aria-label="Selected Film Catalogue"
+        className="surface-ink relative py-16 sm:py-24"
+      >
+        <div className="mx-auto flex w-full max-w-[90rem] flex-col gap-12 px-5 sm:px-10 lg:px-14">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/16 pb-6">
+            <SectionLabel label="FILTER SLATE" tone="ink" />
 
-      {/* Filter Bar + Art-Directed Campaign Exhibition */}
-      <Section spacing="lg" tone="obsidian">
-        <Container className="flex flex-col gap-12 lg:gap-16">
-          {categories.length > 0 && (
             <div
               role="toolbar"
-              aria-label="Filter projects by category"
-              className="flex flex-wrap items-center gap-2 border-b border-border pb-6"
+              aria-label="Filter films by category"
+              className="flex flex-wrap gap-2"
             >
               {[
-                { id: "all", slug: "all", label: "All Slates" },
-                ...categories,
-              ].map((cat) => {
-                const selected = activeCategory === cat.slug;
+                { slug: "all", label: "ALL", count: films.length },
+                ...categories.map((cat) => ({
+                  slug: cat.slug,
+                  label: cat.label.toUpperCase(),
+                  count: films.filter((f) => f.categorySlug === cat.slug)
+                    .length,
+                })),
+              ].map((tab) => {
+                const selected = activeCategory === tab.slug;
                 return (
-                  <Button
-                    key={cat.id}
+                  <button
+                    key={tab.slug}
                     type="button"
-                    size="sm"
-                    variant={selected ? "outline" : "secondary"}
                     aria-pressed={selected}
-                    onClick={() => handleSelectCategory(cat.slug)}
+                    onClick={() => selectCategory(tab.slug)}
                     className={cn(
-                      "font-mono text-xs tracking-[0.14em] uppercase",
+                      "rounded-[2px] border px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.12em] backdrop-blur-md transition-colors cursor-pointer",
                       selected
-                        ? "border border-primary bg-accent-muted text-foreground"
-                        : "border border-border bg-surface-1 text-ink-muted hover:border-foreground/30 hover:text-foreground",
+                        ? "border-signal bg-signal text-white"
+                        : "border-white/25 bg-white/[0.06] text-paper/85 hover:border-white/60 hover:text-paper",
                     )}
                   >
-                    {cat.label}
-                  </Button>
+                    {tab.label} {String(tab.count).padStart(2, "0")}
+                  </button>
                 );
               })}
             </div>
-          )}
+          </div>
 
-          {/* 1. LOADING STATE */}
-          {status === "loading" && (
-            <div
-              aria-live="polite"
-              aria-busy="true"
-              className="grid gap-12 md:grid-cols-12"
-            >
-              <div className="md:col-span-5 flex flex-col gap-4">
-                <Skeleton className="aspect-[4/5] w-full" />
-                <Skeleton className="h-7 w-2/3" />
-              </div>
-              <div className="md:col-span-7 flex flex-col gap-4">
-                <Skeleton className="aspect-video w-full" />
-                <Skeleton className="h-7 w-1/2" />
-              </div>
-            </div>
-          )}
-
-          {/* 2. ERROR STATE */}
-          {status === "error" && (
-            <div
-              role="alert"
-              className="mx-auto flex max-w-xl flex-col items-center gap-5 border border-border bg-surface-1 p-10 text-center"
-            >
-              <div className="flex size-12 items-center justify-center rounded-full border border-destructive/40 bg-destructive-muted text-destructive">
-                <AlertCircle className="size-6" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <h2 className="font-display text-2xl font-semibold text-foreground">
-                  Could Not Load Productions
-                </h2>
-                <p className="font-sans text-sm text-ink-secondary">
-                  {errorMessage}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <Button variant="primary" onClick={handleRetry}>
-                  <RotateCcw />
-                  Retry
-                </Button>
-                <Button variant="ghost" asChild>
-                  <Link to="/contact">Contact Production Desk</Link>
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* 3. EMPTY FILTER STATE */}
-          {status === "ready" && projects.length === 0 && (
-            <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-5 border border-border bg-surface-1 p-12 text-center">
-              <div className="flex size-12 items-center justify-center rounded-full border border-primary/40 bg-accent-muted text-primary">
-                <Film className="size-5" />
-              </div>
-              <div className="flex flex-col gap-2 max-w-md">
-                <h2 className="font-display text-2xl font-semibold text-foreground">
-                  No Released Slates in &ldquo;{activeCategoryLabel}&rdquo;
-                </h2>
-                <p className="font-sans text-sm leading-relaxed text-ink-secondary">
-                  Productions in this format are currently in active development
-                  or under client embargo. Browse all released slates or request
-                  a private screening link from our Mumbai producer desk.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <Button
-                  variant="primary"
-                  onClick={() => handleSelectCategory("all")}
+          {filteredFilms.length === 0 || !activePreview ? (
+            <div className="glass-panel flex flex-col items-center gap-5 rounded-[6px] p-12 text-center">
+              <p className="font-display text-3xl text-paper">
+                SLATE IN DEVELOPMENT.
+              </p>
+              <p className="type-body max-w-md text-paper/85">
+                Productions in this format are currently in active development
+                or under embargo. Browse all released slates or contact our
+                Mumbai desk for a private screener.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <CinemaButton
+                  variant="red"
+                  size="sm"
+                  onClick={() => selectCategory("all")}
                 >
-                  Show All Slates
-                </Button>
-                <Button variant="outline" asChild>
-                  <Link to={`/contact?type=${encodeURIComponent(activeCategoryLabel)}`}>
-                    Request Private Screening
-                  </Link>
-                </Button>
+                  SHOW ALL FILMS
+                </CinemaButton>
+                <CinemaButton to="/contact" variant="ghost-dark" size="sm">
+                  REQUEST PRIVATE SCREENER
+                </CinemaButton>
               </div>
             </div>
-          )}
+          ) : (
+            <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
+              <div
+                className="glass-panel lg:col-span-7 flex flex-col divide-y divide-white/14 rounded-[6px] px-5 sm:px-7"
+                onMouseLeave={() => setHoveredSlug(null)}
+                onBlur={(e) => {
+                  if (
+                    !e.currentTarget.contains(e.relatedTarget as Node | null)
+                  ) {
+                    setHoveredSlug(null);
+                  }
+                }}
+              >
+                {filteredFilms.map((film) => {
+                  const isHovered = hoveredSlug === film.slug;
+                  const isDimmed = hoveredSlug !== null && !isHovered;
+                  const isSelectedPreview = activePreview.slug === film.slug;
 
-          {/* 4. EDITORIAL EXHIBITION: Dedicated Flagship Row for Vertical Poster + Balanced Asymmetric Widescreen Catalogue */}
-          {status === "ready" && projects.length > 0 && (
-            <div className="flex flex-col gap-12 lg:gap-16">
-              {verticalFeature && (
-                <article className="layout-grid border-b border-border pb-12 lg:items-center">
+                  return (
+                    <Link
+                      key={film.id}
+                      to={`/work/${film.slug}`}
+                      onMouseEnter={() => {
+                        setHoveredSlug(film.slug);
+                        setPreviewSlug(film.slug);
+                      }}
+                      onFocus={() => {
+                        setHoveredSlug(film.slug);
+                        setPreviewSlug(film.slug);
+                      }}
+                      className={cn(
+                        "group flex flex-col sm:flex-row sm:items-baseline justify-between gap-3 rounded-[2px] px-1 py-6 sm:py-7 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                        isHovered && "translate-x-3 opacity-100",
+                        isDimmed && "opacity-60",
+                        !hoveredSlug &&
+                          (isSelectedPreview ? "opacity-100" : "opacity-85"),
+                      )}
+                    >
+                      <div className="flex items-baseline gap-4 sm:gap-6">
+                        <span
+                          className={cn(
+                            "font-mono text-xs tracking-[0.14em] tabular-nums transition-colors duration-200",
+                            isHovered || isSelectedPreview
+                              ? "text-signal-text"
+                              : "text-paper/75",
+                          )}
+                        >
+                          {film.indexLabel}
+                        </span>
+                        <h2 className="font-display text-4xl sm:text-5xl lg:text-[3.4rem] leading-[0.92] text-paper text-glass-shadow">
+                          {film.title.toUpperCase()}
+                        </h2>
+                      </div>
+
+                      <div className="flex flex-wrap sm:flex-col items-start sm:items-end gap-1 pl-8 sm:pl-0 font-mono text-[10px] uppercase tracking-[0.12em]">
+                        <span className="text-paper/85">{film.formatTag}</span>
+                        <span className="text-paper/75">
+                          {film.director} · {film.year}
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+
+              <aside className="lg:col-span-5 lg:sticky lg:top-28">
+                <div className="glass-panel overflow-hidden rounded-[6px]">
+                  <div className="flex items-center justify-between border-b border-white/14 px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em]">
+                    <span className="inline-flex items-center gap-2 text-paper/90">
+                      <span className="size-2 rounded-full bg-signal animate-rec-pulse" />
+                      NOW PREVIEWING
+                    </span>
+                    <span className="text-paper/80 tabular-nums">
+                      {activePreview.year}
+                    </span>
+                  </div>
+
                   <Link
-                    to={`/work/${verticalFeature.slug}`}
-                    data-cursor="project"
-                    data-cursor-label="Inspect"
-                    className="group lg:col-span-5 mx-auto w-full max-w-md lg:max-w-none outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    to={`/work/${activePreview.slug}`}
+                    data-cursor="play"
+                    data-cursor-label="OPEN"
+                    aria-label={`Open ${activePreview.title} case study`}
+                    className="relative block aspect-[16/10] w-full overflow-hidden bg-black/40"
                   >
-                    <div className="overflow-hidden border border-border bg-surface-1">
-                      <SmartImage
-                        src={verticalFeature.portraitImage || verticalFeature.coverImage}
-                        alt={`${verticalFeature.title} key poster`}
-                        aspectRatio="native"
-                        priority
-                        className="transition-transform duration-editorial ease-cinematic group-hover:scale-[1.025]"
-                      />
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={activePreview.slug}
+                        initial={{ opacity: 0, scale: 1.03 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{
+                          duration: 0.4,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        className="size-full"
+                      >
+                        {activePreview.videoUrl ? (
+                          <video
+                            src={activePreview.videoUrl}
+                            poster={resolveVideoPosterUrl(
+                              activePreview.coverImage,
+                            ) || undefined}
+                            autoPlay={!reducedMotion}
+                            muted
+                            loop
+                            playsInline
+                            preload="metadata"
+                            className="size-full object-cover"
+                          />
+                        ) : (
+                          <SmartImage
+                            src={activePreview.coverImage}
+                            alt={activePreview.title}
+                            aspectRatio="fill"
+                          />
+                        )}
+                      </motion.div>
+                    </AnimatePresence>
+
+                    <div className="pointer-events-none absolute bottom-3 left-3 rounded-[2px] bg-black/65 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-film-amber backdrop-blur-md">
+                      {activePreview.filmCode} • {activePreview.cameraSpec} •{" "}
+                      {activePreview.aspectLabel}
                     </div>
                   </Link>
 
-                  <div className="lg:col-span-7 flex flex-col gap-6 lg:pl-8">
-                    <div className="flex items-center gap-3 font-mono text-xs tracking-[0.16em] uppercase">
-                      <span className="text-primary">01 // {verticalFeature.categoryLabel}</span>
-                      <span className="text-ink-subtle">/</span>
-                      <span className="text-ink-muted">{verticalFeature.year}</span>
-                      {verticalFeature.duration && (
-                        <>
-                          <span className="text-ink-subtle">/</span>
-                          <span className="text-cinema-blue-light">{verticalFeature.duration}</span>
-                        </>
-                      )}
-                    </div>
-
-                    <Link
-                      to={`/work/${verticalFeature.slug}`}
-                      className="group flex flex-col gap-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.035em] text-foreground transition-colors group-hover:text-primary">
-                        {verticalFeature.title}
-                      </h2>
-                      <p className="max-w-[56ch] font-sans text-base sm:text-lg leading-relaxed text-ink-secondary">
-                        {verticalFeature.overview}
+                  <div className="flex flex-col gap-5 p-5 sm:p-6">
+                    <div className="flex flex-col gap-2">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-signal-text">
+                        {activePreview.categoryLabel} · {activePreview.client}
+                      </span>
+                      <p className="font-sans text-sm sm:text-[15px] leading-relaxed text-paper/85">
+                        {activePreview.synopsis}
                       </p>
-                    </Link>
-
-                    {verticalFeature.deliverables.length > 0 && (
-                      <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-border-subtle pt-4 font-mono text-xs text-ink-muted">
-                        {verticalFeature.deliverables.map((d) => (
-                          <span key={d}>{d}</span>
-                        ))}
-                      </div>
-                    )}
-
-                    <div>
-                      <Link
-                        to={`/work/${verticalFeature.slug}`}
-                        className="group inline-flex items-center gap-2 border-b border-primary pb-1 font-sans text-sm font-medium text-foreground transition-colors hover:text-primary"
-                      >
-                        <span>View Case Study</span>
-                        <ArrowUpRight className="size-4 text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </Link>
                     </div>
+
+                    <CinemaButton
+                      to={`/work/${activePreview.slug}`}
+                      variant="red"
+                      size="sm"
+                      icon="play"
+                      className="w-full justify-between"
+                    >
+                      OPEN CASE STUDY
+                    </CinemaButton>
                   </div>
-                </article>
-              )}
-
-              {widescreenSlates.length > 0 && (
-                <div className="grid gap-y-16 gap-x-10 md:grid-cols-12 md:items-start">
-                  {widescreenSlates.map((project, idx) => {
-                    const displayIdx = verticalFeature ? idx + 1 : idx;
-                    const isPanoramic = project.slug === "mussc";
-                    const colClass = isPanoramic
-                      ? "md:col-span-12"
-                      : idx % 2 === 0
-                        ? "md:col-span-7"
-                        : "md:col-span-5";
-
-                    return (
-                      <ProjectCard
-                        key={project.id}
-                        project={project}
-                        index={displayIdx}
-                        aspectRatio="16/9"
-                        priority={idx < 2}
-                        className={colClass}
-                      />
-                    );
-                  })}
                 </div>
-              )}
+              </aside>
             </div>
           )}
-        </Container>
-      </Section>
+        </div>
+      </section>
 
-      <EnquiryCtaSection content={content} settings={settings} />
-
+      <ProjectorCtaSection />
     </>
   );
 }

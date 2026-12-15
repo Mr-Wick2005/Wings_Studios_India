@@ -1,198 +1,317 @@
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUp, ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 
+import { STUDIO } from "@/content";
+import { useCityClock, useLenis } from "@/hooks";
+import { ensureGsapRegistered } from "@/lib/motion/gsap";
+import { useMotionPreferences } from "@/lib/motion/use-motion-preferences";
+import { useRouteTransition } from "@/components/motion/RouteTransitionContext";
+import { SmartImage } from "@/components/ui/smart-image";
 import type { SiteSettings } from "@/types/content";
-import { Button, Container, SmartImage } from "@/components/ui";
-
-const FOOTER_NAV = [
-  { label: "Home", to: "/" },
-  { label: "Selected Work", to: "/work" },
-  { label: "Capabilities", to: "/services" },
-  { label: "Our Process", to: "/process" },
-  { label: "Behind the Studio", to: "/about" },
-  { label: "Project Enquiry", to: "/contact" },
-] as const;
 
 interface SiteFooterProps {
   settings: SiteSettings;
 }
 
+/**
+ * End Credits Footer (Translucent Smoked Glass Slide):
+ * - Frosted glass surface over the global cinema background video
+ * - Single status row: ● THE END · LOCAL TIME · MUMBAI [LIVE IST] · [BACK TO TOP ▸]
+ * - Discreet single-admin login anchor tucked into the footer copyright line
+ */
 export function SiteFooter({ settings }: SiteFooterProps) {
-  const activeSocials = Object.entries(settings.socials).filter(
-    ([, url]) => typeof url === "string" && url.trim().length > 0,
-  ) as Array<[string, string]>;
+  const { scrollToTop } = useLenis();
+  const { reducedMotion } = useMotionPreferences();
+  const { isTransitioning, transitionEpoch } = useRouteTransition();
+  const mumbaiTime = useCityClock(STUDIO.timeZone);
+  const footerRef = useRef<HTMLElement | null>(null);
+  const wordmarkRef = useRef<HTMLDivElement | null>(null);
 
-  const backToTop = () => {
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
-  };
+  useEffect(() => {
+    const wordmark = wordmarkRef.current;
+    const footer = footerRef.current;
+    if (!wordmark || !footer || reducedMotion || isTransitioning) return;
+
+    const { gsap } = ensureGsapRegistered();
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        wordmark,
+        { yPercent: 40 },
+        {
+          yPercent: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: footer,
+            start: "top 95%",
+            end: "bottom bottom",
+            scrub: 0.6,
+          },
+        },
+      );
+    }, footer);
+
+    return () => ctx.revert();
+  }, [reducedMotion, isTransitioning, transitionEpoch]);
+
+  const studioName = (settings.studioName || STUDIO.studioName).toUpperCase();
+  const logoSrc = settings.logoUrl || "/assets/logowings.png";
+  const logoAlt =
+    settings.logoAlt || `${settings.studioName || STUDIO.studioName} logo`;
+  const tagline = settings.tagline || STUDIO.tagline;
+  const email = settings.email || STUDIO.email;
+  const phone = settings.phone || STUDIO.phone;
+  const phoneHref = settings.phoneHref || STUDIO.phoneHref;
+  const whatsappUrl = settings.whatsappUrl || STUDIO.whatsappUrl;
+  const addressLines =
+    settings.addressLines?.length > 0
+      ? settings.addressLines
+      : STUDIO.addressLines;
+  const mapsUrl = settings.googleMapsUrl || STUDIO.googleMapsUrl;
 
   return (
-    <footer className="border-t border-border bg-obsidian-deep text-foreground">
-      <Container className="py-16 lg:py-20">
-        <div className="grid gap-12 md:grid-cols-12">
-          {/* Brand Column */}
-          <div className="md:col-span-5 flex flex-col justify-between gap-6">
-            <div className="flex flex-col gap-5">
-              <Link
-                to="/"
-                className="inline-flex w-fit items-center gap-3.5 rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <SmartImage
-                  src={settings.logoUrl}
-                  alt={`${settings.studioName} emblem`}
-                  fit="contain"
-                  compactPlaceholder
-                  className="h-10 w-auto"
-                />
-                <span className="font-display text-base font-semibold tracking-[0.08em] uppercase">
-                  {settings.studioName}
-                </span>
-              </Link>
+    <footer
+      ref={footerRef}
+      className="surface-ink relative overflow-hidden border-t border-white/18 text-paper pt-16 sm:pt-20"
+    >
+      <div className="mx-auto w-full max-w-[90rem] px-5 sm:px-10 lg:px-14">
+        {/* Top columns */}
+        <div className="grid gap-12 pb-16 sm:grid-cols-2 lg:grid-cols-12">
+          {/* Studio emblem + descriptor + verified Mumbai address */}
+          <div className="lg:col-span-5 flex flex-col gap-5">
+            <Link
+              to="/"
+              aria-label={settings.studioName || STUDIO.studioName}
+              className="group inline-flex w-fit items-center gap-3.5 rounded-[2px]"
+            >
+              <SmartImage
+                src={logoSrc}
+                alt={logoAlt}
+                fit="contain"
+                compactPlaceholder
+                className="h-14 sm:h-16 w-auto drop-shadow-[0_4px_14px_rgba(0,0,0,0.6)] transition-transform duration-ui ease-cinematic group-hover:scale-[1.03]"
+              />
+            </Link>
 
-              <p className="max-w-sm font-sans text-sm leading-relaxed text-ink-secondary">
-                Mumbai film and digital production house uniting live-action
-                cinematography, editorial finishing, VFX compositing, and
-                AI-assisted previsualization.
-              </p>
+            <div className="inline-flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="inline-block size-2 rounded-full bg-signal"
+              />
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-paper/80">
+                {tagline}
+              </span>
             </div>
 
+            <address className="not-italic font-sans text-sm sm:text-base leading-relaxed text-paper/85 max-w-sm">
+              {addressLines.map((line) => (
+                <span key={line} className="block">
+                  {line}
+                </span>
+              ))}
+            </address>
 
+            <div className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-[0.12em]">
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-paper/85 underline underline-offset-4 transition-colors hover:text-signal-text"
+              >
+                GOOGLE MAPS ↗
+              </a>
+              <Link
+                to="/privacy"
+                className="text-paper/75 transition-colors hover:text-paper"
+              >
+                PRIVACY POLICY
+              </Link>
+            </div>
           </div>
 
-          {/* Navigation Index */}
-          <div className="md:col-span-3 flex flex-col gap-4">
-            <h2 className="font-mono text-xs tracking-[0.18em] text-ink-muted uppercase">
-              Index
-            </h2>
-            <ul className="grid grid-cols-2 sm:grid-cols-1 gap-2.5">
-              {FOOTER_NAV.map((item) => (
-                <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    className="font-sans text-sm text-ink-secondary transition-colors duration-micro hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
+          {/* PAGES column */}
+          <div className="lg:col-span-3 flex flex-col gap-4">
+            <span className="type-mono-label text-paper/75">PAGES</span>
+            <ul className="flex flex-col gap-2.5 font-sans text-base text-paper/90">
+              <li>
+                <Link
+                  to="/work"
+                  className="transition-colors hover:text-signal-text"
+                >
+                  Selected Work
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/services"
+                  className="transition-colors hover:text-signal-text"
+                >
+                  Services
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/directors"
+                  className="transition-colors hover:text-signal-text"
+                >
+                  Founder
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/about"
+                  className="transition-colors hover:text-signal-text"
+                >
+                  The Studio
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/journal"
+                  className="transition-colors hover:text-signal-text"
+                >
+                  Journal
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/process"
+                  className="transition-colors hover:text-signal-text"
+                >
+                  Production Pipeline
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/contact"
+                  className="transition-colors hover:text-signal-text"
+                >
+                  Start a Project
+                </Link>
+              </li>
             </ul>
           </div>
 
-          {/* Verified Mumbai Coordinates */}
-          <div className="md:col-span-4 flex flex-col gap-4">
-            <h2 className="font-mono text-xs tracking-[0.18em] text-ink-muted uppercase">
-              Production Office
-            </h2>
-
-            <div className="flex flex-col gap-3 font-sans text-sm text-ink-secondary">
-              {settings.email && (
+          {/* FOLLOW / DIRECT DESK column */}
+          <div className="lg:col-span-4 flex flex-col gap-4">
+            <span className="type-mono-label text-paper/75">
+              FOLLOW &amp; DESK
+            </span>
+            <ul className="flex flex-col gap-2.5 font-sans text-base text-paper/90">
+              <li>
                 <a
-                  href={`mailto:${settings.email}`}
-                  className="inline-flex w-fit items-center gap-2.5 text-foreground transition-colors hover:text-primary"
+                  href={`mailto:${email}`}
+                  className="transition-colors hover:text-signal-text"
                 >
-                  <Mail className="size-4 text-primary shrink-0" />
-                  <span>{settings.email}</span>
+                  {email}
                 </a>
-              )}
-
-              {settings.phone && (
+              </li>
+              <li>
                 <a
-                  href={`tel:${settings.phoneHref}`}
-                  className="inline-flex w-fit items-center gap-2.5 text-foreground transition-colors hover:text-primary"
+                  href={`tel:${phoneHref}`}
+                  className="transition-colors hover:text-signal-text"
                 >
-                  <Phone className="size-4 text-primary shrink-0" />
-                  <span>{settings.phone}</span>
+                  {phone}
                 </a>
-              )}
-
-              {settings.addressLines.length > 0 && (
-                <div className="flex items-start gap-2.5 pt-1">
-                  <MapPin className="size-4 text-primary shrink-0 mt-0.5" />
-                  <div className="flex flex-col gap-1.5">
-                    <address className="not-italic text-ink-muted leading-relaxed">
-                      {settings.addressLines.map((line) => (
-                        <span key={line} className="block">
-                          {line}
-                        </span>
-                      ))}
-                    </address>
-                    {settings.googleMapsUrl && (
-                      <a
-                        href={settings.googleMapsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex w-fit items-center gap-1 font-mono text-[11px] tracking-[0.14em] text-primary uppercase transition-colors hover:text-foreground"
-                      >
-                        <span>Google Maps</span>
-                        <ArrowUpRight className="size-3.5" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {activeSocials.length > 0 && (
-              <div className="flex flex-wrap gap-4 pt-2">
-                {activeSocials.map(([platform, url]) => (
+              </li>
+              {whatsappUrl && (
+                <li>
                   <a
-                    key={platform}
-                    href={url}
+                    href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono text-xs uppercase tracking-[0.12em] text-ink-muted hover:text-primary transition-colors"
+                    className="transition-colors hover:text-signal-text"
                   >
-                    {platform}
+                    WhatsApp Production Desk ↗
                   </a>
-                ))}
-              </div>
-            )}
+                </li>
+              )}
+              {settings.socials?.instagram && (
+                <li>
+                  <a
+                    href={settings.socials.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-signal-text"
+                  >
+                    Instagram ↗
+                  </a>
+                </li>
+              )}
+              {settings.socials?.youtube && (
+                <li>
+                  <a
+                    href={settings.socials.youtube}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-signal-text"
+                  >
+                    YouTube ↗
+                  </a>
+                </li>
+              )}
+              {settings.socials?.linkedin && (
+                <li>
+                  <a
+                    href={settings.socials.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-signal-text"
+                  >
+                    LinkedIn ↗
+                  </a>
+                </li>
+              )}
+            </ul>
+
+            <div className="flex items-center gap-2 pt-2 font-mono text-[10px] uppercase tracking-[0.12em] text-paper/75">
+              <span>{settings.copyrightText || STUDIO.copyrightText}</span>
+              {/* Subtle, unnoticeable single-admin login anchor */}
+              <Link
+                to="/admin/login"
+                aria-label="Studio admin sign in"
+                title="Studio Desk"
+                className="ml-1 inline-flex size-4 items-center justify-center rounded-[2px] text-[9px] text-paper/25 transition-colors hover:text-paper/70 focus-visible:text-paper"
+              >
+                •
+              </Link>
+            </div>
           </div>
         </div>
 
-        {/* Architectural Studio Wordmark Baseline */}
+        {/* Single End-Credits status bar */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-y border-white/16 py-5 font-mono text-[11px] uppercase tracking-[0.12em]">
+          <div className="inline-flex items-center gap-2 text-paper/90">
+            <span
+              aria-hidden="true"
+              className="inline-block size-2 rounded-full bg-signal"
+            />
+            <span>THE END</span>
+          </div>
+
+          <div className="text-paper/80 tabular-nums">
+            LOCAL TIME · {STUDIO.cityLabel} {mumbaiTime} IST
+          </div>
+
+          <button
+            type="button"
+            onClick={() => scrollToTop(1.2)}
+            className="inline-flex items-center gap-1.5 rounded-[2px] px-1 py-0.5 text-paper/90 transition-colors hover:text-signal-text cursor-pointer"
+          >
+            <span>[ BACK TO TOP ▸ ]</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Gigantic cropped full-width wordmark rising on scroll */}
+      <div className="mt-6 overflow-hidden px-2 sm:px-4 select-none">
         <div
+          ref={wordmarkRef}
           aria-hidden="true"
-          className="mt-14 select-none overflow-hidden border-t border-border-subtle pt-8"
+          className="font-display text-center text-[clamp(3.6rem,11.8vw,13.5rem)] leading-[0.8] tracking-[-0.025em] text-paper/85 text-glass-shadow whitespace-nowrap -mb-[0.16em]"
         >
-          <p className="font-display text-[clamp(2.1rem,6.8vw,6.4rem)] font-semibold leading-[0.9] tracking-[-0.045em] text-foreground/[0.08] uppercase">
-            WINGS STUDIOS INDIA
-          </p>
+          {studioName}
         </div>
-
-        {/* Legal & Privacy Baseline */}
-        <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-border-subtle pt-6 font-mono text-xs text-ink-muted">
-          <p>{settings.copyrightText}</p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link
-              to="/privacy"
-              className="hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              Privacy Policy
-            </Link>
-            <Link
-              to="/contact"
-              className="text-primary hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              Start a Project
-            </Link>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={backToTop}
-              aria-label="Back to top"
-              className="h-auto px-0 py-1 font-mono text-xs text-ink-muted"
-            >
-              Back to top
-              <ArrowUp className="size-3.5" />
-            </Button>
-          </div>
-        </div>
-      </Container>
+      </div>
     </footer>
   );
 }

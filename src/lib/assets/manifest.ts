@@ -2,7 +2,8 @@
    WINGS STUDIOS INDIA — CENTRALIZED VERIFIED ASSET MANIFEST
    Every local image & video in `public/assets/` audited for:
      - Exact filename & case-insensitive path resolution
-     - Optimized WebP derivative (`public/assets/webp/*.webp`, 91% smaller)
+     - Ultra-compact AVIF derivative (`public/assets/avif/*.avif`)
+     - High-efficiency WebP derivative (`public/assets/webp/*.webp`)
      - Intrinsic pixel width & height (prevents Cumulative Layout Shift)
      - Native aspect ratio & art-directed focal object-position
    ========================================================================== */
@@ -10,6 +11,8 @@
 export interface VerifiedImageAsset {
   /** Canonical fallback path in `public/assets/` (original file untouched). */
   fallbackSrc: string;
+  /** Next-gen AVIF derivative in `public/assets/avif/`. */
+  avifSrc: string;
   /** High-efficiency WebP derivative in `public/assets/webp/`. */
   webpSrc: string;
   /** Verified intrinsic pixel width. */
@@ -31,54 +34,21 @@ export interface VerifiedVideoAsset {
   aspectRatio: "16/9" | "2.39/1";
 }
 
+export const DEFAULT_VIDEO_POSTER = "";
+
 export const STUDIO_VIDEO_ASSETS: Record<string, VerifiedVideoAsset> = {
   "/assets/background_video.mp4": {
     src: "/assets/background_video.mp4",
-    posterSrc: "/assets/whoweare-section.png",
+    posterSrc: DEFAULT_VIDEO_POSTER,
     mimeType: "video/mp4",
     aspectRatio: "16/9",
   },
 };
 
 export const STUDIO_IMAGE_MANIFEST: Record<string, VerifiedImageAsset> = {
-  "/assets/generated/soundstage-wide.png": {
-    fallbackSrc: "/assets/generated/soundstage-wide.png",
-    webpSrc: "/assets/webp/generated/soundstage-wide.webp",
-    width: 1536,
-    height: 1024,
-    nativeAspect: "3 / 2",
-    objectPosition: "50% 52%",
-    description: "Documentary soundstage frame with cinema camera and lighting crew",
-  },
-  "/assets/generated/contact-sheet-source.png": {
-    fallbackSrc: "/assets/generated/contact-sheet-source.png",
-    webpSrc: "/assets/webp/generated/contact-sheet-source.webp",
-    width: 1536,
-    height: 1024,
-    nativeAspect: "3 / 2",
-    objectPosition: "50% 50%",
-    description: "Four-frame documentary contact sheet of a working film crew",
-  },
-  "/assets/generated/previs-desk.png": {
-    fallbackSrc: "/assets/generated/previs-desk.png",
-    webpSrc: "/assets/webp/generated/previs-desk.webp",
-    width: 1280,
-    height: 960,
-    nativeAspect: "4 / 3",
-    objectPosition: "50% 50%",
-    description: "Previsualization desk with storyboards and production tools",
-  },
-  "/assets/generated/post-suite.png": {
-    fallbackSrc: "/assets/generated/post-suite.png",
-    webpSrc: "/assets/webp/generated/post-suite.webp",
-    width: 1536,
-    height: 1024,
-    nativeAspect: "3 / 2",
-    objectPosition: "50% 48%",
-    description: "Professional colour grading and post-production suite",
-  },
   "/assets/1.png": {
     fallbackSrc: "/assets/1.png",
+    avifSrc: "/assets/avif/1.avif",
     webpSrc: "/assets/webp/1.webp",
     width: 1759,
     height: 854,
@@ -88,6 +58,7 @@ export const STUDIO_IMAGE_MANIFEST: Record<string, VerifiedImageAsset> = {
   },
   "/assets/2.png": {
     fallbackSrc: "/assets/2.png",
+    avifSrc: "/assets/avif/2.avif",
     webpSrc: "/assets/webp/2.webp",
     width: 1734,
     height: 992,
@@ -97,6 +68,7 @@ export const STUDIO_IMAGE_MANIFEST: Record<string, VerifiedImageAsset> = {
   },
   "/assets/3.png": {
     fallbackSrc: "/assets/3.png",
+    avifSrc: "/assets/avif/3.avif",
     webpSrc: "/assets/webp/3.webp",
     width: 1305,
     height: 792,
@@ -106,6 +78,7 @@ export const STUDIO_IMAGE_MANIFEST: Record<string, VerifiedImageAsset> = {
   },
   "/assets/4.png": {
     fallbackSrc: "/assets/4.png",
+    avifSrc: "/assets/avif/4.avif",
     webpSrc: "/assets/webp/4.webp",
     width: 1844,
     height: 858,
@@ -115,6 +88,7 @@ export const STUDIO_IMAGE_MANIFEST: Record<string, VerifiedImageAsset> = {
   },
   "/assets/lankasur.jpg": {
     fallbackSrc: "/assets/lankasur.jpg",
+    avifSrc: "/assets/avif/lankasur.avif",
     webpSrc: "/assets/webp/lankasur.webp",
     width: 731,
     height: 1280,
@@ -124,6 +98,7 @@ export const STUDIO_IMAGE_MANIFEST: Record<string, VerifiedImageAsset> = {
   },
   "/assets/pre-production.png": {
     fallbackSrc: "/assets/pre-production.png",
+    avifSrc: "/assets/avif/pre-production.avif",
     webpSrc: "/assets/webp/pre-production.webp",
     width: 1536,
     height: 1024,
@@ -133,6 +108,7 @@ export const STUDIO_IMAGE_MANIFEST: Record<string, VerifiedImageAsset> = {
   },
   "/assets/production.png": {
     fallbackSrc: "/assets/production.png",
+    avifSrc: "/assets/avif/production.avif",
     webpSrc: "/assets/webp/production.webp",
     width: 1024,
     height: 1024,
@@ -142,6 +118,7 @@ export const STUDIO_IMAGE_MANIFEST: Record<string, VerifiedImageAsset> = {
   },
   "/assets/post-production.png": {
     fallbackSrc: "/assets/post-production.png",
+    avifSrc: "/assets/avif/post-production.avif",
     webpSrc: "/assets/webp/post-production.webp",
     width: 1024,
     height: 1024,
@@ -151,6 +128,7 @@ export const STUDIO_IMAGE_MANIFEST: Record<string, VerifiedImageAsset> = {
   },
   "/assets/ai-film.png": {
     fallbackSrc: "/assets/ai-film.png",
+    avifSrc: "/assets/avif/ai-film.avif",
     webpSrc: "/assets/webp/ai-film.webp",
     width: 1024,
     height: 1024,
@@ -160,6 +138,7 @@ export const STUDIO_IMAGE_MANIFEST: Record<string, VerifiedImageAsset> = {
   },
   "/assets/whoweare-section.png": {
     fallbackSrc: "/assets/whoweare-section.png",
+    avifSrc: "/assets/avif/whoweare-section.avif",
     webpSrc: "/assets/webp/whoweare-section.webp",
     width: 1024,
     height: 1024,
@@ -169,6 +148,7 @@ export const STUDIO_IMAGE_MANIFEST: Record<string, VerifiedImageAsset> = {
   },
   "/assets/galimurli.jpg": {
     fallbackSrc: "/assets/galimurli.jpg",
+    avifSrc: "/assets/avif/galimurli.avif",
     webpSrc: "/assets/webp/galimurli.webp",
     width: 856,
     height: 784,
@@ -178,6 +158,7 @@ export const STUDIO_IMAGE_MANIFEST: Record<string, VerifiedImageAsset> = {
   },
   "/assets/hari.jpg": {
     fallbackSrc: "/assets/hari.jpg",
+    avifSrc: "/assets/avif/hari.avif",
     webpSrc: "/assets/webp/hari.webp",
     width: 853,
     height: 1280,
@@ -187,6 +168,7 @@ export const STUDIO_IMAGE_MANIFEST: Record<string, VerifiedImageAsset> = {
   },
   "/assets/team-member1.jpg": {
     fallbackSrc: "/assets/team-member1.jpg",
+    avifSrc: "/assets/avif/team-member1.avif",
     webpSrc: "/assets/webp/team-member1.webp",
     width: 1280,
     height: 1243,
@@ -196,6 +178,7 @@ export const STUDIO_IMAGE_MANIFEST: Record<string, VerifiedImageAsset> = {
   },
   "/assets/shiva.jpg": {
     fallbackSrc: "/assets/shiva.jpg",
+    avifSrc: "/assets/avif/shiva.avif",
     webpSrc: "/assets/webp/shiva.webp",
     width: 325,
     height: 442,
@@ -205,6 +188,7 @@ export const STUDIO_IMAGE_MANIFEST: Record<string, VerifiedImageAsset> = {
   },
   "/assets/logowings.png": {
     fallbackSrc: "/assets/logowings.png",
+    avifSrc: "/assets/avif/logowings.avif",
     webpSrc: "/assets/webp/logowings.webp",
     width: 1024,
     height: 625,
@@ -214,6 +198,7 @@ export const STUDIO_IMAGE_MANIFEST: Record<string, VerifiedImageAsset> = {
   },
   "/assets/logowings.jpg": {
     fallbackSrc: "/assets/logowings.jpg",
+    avifSrc: "/assets/avif/logowings.avif",
     webpSrc: "/assets/webp/logowings.webp",
     width: 1280,
     height: 970,
@@ -251,6 +236,20 @@ export function resolveStudioImage(
     LOWERCASE_LOOKUP[normalized.toLowerCase()] ??
     null
   );
+}
+
+/**
+ * Resolves an explicit video poster URL to its lightweight WebP derivative.
+ * Returns "" when no poster is supplied (or if a legacy `whoweare-section`
+ * placeholder path is stored in CMS) so videos start directly without flashing
+ * an unrelated background photo.
+ */
+export function resolveVideoPosterUrl(rawSrc?: string | null): string {
+  const trimmed = typeof rawSrc === "string" ? rawSrc.trim() : "";
+  if (!trimmed || /whoweare-section/i.test(trimmed)) return "";
+  const entry = resolveStudioImage(trimmed);
+  if (entry) return entry.webpSrc;
+  return trimmed;
 }
 
 /**

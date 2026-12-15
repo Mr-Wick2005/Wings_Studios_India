@@ -4,6 +4,7 @@ import { AdminAuthProvider, useAdminAuth } from "./AdminAuthContext";
 import { AdminLayout } from "./components/AdminLayout";
 import AdminLoginPage from "./screens/AdminLoginPage";
 import DashboardScreen from "./screens/DashboardScreen";
+import LandingSectionsScreen from "./screens/LandingSectionsScreen";
 import ProjectsScreen from "./screens/ProjectsScreen";
 import CategoriesScreen from "./screens/CategoriesScreen";
 import ServicesScreen from "./screens/ServicesScreen";
@@ -46,6 +47,8 @@ export default function AdminApp() {
           }
         >
           <Route index element={<DashboardScreen />} />
+          <Route path="landing" element={<LandingSectionsScreen />} />
+          <Route path="founder" element={<TeamScreen />} />
           <Route path="projects" element={<ProjectsScreen />} />
           <Route path="categories" element={<CategoriesScreen />} />
           <Route path="services" element={<ServicesScreen />} />

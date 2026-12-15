@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Navigate, useSearchParams } from "react-router-dom";
-import { Clock, Lock, ShieldAlert } from "lucide-react";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { ArrowLeft, Clock, Lock, ShieldAlert } from "lucide-react";
 
 import { useAdminAuth } from "../AdminAuthContext";
 import { formatZodErrors, loginSchema } from "../lib/schemas";
@@ -16,6 +16,8 @@ import {
   SmartImage,
   Tag,
 } from "@/components/ui";
+
+const STUDIO_ADMIN_EMAIL = "admin@wingsstudiosindia.net";
 
 function formatLockoutTimer(totalSeconds: number): string {
   const mins = Math.floor(totalSeconds / 60);
@@ -36,7 +38,7 @@ export default function AdminLoginPage() {
   const [searchParams] = useSearchParams();
   const timedOut = searchParams.get("reason") === "timeout";
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(STUDIO_ADMIN_EMAIL);
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [authError, setAuthError] = useState("");
@@ -78,7 +80,7 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="film-grain-subtle flex min-h-screen items-center justify-center bg-background p-4 text-foreground">
+    <div className="film-grain-subtle flex min-h-screen flex-col items-center justify-center gap-4 bg-background p-4 text-foreground">
       <Card variant="framed" className="w-full max-w-md">
         <CardHeader className="items-center text-center">
           <SmartImage
@@ -86,14 +88,14 @@ export default function AdminLoginPage() {
             alt="Wings Studios India"
             fit="contain"
             compactPlaceholder
-            className="h-10 w-auto mb-2"
+            className="mb-2 h-10 w-auto"
           />
           <Tag variant="gold" mono className="mx-auto">
-            RESTRICTED STUDIO ACCESS
+            SINGLE-USER STUDIO DESK
           </Tag>
-          <CardTitle className="text-2xl pt-1">Admin Sign In</CardTitle>
+          <CardTitle className="pt-1 text-2xl">Admin Sign In</CardTitle>
           <CardDescription>
-            Authorised single-administrator login. Public registration is disabled.
+            Authorised single-administrator access only. Public registration is disabled.
           </CardDescription>
         </CardHeader>
 
@@ -113,7 +115,7 @@ export default function AdminLoginPage() {
               role="status"
               className="flex items-start gap-2.5 rounded-sm border border-warning/40 bg-warning-muted p-3.5 text-xs text-warning"
             >
-              <Clock className="size-4 shrink-0 mt-0.5" />
+              <Clock className="mt-0.5 size-4 shrink-0" />
               <span>
                 Your admin session was closed automatically due to inactivity.
                 Sign in again to continue.
@@ -124,9 +126,9 @@ export default function AdminLoginPage() {
           {isLocked && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-sm border border-destructive/50 bg-destructive-muted p-3.5 text-xs text-destructive"
+              className="flex items-start gap-2.5 rounded-sm border border-destructive/50 bg-destructive-muted p-3.5 text-xs text-signal-text"
             >
-              <ShieldAlert className="size-4 shrink-0 mt-0.5" />
+              <ShieldAlert className="mt-0.5 size-4 shrink-0" />
               <div className="flex flex-col gap-1">
                 <strong className="font-medium">
                   Too Many Failed Sign-In Attempts
@@ -145,7 +147,7 @@ export default function AdminLoginPage() {
           {authError && !isLocked && (
             <div
               role="alert"
-              className="rounded-sm border border-destructive/40 bg-destructive-muted p-3 text-xs text-destructive"
+              className="rounded-sm border border-destructive/40 bg-destructive-muted p-3 text-xs text-signal-text"
             >
               {authError}
             </div>
@@ -166,11 +168,11 @@ export default function AdminLoginPage() {
                 disabled={isLocked || submitting}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@wingsstudiosindia.net"
+                placeholder={STUDIO_ADMIN_EMAIL}
                 aria-invalid={Boolean(fieldErrors.email)}
               />
               {fieldErrors.email && (
-                <p className="text-xs text-destructive">{fieldErrors.email}</p>
+                <p className="text-xs text-signal-text">{fieldErrors.email}</p>
               )}
             </div>
 
@@ -185,14 +187,15 @@ export default function AdminLoginPage() {
                 id="admin-password"
                 type="password"
                 autoComplete="current-password"
+                autoFocus
                 disabled={isLocked || submitting}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter strong studio password"
+                placeholder="Enter studio admin password"
                 aria-invalid={Boolean(fieldErrors.password)}
               />
               {fieldErrors.password && (
-                <p className="text-xs text-destructive">
+                <p className="text-xs text-signal-text">
                   {fieldErrors.password}
                 </p>
               )}
@@ -204,7 +207,7 @@ export default function AdminLoginPage() {
               size="lg"
               disabled={isLocked || !isSupabaseConfigured}
               isLoading={submitting}
-              className="w-full mt-1"
+              className="mt-1 w-full"
             >
               <Lock />
               {isLocked
@@ -220,6 +223,14 @@ export default function AdminLoginPage() {
           )}
         </CardContent>
       </Card>
+
+      <Link
+        to="/"
+        className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.14em] uppercase text-ink-muted transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="size-3.5" />
+        Return to Website
+      </Link>
     </div>
   );
 }

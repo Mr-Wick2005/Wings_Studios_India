@@ -161,7 +161,7 @@ export const SEED_SHOWREEL: Showreel = {
   caption:
     "Narrative series, commercial tabletop craft, VFX compositing, and brand films produced in Mumbai.",
   videoUrl: "/assets/background_video.mp4",
-  posterUrl: "/assets/whoweare-section.png",
+  posterUrl: "",
   duration: "01:12",
   year: 2026,
   aspectRatio: "16/9",

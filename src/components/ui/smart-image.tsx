@@ -16,6 +16,7 @@ export interface SmartImageProps
   placeholderLabel?: string;
   compactPlaceholder?: boolean;
   fit?: "cover" | "contain";
+  /** Set true ONLY for above-the-fold hero/LCP imagery. Below-fold images stay lazy-loaded. */
   priority?: boolean;
   wrapperClassName?: string;
 }
@@ -26,7 +27,7 @@ const SmartImage = React.forwardRef<HTMLImageElement, SmartImageProps>(
       src,
       alt,
       aspectRatio,
-      placeholderLabel = "Frame reserved in archive",
+      placeholderLabel = "Frame reserved in studio archive",
       compactPlaceholder = false,
       fit = "cover",
       priority = false,
@@ -35,6 +36,8 @@ const SmartImage = React.forwardRef<HTMLImageElement, SmartImageProps>(
       style,
       width,
       height,
+      loading,
+      decoding,
       onLoad,
       onError,
       ...imgProps
@@ -48,26 +51,32 @@ const SmartImage = React.forwardRef<HTMLImageElement, SmartImageProps>(
     );
 
     const canonicalSrc = manifestEntry ? manifestEntry.fallbackSrc : trimmedSrc;
+    const avifSrc = manifestEntry?.avifSrc;
     const webpSrc = manifestEntry?.webpSrc;
     const intrinsicWidth = width ?? manifestEntry?.width;
     const intrinsicHeight = height ?? manifestEntry?.height;
 
-    const isVerifiedLocal = Boolean(manifestEntry);
+    const isVerifiedPriority = Boolean(manifestEntry && priority);
 
     const [hasError, setHasError] = React.useState(false);
-    const [isLoaded, setIsLoaded] = React.useState(isVerifiedLocal);
+    const [isLoaded, setIsLoaded] = React.useState(isVerifiedPriority);
     const internalRef = React.useRef<HTMLImageElement | null>(null);
     const prevSrcRef = React.useRef<string>(canonicalSrc);
 
     if (prevSrcRef.current !== canonicalSrc) {
       prevSrcRef.current = canonicalSrc;
       if (hasError) setHasError(false);
-      setIsLoaded(Boolean(manifestEntry));
+      setIsLoaded(Boolean(manifestEntry && priority));
     }
 
     const syncCompleteState = React.useCallback(
       (img: HTMLImageElement | null) => {
         if (!img) return;
+        if (priority) {
+          img.setAttribute("fetchpriority", "high");
+        } else {
+          img.removeAttribute("fetchpriority");
+        }
         if (img.complete) {
           if (img.naturalWidth > 0) {
             setIsLoaded(true);
@@ -76,7 +85,7 @@ const SmartImage = React.forwardRef<HTMLImageElement, SmartImageProps>(
           }
         }
       },
-      [canonicalSrc],
+      [canonicalSrc, priority],
     );
 
     const setRefs = React.useCallback(
@@ -123,10 +132,6 @@ const SmartImage = React.forwardRef<HTMLImageElement, SmartImageProps>(
       onError?.(e);
     };
 
-    const priorityAttr = priority
-      ? ({ fetchpriority: "high" } as React.ImgHTMLAttributes<HTMLImageElement>)
-      : undefined;
-
     const mergedImgStyle: React.CSSProperties = {
       ...(manifestEntry && fit === "cover"
         ? { objectPosition: manifestEntry.objectPosition }
@@ -134,8 +139,9 @@ const SmartImage = React.forwardRef<HTMLImageElement, SmartImageProps>(
       ...style,
     };
 
-    const loadingMode = priority || isVerifiedLocal ? "eager" : "lazy";
-    const decodingMode = isVerifiedLocal ? "sync" : "async";
+    // Strict lazy-loading for all below-fold media; eager only when `priority` is true.
+    const loadingMode = loading ?? (priority ? "eager" : "lazy");
+    const decodingMode = decoding ?? (priority ? "sync" : "async");
 
     if (!aspectRatio) {
       const imgNode = (
@@ -155,16 +161,16 @@ const SmartImage = React.forwardRef<HTMLImageElement, SmartImageProps>(
             fit === "contain" ? "object-contain" : "object-cover",
             className,
           )}
-          {...priorityAttr}
           {...imgProps}
         />
       );
 
-      if (!webpSrc) return imgNode;
+      if (!avifSrc && !webpSrc) return imgNode;
 
       return (
         <picture className="inline-flex shrink-0">
-          <source srcSet={webpSrc} type="image/webp" />
+          {avifSrc && <source srcSet={avifSrc} type="image/avif" />}
+          {webpSrc && <source srcSet={webpSrc} type="image/webp" />}
           {imgNode}
         </picture>
       );
@@ -191,6 +197,7 @@ const SmartImage = React.forwardRef<HTMLImageElement, SmartImageProps>(
           <Skeleton className="absolute inset-0 size-full rounded-none border-0" />
         )}
         <picture className="block size-full">
+          {avifSrc && <source srcSet={avifSrc} type="image/avif" />}
           {webpSrc && <source srcSet={webpSrc} type="image/webp" />}
           <img
             ref={setRefs}
@@ -209,7 +216,6 @@ const SmartImage = React.forwardRef<HTMLImageElement, SmartImageProps>(
               isLoaded ? "opacity-100" : "opacity-0",
               className,
             )}
-            {...priorityAttr}
             {...imgProps}
           />
         </picture>

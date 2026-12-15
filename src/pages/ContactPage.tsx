@@ -8,7 +8,6 @@ import {
   MapPin,
   MessageCircle,
   Phone,
-  Send,
 } from "lucide-react";
 
 import { getCategories } from "@/lib/content";
@@ -25,19 +24,12 @@ import {
   type ContactFieldErrors,
 } from "@/lib/contactSchema";
 import type { Category } from "@/types/content";
+import { STUDIO } from "@/content";
 import { useSiteContext } from "@/components/layout/PublicLayout";
+import { CinemaButton, PageHead, SectionLabel } from "@/components/cinema";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Checkbox,
-  Container,
-  Heading,
-  Input,
-  Section,
   Select,
   SelectContent,
   SelectGroup,
@@ -45,10 +37,10 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-  Skeleton,
-  Textarea,
-  toast,
-} from "@/components/ui";
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/components/ui/toast";
 
 const UNSPECIFIED_BUDGET_VALUE = "__unspecified__";
 const GENERAL_PROJECT_TYPE = "Full Turnkey / Multi-Unit Production";
@@ -76,7 +68,6 @@ export default function ContactPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
 
-  // Form fields
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
@@ -94,12 +85,10 @@ export default function ContactPage() {
   );
   const [consent, setConsent] = useState(false);
 
-  // Anti-bot honeypot & form start timestamp
   const [websiteHoneypot, setWebsiteHoneypot] = useState("");
   const formStartedAtRef = useRef<number>(Date.now());
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  // Submission UI states
   const [errors, setErrors] = useState<ContactFieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -107,7 +96,7 @@ export default function ContactPage() {
     useState<SubmittedSummary | null>(null);
 
   useEffect(() => {
-    document.title = `Contact — ${settings.studioName}`;
+    document.title = `Start a Project — ${settings.studioName}`;
   }, [settings.studioName]);
 
   useEffect(() => {
@@ -135,14 +124,10 @@ export default function ContactPage() {
         setProjectType(labels[0] || GENERAL_PROJECT_TYPE);
       })
       .catch(() => {
-        if (!cancelled) {
-          setProjectType(GENERAL_PROJECT_TYPE);
-        }
+        if (!cancelled) setProjectType(GENERAL_PROJECT_TYPE);
       })
       .finally(() => {
-        if (!cancelled) {
-          setCategoriesLoading(false);
-        }
+        if (!cancelled) setCategoriesLoading(false);
       });
 
     return () => {
@@ -187,7 +172,8 @@ export default function ContactPage() {
       name,
       email,
       company,
-      projectType: projectType || projectTypeOptions[0] || GENERAL_PROJECT_TYPE,
+      projectType:
+        projectType || projectTypeOptions[0] || GENERAL_PROJECT_TYPE,
       budgetRange: normalizedBudget,
       timeline,
       brief,
@@ -227,9 +213,7 @@ export default function ContactPage() {
       });
     } catch (err) {
       if (err instanceof ContactApiError) {
-        if (err.fieldErrors) {
-          setErrors(err.fieldErrors);
-        }
+        if (err.fieldErrors) setErrors(err.fieldErrors);
         setSubmitError(err.message);
       } else {
         setSubmitError(
@@ -252,574 +236,519 @@ export default function ContactPage() {
     formStartedAtRef.current = Date.now();
   };
 
+  const emailAddr = settings.email || STUDIO.email;
+  const phone = settings.phone || STUDIO.phone;
+  const phoneHref = settings.phoneHref || STUDIO.phoneHref;
+  const whatsappUrl = settings.whatsappUrl || STUDIO.whatsappUrl;
+  const addressLines =
+    settings.addressLines?.length > 0
+      ? settings.addressLines
+      : STUDIO.addressLines;
+  const mapsUrl = settings.googleMapsUrl || STUDIO.googleMapsUrl;
+
   return (
     <>
-      <Section spacing="md" tone="gradient" divider="bottom" grain>
-        <Container className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-          <Heading
-            as="h1"
-            size="display-lg"
-            eyebrow={content["contact.eyebrow"]}
-            lead={content["contact.subcopy"]}
-          >
-            {content["contact.headline"] || "Let's Create Together"}
-          </Heading>
+      <PageHead
+        numeral="07"
+        frameCaption="FRAME 07 · DESK"
+        breadcrumb="CONTACT"
+        hudLabel="CONTACT"
+        headlinePrefix="LET'S MAKE YOUR "
+        headlineAccent="FILM"
+        intro={
+          content["contact.subcopy"] ||
+          "Tell us what you are producing, your target shoot or delivery window, and which units you need on the slate."
+        }
+        stats={[
+          { label: "DESK RESPONSE", value: "< 24H" },
+          { label: "TREATMENT", value: "1 WK" },
+          { label: "STUDIO BASE", value: "MUMBAI" },
+        ]}
+        offsetSeconds={10440}
+      />
 
-          {settings.availabilityBadge && (
-            <Badge variant="gold" dot className="shrink-0">
-              {settings.availabilityBadge}
-            </Badge>
-          )}
-        </Container>
-      </Section>
+      <section className="surface-paper py-16 sm:py-24">
+        <div className="mx-auto grid w-full max-w-[90rem] gap-12 px-5 sm:px-10 lg:grid-cols-12 lg:px-14">
+          {/* Brief Intake Form (Frosted Liquid-Glass Slate Card) */}
+          <div className="lg:col-span-7">
+            <div className="glass-panel-strong rounded-[6px] p-6 sm:p-10 text-paper">
+              <div className="mb-8 flex items-center justify-between border-b border-white/16 pb-5">
+                <SectionLabel label="PRODUCTION BRIEF SLATE" tone="ink" />
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-film-amber">
+                  CONFIDENTIAL
+                </span>
+              </div>
 
-      <Section spacing="md" tone="obsidian">
-        <Container className="layout-grid">
-          {/* Brief Intake Form */}
-          <div className="lg:col-span-7 border-l-2 border-primary pl-4 sm:pl-6">
-            <Card variant="framed">
-              <CardHeader>
-                <CardTitle className="text-xl">Production Brief</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {submittedRecord ? (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className="flex flex-col items-start gap-5 py-6"
-                  >
-                    <div className="inline-flex items-center gap-2.5 text-success">
-                      <CheckCircle2 className="size-6 shrink-0" />
-                      <span className="font-display text-xl font-medium text-foreground">
-                        Brief Received by Production Desk
-                      </span>
-                    </div>
-
-                    <p className="font-sans text-sm leading-relaxed text-ink-secondary">
-                      Thank you,{" "}
-                      <strong className="text-foreground">
-                        {submittedRecord.name}
-                      </strong>{" "}
-                      (
-                      <span className="text-foreground">
-                        {submittedRecord.company}
-                      </span>
-                      ). We have logged your{" "}
-                      <strong className="text-foreground">
-                        {submittedRecord.projectType}
-                      </strong>{" "}
-                      brief and will respond to{" "}
-                      <strong className="text-foreground">
-                        {submittedRecord.email}
-                      </strong>{" "}
-                      within one business day.
-                    </p>
-
-                    <div className="rounded-xs border border-border bg-surface-1 px-3.5 py-2 font-mono text-xs text-ink-muted">
-                      Reference ID: {submittedRecord.id}
-                    </div>
-
-                    <Button variant="outline" onClick={handleResetNewBrief}>
-                      Send Another Brief
-                    </Button>
+              {submittedRecord ? (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="flex flex-col items-start gap-5 py-4"
+                >
+                  <div className="inline-flex items-center gap-2.5 text-emerald-300">
+                    <CheckCircle2 className="size-6 shrink-0" />
+                    <span className="font-display text-3xl text-paper">
+                      BRIEF RECEIVED BY PRODUCTION DESK.
+                    </span>
                   </div>
-                ) : (
-                  <form
-                    onSubmit={handleSubmit}
-                    noValidate
-                    aria-busy={submitting}
-                    className="flex flex-col gap-5"
+
+                  <p className="font-sans text-sm leading-relaxed text-paper/85">
+                    Thank you,{" "}
+                    <strong className="text-paper">
+                      {submittedRecord.name}
+                    </strong>{" "}
+                    ({submittedRecord.company}). We logged your{" "}
+                    <strong className="text-paper">
+                      {submittedRecord.projectType}
+                    </strong>{" "}
+                    brief and will respond to{" "}
+                    <strong className="text-paper">
+                      {submittedRecord.email}
+                    </strong>{" "}
+                    within one business day.
+                  </p>
+
+                  <div className="rounded-[2px] border border-white/20 bg-white/[0.06] px-3.5 py-2 font-mono text-xs text-film-amber">
+                    REFERENCE ID: {submittedRecord.id}
+                  </div>
+
+                  <CinemaButton
+                    variant="ghost-dark"
+                    size="sm"
+                    onClick={handleResetNewBrief}
                   >
-                    {/* Hidden Honeypot Trap — skipped by screen readers and keyboard Tab */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
-                    >
-                      <label htmlFor="brief-company-website">
-                        Company Website (leave blank)
+                    SEND ANOTHER BRIEF
+                  </CinemaButton>
+                </div>
+              ) : (
+                <form
+                  onSubmit={handleSubmit}
+                  noValidate
+                  aria-busy={submitting}
+                  className="flex flex-col gap-5"
+                >
+                  {/* Hidden Honeypot Trap */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+                  >
+                    <label htmlFor="brief-company-website">
+                      Company Website (leave blank)
+                    </label>
+                    <input
+                      id="brief-company-website"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={websiteHoneypot}
+                      onChange={(e) => setWebsiteHoneypot(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-5">
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="brief-name"
+                        className="type-mono-label text-paper/85"
+                      >
+                        YOUR NAME *
                       </label>
-                      <input
-                        id="brief-company-website"
-                        name="website"
-                        type="text"
-                        tabIndex={-1}
-                        autoComplete="off"
-                        value={websiteHoneypot}
-                        onChange={(e) => setWebsiteHoneypot(e.target.value)}
-                      />
-                    </div>
-
-                    {/* Row 1: Name & Work Email */}
-                    <div className="grid gap-5 sm:grid-cols-2">
-                      <div className="flex flex-col gap-1.5">
-                        <label
-                          htmlFor="brief-name"
-                          className="font-sans text-xs font-medium text-foreground"
-                        >
-                          Your Name *
-                        </label>
-                        <Input
-                          id="brief-name"
-                          name="name"
-                          autoComplete="name"
-                          disabled={submitting}
-                          value={name}
-                          onChange={(e) => {
-                            setName(e.target.value);
-                            clearFieldError("name");
-                          }}
-                          placeholder="Aarav Sharma"
-                          aria-invalid={Boolean(errors.name)}
-                          aria-describedby={
-                            errors.name ? "brief-name-err" : undefined
-                          }
-                        />
-                        {errors.name && (
-                          <p
-                            id="brief-name-err"
-                            className="text-xs text-destructive"
-                          >
-                            {errors.name}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="flex flex-col gap-1.5">
-                        <label
-                          htmlFor="brief-email"
-                          className="font-sans text-xs font-medium text-foreground"
-                        >
-                          Work Email *
-                        </label>
-                        <Input
-                          id="brief-email"
-                          name="email"
-                          type="email"
-                          autoComplete="email"
-                          disabled={submitting}
-                          value={email}
-                          onChange={(e) => {
-                            setEmail(e.target.value);
-                            clearFieldError("email");
-                          }}
-                          placeholder="producer@brand.com"
-                          aria-invalid={Boolean(errors.email)}
-                          aria-describedby={
-                            errors.email ? "brief-email-err" : undefined
-                          }
-                        />
-                        {errors.email && (
-                          <p
-                            id="brief-email-err"
-                            className="text-xs text-destructive"
-                          >
-                            {errors.email}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Row 2: Company / Brand & Project Type (from Categories) */}
-                    <div className="grid sm:grid-cols-2 gap-5">
-                      <div className="flex flex-col gap-1.5">
-                        <label
-                          htmlFor="brief-company"
-                          className="font-sans text-xs font-medium text-foreground"
-                        >
-                          Company / Brand *
-                        </label>
-                        <Input
-                          id="brief-company"
-                          name="company"
-                          autoComplete="organization"
-                          disabled={submitting}
-                          value={company}
-                          onChange={(e) => {
-                            setCompany(e.target.value);
-                            clearFieldError("company");
-                          }}
-                          placeholder="Brand, Agency, or Platform"
-                          aria-invalid={Boolean(errors.company)}
-                          aria-describedby={
-                            errors.company ? "brief-company-err" : undefined
-                          }
-                        />
-                        {errors.company && (
-                          <p
-                            id="brief-company-err"
-                            className="text-xs text-destructive"
-                          >
-                            {errors.company}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="flex flex-col gap-1.5">
-                        <label
-                          htmlFor="brief-type"
-                          className="font-sans text-xs font-medium text-foreground"
-                        >
-                          Project Type *
-                        </label>
-                        {categoriesLoading ? (
-                          <Skeleton className="h-10 w-full rounded-sm" />
-                        ) : (
-                          <Select
-                            value={projectType}
-                            disabled={submitting}
-                            onValueChange={(val) => {
-                              setProjectType(val);
-                              clearFieldError("projectType");
-                            }}
-                          >
-                            <SelectTrigger
-                              id="brief-type"
-                              aria-label="Project type"
-                              aria-invalid={Boolean(errors.projectType)}
-                            >
-                              <SelectValue placeholder="Select project category" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectGroup>
-                                <SelectLabel>Studio Categories</SelectLabel>
-                                {projectTypeOptions.map((option) => (
-                                  <SelectItem key={option} value={option}>
-                                    {option}
-                                  </SelectItem>
-                                ))}
-                              </SelectGroup>
-                            </SelectContent>
-                          </Select>
-                        )}
-                        {errors.projectType && (
-                          <p className="text-xs text-destructive">
-                            {errors.projectType}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Row 3: Budget Range (Optional) & Timeline */}
-                    <div className="grid gap-5 xl:grid-cols-2">
-                      <div className="flex flex-col gap-1.5">
-                        <label
-                          htmlFor="brief-budget"
-                          className="font-sans text-xs font-medium text-foreground"
-                        >
-                          Budget Range{" "}
-                          <span className="font-normal text-ink-muted">
-                            (optional)
-                          </span>
-                        </label>
-                        <Select
-                          value={budgetRange}
-                          disabled={submitting}
-                          onValueChange={(val) => {
-                            setBudgetRange(val);
-                            clearFieldError("budgetRange");
-                          }}
-                        >
-                          <SelectTrigger
-                            id="brief-budget"
-                            aria-label="Budget range (optional)"
-                          >
-                            <SelectValue placeholder="Optional — select tier" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectGroup>
-                              <SelectLabel>Indicative Budget</SelectLabel>
-                              <SelectItem value={UNSPECIFIED_BUDGET_VALUE}>
-                                Prefer not to specify
-                              </SelectItem>
-                              {BUDGET_RANGE_OPTIONS.map((b) => (
-                                <SelectItem key={b} value={b}>
-                                  {b}
-                                </SelectItem>
-                              ))}
-                            </SelectGroup>
-                          </SelectContent>
-                        </Select>
-                        {errors.budgetRange && (
-                          <p className="text-xs text-destructive">
-                            {errors.budgetRange}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="flex flex-col gap-1.5">
-                        <label
-                          htmlFor="brief-timeline"
-                          className="font-sans text-xs font-medium text-foreground"
-                        >
-                          Timeline *
-                        </label>
-                        <Select
-                          value={timeline}
-                          disabled={submitting}
-                          onValueChange={(val) => {
-                            setTimeline(val);
-                            clearFieldError("timeline");
-                          }}
-                        >
-                          <SelectTrigger
-                            id="brief-timeline"
-                            aria-label="Target timeline"
-                            aria-invalid={Boolean(errors.timeline)}
-                          >
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectGroup>
-                              <SelectLabel>Target Window</SelectLabel>
-                              {TIMELINE_OPTIONS.map((w) => (
-                                <SelectItem key={w} value={w}>
-                                  {w}
-                                </SelectItem>
-                              ))}
-                            </SelectGroup>
-                          </SelectContent>
-                        </Select>
-                        {errors.timeline && (
-                          <p className="text-xs text-destructive">
-                            {errors.timeline}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Row 4: Production Brief */}
-                    <div className="flex flex-col gap-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <label
-                          htmlFor="brief-message"
-                          className="font-sans text-xs font-medium text-foreground"
-                        >
-                          Production Brief *
-                        </label>
-                        <span className="font-mono text-[11px] text-ink-muted">
-                          {brief.trim().length}/6000
-                        </span>
-                      </div>
-                      <Textarea
-                        id="brief-message"
-                        name="brief"
+                      <Input
+                        id="brief-name"
+                        name="name"
+                        autoComplete="name"
                         disabled={submitting}
-                        value={brief}
+                        value={name}
                         onChange={(e) => {
-                          setBrief(e.target.value);
-                          clearFieldError("brief");
+                          setName(e.target.value);
+                          clearFieldError("name");
                         }}
-                        placeholder="Share your creative goal, deliverables, shoot locations, or links to scripts and treatment decks..."
-                        className="min-h-36"
-                        aria-invalid={Boolean(errors.brief)}
-                        aria-describedby={
-                          errors.brief ? "brief-msg-err" : undefined
-                        }
+                        placeholder="Your full name"
+                        aria-invalid={Boolean(errors.name)}
                       />
-                      {errors.brief && (
-                        <p
-                          id="brief-msg-err"
-                          className="text-xs text-destructive"
-                        >
-                          {errors.brief}
+                      {errors.name && (
+                        <p className="text-xs text-signal-text">
+                          {errors.name}
                         </p>
                       )}
                     </div>
 
-                    {/* Row 5: Privacy Consent Checkbox linked to /privacy */}
                     <div className="flex flex-col gap-1.5">
-                      <div className="flex items-start gap-3 rounded-sm border border-border bg-surface-1 p-3.5">
-                        <Checkbox
-                          id="brief-consent"
-                          checked={consent}
-                          disabled={submitting}
-                          aria-invalid={Boolean(errors.consent)}
-                          aria-describedby={
-                            errors.consent ? "brief-consent-err" : undefined
-                          }
-                          onCheckedChange={(checked) => {
-                            setConsent(checked === true);
-                            clearFieldError("consent");
-                          }}
-                          className="mt-0.5"
-                        />
-                        <label
-                          htmlFor="brief-consent"
-                          className="cursor-pointer font-sans text-xs leading-relaxed text-ink-secondary"
-                        >
-                          I consent to Wings Studios India storing and
-                          processing my brief to respond to this enquiry in
-                          accordance with the{" "}
-                          <Link
-                            to="/privacy"
-                            className="font-medium text-primary underline underline-offset-4 hover:text-gold-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
-                          >
-                            Privacy Policy
-                          </Link>
-                          . *
-                        </label>
-                      </div>
-                      {errors.consent && (
-                        <p
-                          id="brief-consent-err"
-                          className="text-xs text-destructive"
-                        >
-                          {errors.consent}
+                      <label
+                        htmlFor="brief-email"
+                        className="type-mono-label text-paper/85"
+                      >
+                        WORK EMAIL *
+                      </label>
+                      <Input
+                        id="brief-email"
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        disabled={submitting}
+                        value={email}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          clearFieldError("email");
+                        }}
+                        placeholder="you@company.com"
+                        aria-invalid={Boolean(errors.email)}
+                      />
+                      {errors.email && (
+                        <p className="text-xs text-signal-text">
+                          {errors.email}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-5">
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="brief-company"
+                        className="type-mono-label text-paper/85"
+                      >
+                        COMPANY / BRAND *
+                      </label>
+                      <Input
+                        id="brief-company"
+                        name="company"
+                        autoComplete="organization"
+                        disabled={submitting}
+                        value={company}
+                        onChange={(e) => {
+                          setCompany(e.target.value);
+                          clearFieldError("company");
+                        }}
+                        placeholder="Brand, Agency, or Platform"
+                        aria-invalid={Boolean(errors.company)}
+                      />
+                      {errors.company && (
+                        <p className="text-xs text-signal-text">
+                          {errors.company}
                         </p>
                       )}
                     </div>
 
-                    {/* Submission Error Banner with Direct Fallback */}
-                    {submitError && (
-                      <div
-                        role="alert"
-                        className="flex items-start gap-3 rounded-sm border border-destructive/40 bg-destructive-muted p-3.5 text-xs text-destructive"
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="brief-type"
+                        className="type-mono-label text-paper/85"
                       >
-                        <AlertCircle className="mt-0.5 size-4 shrink-0" />
-                        <div className="flex flex-col gap-1">
-                          <span className="font-medium">{submitError}</span>
-                          {settings.email && (
-                            <span className="text-ink-secondary">
-                              Urgent slate? Email us directly at{" "}
-                              <a
-                                href={`mailto:${settings.email}`}
-                                className="font-medium text-foreground underline underline-offset-2"
-                              >
-                                {settings.email}
-                              </a>
-                              .
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-                      <Button
-                        type="submit"
-                        variant="primary"
-                        size="lg"
-                        magnetic
-                        isLoading={submitting}
-                      >
-                        <Send />
-                        {submitting ? "Sending Brief..." : "Send Production Brief"}
-                      </Button>
-
-                      {content["contact.sla"] && (
-                        <span className="font-sans text-xs text-ink-muted">
-                          {content["contact.sla"]}
-                        </span>
+                        PROJECT TYPE *
+                      </label>
+                      {categoriesLoading ? (
+                        <Skeleton className="h-10 w-full" />
+                      ) : (
+                        <Select
+                          value={projectType}
+                          disabled={submitting}
+                          onValueChange={(val) => {
+                            setProjectType(val);
+                            clearFieldError("projectType");
+                          }}
+                        >
+                          <SelectTrigger
+                            id="brief-type"
+                            aria-label="Project type"
+                          >
+                            <SelectValue placeholder="Select category" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectGroup>
+                              <SelectLabel>Studio Categories</SelectLabel>
+                              {projectTypeOptions.map((option) => (
+                                <SelectItem key={option} value={option}>
+                                  {option}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
+                          </SelectContent>
+                        </Select>
+                      )}
+                      {errors.projectType && (
+                        <p className="text-xs text-signal-text">
+                          {errors.projectType}
+                        </p>
                       )}
                     </div>
-                  </form>
-                )}
-              </CardContent>
-            </Card>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-5">
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="brief-budget"
+                        className="type-mono-label text-paper/85"
+                      >
+                        BUDGET RANGE (OPTIONAL)
+                      </label>
+                      <Select
+                        value={budgetRange}
+                        disabled={submitting}
+                        onValueChange={(val) => {
+                          setBudgetRange(val);
+                          clearFieldError("budgetRange");
+                        }}
+                      >
+                        <SelectTrigger id="brief-budget">
+                          <SelectValue placeholder="Optional — select tier" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            <SelectLabel>Indicative Budget</SelectLabel>
+                            <SelectItem value={UNSPECIFIED_BUDGET_VALUE}>
+                              Prefer not to specify
+                            </SelectItem>
+                            {BUDGET_RANGE_OPTIONS.map((b) => (
+                              <SelectItem key={b} value={b}>
+                                {b}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="brief-timeline"
+                        className="type-mono-label text-paper/85"
+                      >
+                        TIMELINE *
+                      </label>
+                      <Select
+                        value={timeline}
+                        disabled={submitting}
+                        onValueChange={(val) => {
+                          setTimeline(val);
+                          clearFieldError("timeline");
+                        }}
+                      >
+                        <SelectTrigger id="brief-timeline">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            <SelectLabel>Target Window</SelectLabel>
+                            {TIMELINE_OPTIONS.map((w) => (
+                              <SelectItem key={w} value={w}>
+                                {w}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        htmlFor="brief-message"
+                        className="type-mono-label text-paper/85"
+                      >
+                        PRODUCTION BRIEF *
+                      </label>
+                      <span className="font-mono text-[10px] text-paper/75">
+                        {brief.trim().length}/6000
+                      </span>
+                    </div>
+                    <Textarea
+                      id="brief-message"
+                      name="brief"
+                      disabled={submitting}
+                      value={brief}
+                      onChange={(e) => {
+                        setBrief(e.target.value);
+                        clearFieldError("brief");
+                      }}
+                      placeholder="Share your creative goal, deliverables, shoot locations, or links to scripts and treatments..."
+                      className="min-h-36"
+                      aria-invalid={Boolean(errors.brief)}
+                    />
+                    {errors.brief && (
+                      <p className="text-xs text-signal-text">{errors.brief}</p>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-start gap-3 rounded-[2px] border border-white/18 bg-white/[0.06] p-3.5">
+                      <Checkbox
+                        id="brief-consent"
+                        checked={consent}
+                        disabled={submitting}
+                        onCheckedChange={(checked) => {
+                          setConsent(checked === true);
+                          clearFieldError("consent");
+                        }}
+                        className="mt-0.5"
+                      />
+                      <label
+                        htmlFor="brief-consent"
+                        className="cursor-pointer font-sans text-xs leading-relaxed text-paper/85"
+                      >
+                        I consent to Wings Studios India storing and processing
+                        my brief to respond to this enquiry in accordance with
+                        the{" "}
+                        <Link
+                          to="/privacy"
+                          className="font-medium text-signal-text underline underline-offset-4"
+                        >
+                          Privacy Policy
+                        </Link>
+                        . *
+                      </label>
+                    </div>
+                    {errors.consent && (
+                      <p className="text-xs text-signal-text">
+                        {errors.consent}
+                      </p>
+                    )}
+                  </div>
+
+                  {submitError && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-3 rounded-[2px] border border-signal/55 bg-signal/20 p-3.5 text-xs text-paper"
+                    >
+                      <AlertCircle className="mt-0.5 size-4 shrink-0 text-signal-text" />
+                      <div className="flex flex-col gap-1">
+                        <span>{submitError}</span>
+                        <span className="text-paper/80">
+                          Urgent slate? Email{" "}
+                          <a
+                            href={`mailto:${emailAddr}`}
+                            className="text-paper underline"
+                          >
+                            {emailAddr}
+                          </a>
+                          .
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                    <CinemaButton
+                      type="submit"
+                      variant="red"
+                      size="lg"
+                      icon="play"
+                      disabled={submitting}
+                    >
+                      {submitting
+                        ? "SENDING BRIEF..."
+                        : "SEND PRODUCTION BRIEF"}
+                    </CinemaButton>
+
+                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-paper/75">
+                      REPLY WITHIN 1 BUSINESS DAY
+                    </span>
+                  </div>
+                </form>
+              )}
+            </div>
           </div>
 
-          {/* Direct Studio Coordinates */}
-          <div className="lg:col-span-5 flex flex-col gap-6">
-            <Card variant="elevated">
-              <CardHeader>
-                <CardTitle>Mumbai Studio Coordinates</CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-6">
-                {settings.email && (
-                  <div className="flex items-start gap-3.5">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-sm border border-border bg-accent-muted text-primary">
-                      <Mail className="size-4" />
-                    </div>
-                    <div>
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-ink-muted block">
-                        Email
-                      </span>
-                      <a
-                        href={`mailto:${settings.email}`}
-                        className="font-sans text-sm font-medium text-foreground hover:text-primary transition-colors"
-                      >
-                        {settings.email}
-                      </a>
-                    </div>
-                  </div>
-                )}
+          {/* Direct Verified Mumbai Studio Coordinates */}
+          <div className="lg:col-span-5 flex flex-col gap-8">
+            <div className="glass-panel flex flex-col gap-6 rounded-[6px] p-6 sm:p-8">
+              <SectionLabel label="MUMBAI STUDIO COORDINATES" tone="ink" />
 
-                {settings.phone && (
-                  <div className="flex items-start gap-3.5">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-sm border border-border bg-accent-muted text-primary">
-                      <Phone className="size-4" />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-ink-muted block">
-                        Phone
-                      </span>
-                      <a
-                        href={`tel:${settings.phoneHref}`}
-                        className="font-sans text-sm font-medium text-foreground hover:text-primary transition-colors"
-                      >
-                        {settings.phone}
-                      </a>
-                    </div>
-                  </div>
-                )}
+              <h2 className="font-display text-4xl sm:text-5xl leading-[0.94] text-paper text-glass-shadow">
+                ANDHERI EAST PRODUCTION <span className="text-signal">DESK</span>
+                .
+              </h2>
 
-                {settings.whatsappUrl && (
-                  <div className="flex items-start gap-3.5">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-sm border border-border bg-accent-muted text-primary">
+              <div className="flex flex-col gap-5">
+                <div className="flex items-start gap-4 border-b border-white/16 pb-5">
+                  <div className="glass-chip flex size-10 shrink-0 items-center justify-center rounded-[4px] text-paper">
+                    <Mail className="size-4" />
+                  </div>
+                  <div>
+                    <span className="type-mono-label text-paper/75 block">
+                      EMAIL
+                    </span>
+                    <a
+                      href={`mailto:${emailAddr}`}
+                      className="font-sans text-base font-medium text-paper hover:text-signal-text transition-colors"
+                    >
+                      {emailAddr}
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4 border-b border-white/16 pb-5">
+                  <div className="glass-chip flex size-10 shrink-0 items-center justify-center rounded-[4px] text-paper">
+                    <Phone className="size-4" />
+                  </div>
+                  <div>
+                    <span className="type-mono-label text-paper/75 block">
+                      PHONE
+                    </span>
+                    <a
+                      href={`tel:${phoneHref}`}
+                      className="font-sans text-base font-medium text-paper hover:text-signal-text transition-colors"
+                    >
+                      {phone}
+                    </a>
+                  </div>
+                </div>
+
+                {whatsappUrl && (
+                  <div className="flex items-start gap-4 border-b border-white/16 pb-5">
+                    <div className="glass-chip flex size-10 shrink-0 items-center justify-center rounded-[4px] text-paper">
                       <MessageCircle className="size-4" />
                     </div>
                     <div>
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-ink-muted block">
-                        WhatsApp
+                      <span className="type-mono-label text-paper/75 block">
+                        WHATSAPP
                       </span>
                       <a
-                        href={settings.whatsappUrl}
+                        href={whatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-sans text-sm font-medium text-foreground hover:text-primary transition-colors"
+                        className="inline-flex items-center gap-1 font-sans text-base font-medium text-paper hover:text-signal-text transition-colors"
                       >
-                        <span>Message on WhatsApp</span>
-                        <ArrowUpRight className="size-3.5 text-primary" />
+                        <span>Message Production Desk</span>
+                        <ArrowUpRight className="size-4 text-signal-text" />
                       </a>
                     </div>
                   </div>
                 )}
 
-                {settings.addressLines.length > 0 && (
-                  <div className="flex items-start gap-3.5">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-sm border border-border bg-accent-muted text-primary">
-                      <MapPin className="size-4" />
-                    </div>
-                    <div className="flex flex-col gap-2">
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-ink-muted block">
-                        Studio Office
-                      </span>
-                      <address className="not-italic font-sans text-sm leading-relaxed text-ink-secondary">
-                        {settings.addressLines.map((line) => (
-                          <span key={line} className="block">
-                            {line}
-                          </span>
-                        ))}
-                      </address>
-                      {settings.googleMapsUrl && (
-                        <a
-                          href={settings.googleMapsUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex w-fit items-center gap-1 font-sans text-xs font-medium text-primary hover:text-gold-300 transition-colors"
-                        >
-                          <span>Open in Google Maps</span>
-                          <ArrowUpRight className="size-3.5" />
-                        </a>
-                      )}
-                    </div>
+                <div className="flex items-start gap-4">
+                  <div className="glass-chip flex size-10 shrink-0 items-center justify-center rounded-[4px] text-paper">
+                    <MapPin className="size-4" />
                   </div>
-                )}
-              </CardContent>
-            </Card>
+                  <div className="flex flex-col gap-2">
+                    <span className="type-mono-label text-paper/75 block">
+                      STUDIO OFFICE
+                    </span>
+                    <address className="not-italic font-sans text-base leading-relaxed text-paper/85">
+                      {addressLines.map((line) => (
+                        <span key={line} className="block">
+                          {line}
+                        </span>
+                      ))}
+                    </address>
+                    <a
+                      href={mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-signal-text hover:underline"
+                    >
+                      <span>OPEN IN GOOGLE MAPS</span>
+                      <ArrowUpRight className="size-3.5" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        </Container>
-      </Section>
+        </div>
+      </section>
     </>
   );
 }

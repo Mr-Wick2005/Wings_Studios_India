@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownRight, ArrowRight } from "lucide-react";
+import { ArrowDownRight, ArrowRight, Play } from "lucide-react";
 import { motion } from "motion/react";
 
 import type { HeroScrollState, QualityTier } from "@/three/HeroScene";
@@ -18,7 +18,7 @@ import { HeroFallback } from "@/three/fallbacks/HeroFallback";
 import { Button, Container } from "@/components/ui";
 import { loadGsap } from "@/lib/motion/gsap";
 import { cn } from "@/lib/utils";
-import type { SiteContent } from "@/types/content";
+import type { SiteContent, SiteSettings } from "@/types/content";
 
 /* ==========================================================================
    SECTION 01 — CINEMATIC HERO
@@ -123,9 +123,11 @@ const CAPTION_WINDOWS: Array<[number, number]> = [
 
 interface HeroSectionProps {
   content: SiteContent;
+  settings: SiteSettings;
+  onPlayReel?: () => void;
 }
 
-export function HeroSection({ content }: HeroSectionProps) {
+export function HeroSection({ content, settings: _settings, onPlayReel }: HeroSectionProps) {
   const trackRef = useRef<HTMLElement>(null);
   const sceneLayerRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLDivElement>(null);
@@ -149,9 +151,14 @@ export function HeroSection({ content }: HeroSectionProps) {
   const immersive = mode !== "static";
   const showScene = mode === "webgl" && tier !== null && !sceneFailed;
 
-  const displayHeadline = "Stories Made to Move.";
+  const rawHeadline = content["home.hero.headline"] || "Stories Made to Move.";
+  // Favor crisp editorial statement even if legacy DB still stores the long old sentence
+  const displayHeadline =
+    rawHeadline.length > 36 ? "Stories Made to Move." : rawHeadline;
+
   const subcopy =
-    "Wings Studios India delivers end-to-end series, commercial films, VFX compositing, and AI-assisted previsualization—from first script breakdown in Mumbai to final master delivery.";
+    content["home.hero.subcopy"] ||
+    "Mumbai film and digital production house uniting principal cinematography, VFX compositing, editorial craft, and AI-assisted visual planning.";
 
   const captions: BeatCaption[] = [
     {
@@ -301,142 +308,147 @@ export function HeroSection({ content }: HeroSectionProps) {
       aria-labelledby="home-hero-heading"
       className={cn(
         "relative border-b border-border bg-obsidian",
-        immersive && "lg:h-[148svh]",
+        immersive && "h-[195svh] md:h-[250svh]",
       )}
     >
       <div
         className={cn(
-          "relative overflow-x-clip",
-          immersive
-            ? "min-h-[calc(100svh-5rem)] lg:sticky lg:top-20 lg:h-[calc(100svh-5rem)]"
-            : "min-h-[calc(100svh-5rem)]",
+          "relative overflow-hidden",
+          immersive ? "sticky top-20 h-[calc(100svh-5rem)]" : "min-h-[calc(100svh-5rem)]",
         )}
       >
+        {/* 3D Cinema Camera Stage */}
+        <div ref={sceneLayerRef} aria-hidden="true" className="pointer-events-none absolute inset-0">
+          {(posterVisible || !showScene) && (
+            <HeroFallback imageUrl={content["home.hero.fallbackImage"]} />
+          )}
+          {showScene && tier && (
+            <SceneErrorBoundary onError={handleSceneFailure}>
+              <Suspense fallback={null}>
+                <div
+                  className={cn(
+                    "absolute inset-0 transition-opacity duration-editorial ease-cinematic",
+                    sceneReady ? "opacity-100" : "opacity-0",
+                  )}
+                  onTransitionEnd={() => setPosterVisible(!sceneReady)}
+                >
+                  <HeroScene
+                    tier={tier}
+                    scroll={scrollState}
+                    active={inView && pageVisible}
+                    enablePointer={finePointer}
+                    onFallback={handleSceneFailure}
+                    onReady={handleSceneReady}
+                  />
+                </div>
+              </Suspense>
+            </SceneErrorBoundary>
+          )}
+        </div>
+
+        {/* Directional Contrast Vignettes — protects typography legibility while keeping the right-hand camera stage clear */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 hidden w-[62%] bg-gradient-to-r from-obsidian via-obsidian/88 to-transparent md:block"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] bg-gradient-to-t from-obsidian via-obsidian/92 to-transparent md:hidden"
+        />
+
+        {/* Main Editorial Content Layer */}
         <Container
           className={cn(
-            "relative min-h-[calc(100svh-5rem)] py-10 lg:flex lg:items-center lg:py-8",
-            immersive && "lg:h-full",
+            "relative z-raised flex flex-col justify-end gap-8 pb-10 pt-24 sm:pb-12 md:justify-between md:pb-12 md:pt-20",
+            immersive ? "h-full" : "min-h-[calc(100svh-5rem)]",
           )}
         >
-          <div className="layout-grid w-full items-center">
-            <div
-              data-hero-copy
-              className="relative z-raised flex min-w-0 flex-col gap-7 lg:col-span-6 lg:pr-4"
+          <div className="hidden md:block" />
+
+          <div className="grid max-w-xl">
+            <motion.div
+              ref={headlineRef}
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col items-start gap-5 sm:gap-6 [grid-area:1/1]"
             >
-              <div className="grid min-h-0">
-                <motion.div
-                  ref={headlineRef}
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex flex-col items-start gap-5 [grid-area:1/1] sm:gap-6"
+              <p className="font-mono text-xs tracking-[0.18em] text-primary uppercase">
+                Film · Cinematography · VFX · AI Previs
+              </p>
+
+              <h1
+                id="home-hero-heading"
+                className="font-display text-editorial-hero font-semibold text-foreground text-balance"
+              >
+                {displayHeadline}
+              </h1>
+
+              <p className="max-w-[46ch] font-sans text-base sm:text-lg leading-relaxed text-ink-secondary">
+                {subcopy}
+              </p>
+            </motion.div>
+
+            {immersive &&
+              captions.map((caption, index) => (
+                <div
+                  key={caption.index}
+                  ref={(node) => {
+                    captionRefs.current[index] = node;
+                  }}
+                  className="pointer-events-none flex max-w-lg flex-col gap-3 self-center opacity-0 [grid-area:1/1]"
                 >
-                  <div className="flex flex-col gap-2 font-mono text-xs tracking-[0.16em] uppercase">
-                    <span className="text-primary">
-                      Wings Studios India // Mumbai, India
-                    </span>
-                    <span className="text-ink-secondary">
-                      Film · Cinematography · VFX · AI Previs
-                    </span>
+                  <div className="flex items-center gap-3 font-mono text-xs tracking-[0.16em] text-primary uppercase">
+                    <span>STAGE {caption.index}</span>
+                    <span className="h-px w-8 bg-primary/60" />
+                    <span className="text-ink-muted">{caption.label}</span>
                   </div>
-
-                  <h1
-                    id="home-hero-heading"
-                    className="max-w-[10ch] font-display text-editorial-hero font-semibold text-foreground"
-                  >
-                    {displayHeadline}
-                  </h1>
-
-                  <p className="max-w-[48ch] font-sans text-base leading-relaxed text-ink-secondary sm:text-lg">
-                    {subcopy}
+                  <p className="font-display text-2xl font-medium leading-[1.14] tracking-[-0.025em] text-foreground sm:text-3xl lg:text-4xl text-balance">
+                    {caption.body}
                   </p>
-                </motion.div>
+                </div>
+              ))}
+          </div>
 
-                {immersive &&
-                  captions.map((caption, index) => (
-                    <div
-                      key={caption.index}
-                      ref={(node) => {
-                        captionRefs.current[index] = node;
-                      }}
-                      className="pointer-events-none flex max-w-lg flex-col gap-3 self-center opacity-0 [grid-area:1/1]"
-                    >
-                      <div className="flex items-center gap-3 font-mono text-xs tracking-[0.16em] text-primary uppercase">
-                        <span>STAGE {caption.index}</span>
-                        <span className="h-px w-8 bg-primary/60" />
-                        <span className="text-ink-muted">{caption.label}</span>
-                      </div>
-                      <p className="font-display text-2xl font-medium leading-tight tracking-[-0.025em] text-foreground sm:text-3xl lg:text-4xl">
-                        {caption.body}
-                      </p>
-                    </div>
-                  ))}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
+          {/* Bottom Bar: Always-reachable CTAs + Scroll Choreography Progress */}
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-wrap items-center gap-3.5">
+              {onPlayReel ? (
+                <Button variant="primary" size="lg" magnetic onClick={onPlayReel}>
+                  <Play className="fill-current" />
+                  {content["home.hero.primaryCta"] || "Watch Showreel"}
+                </Button>
+              ) : (
                 <Button variant="primary" size="lg" magnetic asChild>
-                  <Link to="/work">
-                    Explore Our Work
+                  <Link to="/contact">
+                    Start a Project
                     <ArrowRight />
                   </Link>
                 </Button>
+              )}
 
-                <Button variant="outline" size="lg" asChild>
-                  <Link to="/contact">
-                    Start a Project
-                    <ArrowDownRight />
-                  </Link>
-                </Button>
-              </div>
+              <Button variant="outline" size="lg" asChild>
+                <Link to="/work">
+                  {content["home.hero.secondaryCta"] || "Explore Work"}
+                  <ArrowDownRight />
+                </Link>
+              </Button>
+            </div>
 
-              {immersive && (
-                <div
-                  aria-hidden="true"
-                  className="hidden max-w-40 flex-col gap-2 font-mono text-xs tracking-[0.18em] text-ink-muted uppercase lg:flex"
-                >
-                  <span>Scroll to explore</span>
-                  <div className="h-px overflow-hidden bg-border">
-                    <span
-                      ref={progressBarRef}
-                      className="block h-full w-full origin-left scale-x-0 bg-primary transition-transform duration-instant"
-                    />
-                  </div>
+            {immersive && (
+              <div
+                aria-hidden="true"
+                className="hidden flex-col items-end gap-2 font-mono text-[11px] tracking-[0.18em] text-ink-muted uppercase md:flex"
+              >
+                <span>Scroll to explore</span>
+                <div className="h-px w-36 overflow-hidden bg-border">
+                  <span
+                    ref={progressBarRef}
+                    className="block h-full w-full origin-left scale-x-0 bg-primary transition-transform duration-instant"
+                  />
                 </div>
-              )}
-            </div>
-
-            <div
-              ref={sceneLayerRef}
-              data-hero-visual
-              aria-hidden="true"
-              className="pointer-events-none relative z-base aspect-[4/3] min-w-0 overflow-hidden lg:col-span-6 lg:ml-auto lg:w-[94%]"
-            >
-              {(posterVisible || !showScene) && (
-                <HeroFallback imageUrl={content["home.hero.fallbackImage"]} />
-              )}
-              {showScene && tier && (
-                <SceneErrorBoundary onError={handleSceneFailure}>
-                  <Suspense fallback={null}>
-                    <div
-                      className={cn(
-                        "absolute inset-0 overflow-hidden transition-opacity duration-editorial ease-cinematic",
-                        sceneReady ? "opacity-100" : "opacity-0",
-                      )}
-                      onTransitionEnd={() => setPosterVisible(!sceneReady)}
-                    >
-                      <HeroScene
-                        tier={tier}
-                        scroll={scrollState}
-                        active={inView && pageVisible}
-                        enablePointer={finePointer}
-                        onFallback={handleSceneFailure}
-                        onReady={handleSceneReady}
-                      />
-                    </div>
-                  </Suspense>
-                </SceneErrorBoundary>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </Container>
       </div>

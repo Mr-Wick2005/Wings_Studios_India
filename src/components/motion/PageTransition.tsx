@@ -18,27 +18,13 @@ export function PageTransition({ children }: { children: ReactNode }) {
   useScrollReveals(scopeRef);
 
   return (
-    <motion.div ref={scopeRef} className="relative">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1, transition: ENTER }}
-        exit={{ opacity: 0, transition: EXIT }}
-      >
-        {children}
-      </motion.div>
-      <motion.div
-        aria-hidden="true"
-        initial={{ y: "0%" }}
-        animate={{ y: "-101%" }}
-        exit={{ y: "0%" }}
-        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-        className="pointer-events-none fixed inset-0 z-overlay border-t-4 border-primary bg-obsidian-deep"
-      >
-        <div className="absolute inset-x-0 bottom-0 flex items-center justify-between border-t border-border px-6 py-4 font-mono text-[10px] tracking-[0.18em] text-ink-muted uppercase">
-          <span>Wings Studios India</span>
-          <span>Frame change</span>
-        </div>
-      </motion.div>
+    <motion.div
+      ref={scopeRef}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1, transition: ENTER }}
+      exit={{ opacity: 0, transition: EXIT }}
+    >
+      {children}
     </motion.div>
   );
 }

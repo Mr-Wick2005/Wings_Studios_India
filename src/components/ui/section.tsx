@@ -15,8 +15,6 @@ const sectionVariants = cva("relative w-full overflow-x-clip", {
       obsidian: "bg-background text-foreground",
       deep: "bg-obsidian-deep text-foreground",
       elevated: "bg-surface-1 text-foreground",
-      bone: "bg-ink-primary text-obsidian",
-      vermilion: "bg-primary text-primary-foreground",
       gradient:
         "bg-gradient-to-b from-background via-surface-1 to-background text-foreground",
     },

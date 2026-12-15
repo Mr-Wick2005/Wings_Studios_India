@@ -3,17 +3,19 @@ import { NavLink, Outlet } from "react-router-dom";
 import {
   Briefcase,
   Download,
+  ExternalLink,
   Eye,
   FileText,
   Film,
   FolderKanban,
   Inbox,
   LayoutDashboard,
+  LayoutTemplate,
   ListOrdered,
   LogOut,
   Menu,
   Settings,
-  Users,
+  UserCircle,
   Video,
   X,
 } from "lucide-react";
@@ -25,14 +27,15 @@ import { cn } from "@/lib/utils";
 
 const ADMIN_NAV = [
   { label: "Dashboard", to: "/admin", icon: LayoutDashboard, end: true },
+  { label: "Landing & Pages", to: "/admin/landing", icon: LayoutTemplate },
+  { label: "Founder Profile", to: "/admin/founder", icon: UserCircle },
   { label: "Projects", to: "/admin/projects", icon: Film },
-  { label: "Categories", to: "/admin/categories", icon: FolderKanban },
   { label: "Services", to: "/admin/services", icon: Briefcase },
   { label: "Process Steps", to: "/admin/process", icon: ListOrdered },
-  { label: "Team", to: "/admin/team", icon: Users },
   { label: "Showreel", to: "/admin/showreel", icon: Video },
-  { label: "Site Content", to: "/admin/content", icon: FileText },
-  { label: "Site Settings", to: "/admin/settings", icon: Settings },
+  { label: "Categories", to: "/admin/categories", icon: FolderKanban },
+  { label: "Site Copy", to: "/admin/content", icon: FileText },
+  { label: "Contact & Settings", to: "/admin/settings", icon: Settings },
   { label: "Enquiries Inbox", to: "/admin/enquiries", icon: Inbox },
 ];
 
@@ -89,7 +92,7 @@ export function AdminLayout() {
   return (
     <div className="flex min-h-screen bg-background text-foreground">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex w-64 shrink-0 flex-col justify-between border-r border-border bg-obsidian-deep">
+      <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-border bg-obsidian-deep lg:flex">
         <div>
           <div className="flex h-16 items-center gap-3 border-b border-border px-4">
             <SmartImage
@@ -111,12 +114,23 @@ export function AdminLayout() {
           {navContent}
         </div>
 
-        <div className="border-t border-border p-4 flex flex-col gap-3">
+        <div className="flex flex-col gap-2.5 border-t border-border p-4">
           {user?.email && (
             <div className="truncate font-mono text-[11px] text-ink-muted">
               {user.email}
             </div>
           )}
+          <Button
+            variant="outline"
+            size="sm"
+            asChild
+            className="w-full justify-start"
+          >
+            <a href="/" target="_blank" rel="noopener noreferrer">
+              <ExternalLink />
+              View Live Website
+            </a>
+          </Button>
           <Button
             type="button"
             variant="ghost"
@@ -142,7 +156,7 @@ export function AdminLayout() {
             onClick={() => setSidebarOpen(false)}
             className="fixed inset-0 bg-black/80 backdrop-blur-xs"
           />
-          <div className="fixed inset-y-0 left-0 flex w-72 flex-col justify-between border-r border-border-strong bg-obsidian-deep">
+          <div className="fixed inset-y-0 left-0 flex w-72 flex-col justify-between overflow-y-auto border-r border-border-strong bg-obsidian-deep">
             <div>
               <div className="flex h-16 items-center justify-between border-b border-border px-4">
                 <span className="font-display text-sm font-semibold uppercase">
@@ -159,7 +173,18 @@ export function AdminLayout() {
               </div>
               {navContent}
             </div>
-            <div className="border-t border-border p-4">
+            <div className="flex flex-col gap-2 border-t border-border p-4">
+              <Button
+                variant="outline"
+                size="sm"
+                asChild
+                className="w-full justify-start"
+              >
+                <a href="/" target="_blank" rel="noopener noreferrer">
+                  <ExternalLink />
+                  View Live Website
+                </a>
+              </Button>
               <Button
                 type="button"
                 variant="ghost"
@@ -176,14 +201,14 @@ export function AdminLayout() {
       )}
 
       {/* Main Content Shell */}
-      <div className="flex flex-1 flex-col min-w-0">
-        <header className="sticky top-0 z-nav flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background/92 px-4 sm:px-6 py-3 backdrop-blur-md">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-nav flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background/92 px-4 py-3 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               aria-label="Open admin menu"
               onClick={() => setSidebarOpen(true)}
-              className="inline-flex lg:hidden size-9 items-center justify-center rounded-sm border border-border bg-surface-1 text-foreground"
+              className="inline-flex size-9 items-center justify-center rounded-sm border border-border bg-surface-1 text-foreground lg:hidden"
             >
               <Menu className="size-4" />
             </button>
@@ -224,7 +249,7 @@ export function AdminLayout() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>

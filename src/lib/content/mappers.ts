@@ -426,7 +426,7 @@ export function mapShowreelRow(row: DbShowreelRow): Showreel {
     title: clean(row.title),
     caption: clean(row.caption),
     videoUrl: (row.video_url ?? "").trim(),
-    posterUrl: (row.poster_url ?? "").trim() || "/assets/whoweare-section.png",
+    posterUrl: (row.poster_url ?? "").trim(),
     posterAlt: clean(row.poster_alt) || undefined,
     duration: clean(row.duration),
     year: row.year,

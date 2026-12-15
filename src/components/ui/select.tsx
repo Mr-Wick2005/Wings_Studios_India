@@ -24,10 +24,10 @@ const SelectTrigger = React.forwardRef<
 >(({ className, size = "md", children, ...props }, ref) => {
   const sizeClass =
     size === "sm"
-      ? "h-[var(--control-height-sm)] px-3 text-sm"
+      ? "h-8 px-3 text-xs"
       : size === "lg"
-        ? "h-[var(--control-height-lg)] px-4 text-base"
-        : "h-[var(--control-height-md)] px-3.5 text-base";
+        ? "h-12 px-4 text-base"
+        : "h-10 px-3.5 text-sm";
 
   return (
     <SelectPrimitive.Trigger
@@ -37,10 +37,10 @@ const SelectTrigger = React.forwardRef<
       className={cn(
         "flex w-full items-center justify-between gap-2 rounded-sm border border-input bg-input-background font-sans text-foreground whitespace-nowrap",
         "data-[placeholder]:text-ink-subtle",
-        "transition-[border-color,box-shadow,background-color] duration-micro ease-standard outline-none cursor-pointer",
+        "transition-[border-color,box-shadow,background-color] duration-micro ease-standard cursor-pointer",
         "hover:border-border-strong/70",
-        "focus-visible:border-primary focus-visible:bg-surface-2 focus-visible:ring-2 focus-visible:ring-ring/35",
-        "aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/30",
+        "focus-visible:border-signal focus-visible:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal",
+        "aria-invalid:border-destructive",
         "disabled:cursor-not-allowed disabled:opacity-45",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         sizeClass,
@@ -91,7 +91,8 @@ const SelectScrollDownButton = React.forwardRef<
     <ChevronDown className="size-4" />
   </SelectPrimitive.ScrollDownButton>
 ));
-SelectScrollDownButton.displayName = SelectPrimitive.ScrollDownButton.displayName;
+SelectScrollDownButton.displayName =
+  SelectPrimitive.ScrollDownButton.displayName;
 
 const SelectContent = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Content>,
@@ -152,7 +153,7 @@ const SelectItem = React.forwardRef<
     data-slot="select-item"
     className={cn(
       "relative flex w-full cursor-pointer items-center gap-2 rounded-xs py-2 pr-8 pl-2.5 font-sans text-sm text-foreground outline-none select-none",
-      "focus:bg-accent-muted focus:text-gold-300",
+      "focus:bg-accent-muted focus:text-paper",
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-45",
       className,
     )}
@@ -160,7 +161,7 @@ const SelectItem = React.forwardRef<
   >
     <span className="absolute right-2.5 flex size-3.5 items-center justify-center">
       <SelectPrimitive.ItemIndicator>
-        <Check className="size-4 text-primary" />
+        <Check className="size-4 text-signal-text" />
       </SelectPrimitive.ItemIndicator>
     </span>
     <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>

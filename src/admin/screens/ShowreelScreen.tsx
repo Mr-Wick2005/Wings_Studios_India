@@ -10,6 +10,7 @@ import {
 import { formatZodErrors, showreelSchema, slugify } from "../lib/schemas";
 import { ConfirmDeleteModal } from "../components/ConfirmDeleteModal";
 import { ImageUploadField } from "../components/ImageUploadField";
+import { MediaUploadField } from "../components/MediaUploadField";
 import { SortableList } from "../components/SortableList";
 import type { ContentStatus } from "@/types/content";
 import {
@@ -372,22 +373,18 @@ export default function ShowreelScreen() {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-foreground">
-                  Video URL / Path (MP4, Vimeo, or YouTube embed)
-                </label>
-                <Input
-                  value={form.video_url}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, video_url: e.target.value }))
-                  }
-                  placeholder="/assets/background_video.mp4 or https://player.vimeo.com/video/..."
-                  aria-invalid={Boolean(errors.video_url)}
-                />
-                {errors.video_url && (
-                  <p className="text-xs text-destructive">{errors.video_url}</p>
-                )}
-              </div>
+              <MediaUploadField
+                label="Showreel Master Video"
+                folder="showreel"
+                accept="video"
+                url={form.video_url}
+                posterUrl={form.poster_url}
+                onUrlChange={(video_url) =>
+                  setForm((prev) => ({ ...prev, video_url }))
+                }
+                error={errors.video_url}
+                helperText="Upload MP4/WebM/MOV (max 50 MB) to site-media or paste a video URL / stream path."
+              />
 
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs font-medium text-foreground">

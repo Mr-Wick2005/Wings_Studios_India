@@ -1,167 +1,169 @@
-import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { Maximize2, Play, X } from "lucide-react";
 
-import { Container, Section, SmartImage } from "@/components/ui";
-import { cn } from "@/lib/utils";
+import { CinemaVideoPlayer } from "@/components/blocks/CinemaVideoPlayer";
+import { Button, Container, SmartImage } from "@/components/ui";
+import { useRichPointer } from "@/lib/motion/use-motion-preferences";
 import type { Showreel, SiteContent } from "@/types/content";
 
 interface ShowreelSectionProps {
   showreel: Showreel;
   content: SiteContent;
+  onOpenModal?: () => void;
 }
 
-const FRAMES = [
-  {
-    src: "/assets/generated/soundstage-wide.png",
-    label: "Principal photography",
-    timecode: "01:04:12",
-    position: "Soundstage / Mumbai",
-  },
-  {
-    src: "/assets/generated/contact-sheet-source.png",
-    label: "Camera, light, action",
-    timecode: "02:18:07",
-    position: "Unit diary / Exterior",
-  },
-  {
-    src: "/assets/generated/previs-desk.png",
-    label: "Previsualisation",
-    timecode: "03:11:24",
-    position: "Treatment room / Look-dev",
-  },
-  {
-    src: "/assets/generated/post-suite.png",
-    label: "Final colour",
-    timecode: "04:22:16",
-    position: "Post suite / Mastering",
-  },
-] as const;
+export function ShowreelSection({
+  showreel,
+  content,
+  onOpenModal,
+}: ShowreelSectionProps) {
+  const [inlineActive, setInlineActive] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [inView, setInView] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const previewVideoRef = useRef<HTMLVideoElement>(null);
+  const richPointer = useRichPointer();
 
-export function ShowreelSection({ showreel, content }: ShowreelSectionProps) {
-  const [active, setActive] = useState(0);
-  const frame = FRAMES[active] ?? FRAMES[0];
+  const hasDirectVideo = Boolean(
+    showreel.videoUrl && /\.(mp4|webm|m4v|mov)(\?.*)?$/i.test(showreel.videoUrl),
+  );
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.2 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const vid = previewVideoRef.current;
+    if (!vid || inlineActive) return;
+    if (hovered && inView && richPointer) {
+      vid.play().catch(() => undefined);
+    } else {
+      vid.pause();
+    }
+  }, [hovered, inView, richPointer, inlineActive]);
 
   return (
-    <Section
+    <section
       aria-labelledby="home-showreel-heading"
-      spacing="md"
-      tone="elevated"
-      divider="bottom"
+      className="relative border-b border-border bg-surface-1 py-16 sm:py-24 lg:py-28"
     >
-      <Container size="wide" className="layout-grid">
-        <div className="flex flex-col gap-8 lg:col-span-4">
-          <div className="flex flex-col gap-4">
+      <Container size="wide" className="flex flex-col gap-8 lg:gap-10">
+        {/* Editorial Header Bar */}
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-2.5">
             <span className="font-mono text-xs tracking-[0.18em] text-primary uppercase">
-              02 // Production notebook
+              02 // {content["home.showreel.eyebrow"] || "Motion Reel"}
             </span>
             <h2
               id="home-showreel-heading"
-              className="max-w-[10ch] font-display text-editorial-chapter font-semibold text-foreground"
+              className="font-display text-editorial-chapter font-semibold text-foreground"
             >
-              Frames from the floor.
+              {content["home.showreel.headline"] || "Selected Frames in Motion"}
             </h2>
-            <p className="max-w-[42ch] font-sans text-base leading-relaxed text-ink-secondary">
-              {content["home.showreel.headline"] || showreel.title} becomes a
-              still-image field note: camera, crew, previsualisation, and final
-              colour without autoplay or decorative playback.
-            </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-px border border-border bg-border">
-            <div className="bg-obsidian p-4">
-              <span className="block font-mono text-xs tracking-[0.16em] text-ink-muted uppercase">
-                Archive
-              </span>
-              <span className="mt-1 block font-display text-lg text-foreground">
-                {showreel.year}
-              </span>
-            </div>
-            <div className="bg-obsidian p-4">
-              <span className="block font-mono text-xs tracking-[0.16em] text-ink-muted uppercase">
-                Selected plates
-              </span>
-              <span className="mt-1 block font-display text-lg text-foreground">
-                04 / 24
-              </span>
-            </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="font-mono text-xs tracking-[0.14em] text-ink-muted uppercase">
+              {showreel.duration} · {showreel.year}
+            </span>
+            {inlineActive ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setInlineActive(false)}
+              >
+                <X />
+                Close Screening
+              </Button>
+            ) : (
+              onOpenModal && (
+                <Button variant="outline" size="sm" onClick={onOpenModal}>
+                  <Maximize2 />
+                  Theater View
+                </Button>
+              )
+            )}
           </div>
         </div>
 
-        <div data-reveal="slide-right" className="flex min-w-0 flex-col gap-4 lg:col-span-8">
-          <div className="film-frame relative aspect-[16/10] overflow-hidden border border-border bg-obsidian-deep">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={frame.src}
-                initial={{ opacity: 0, scale: 1.025 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-0"
-              >
-                <SmartImage
-                  src={frame.src}
-                  alt={frame.label}
-                  aspectRatio="fill"
-                  wrapperClassName="size-full"
-                  className="size-full object-cover"
-                />
-              </motion.div>
-            </AnimatePresence>
-            <div className="absolute inset-x-0 bottom-0 z-raised flex items-end justify-between gap-4 bg-gradient-to-t from-obsidian via-obsidian/55 to-transparent p-5 sm:p-7">
-              <div>
-                <p className="font-display text-xl font-medium text-foreground sm:text-2xl">
-                  {frame.label}
-                </p>
-                <p className="mt-1 font-mono text-xs tracking-[0.14em] text-ink-secondary uppercase">
-                  {frame.position}
-                </p>
-              </div>
-              <span className="font-mono text-xs tracking-[0.12em] text-primary">
-                TC {frame.timecode}
-              </span>
-            </div>
-          </div>
+        {/* Full-Bleed Cinema Screening Stage */}
+        <div
+          ref={stageRef}
+          className="relative w-full overflow-hidden border border-border bg-obsidian-deep shadow-cinema"
+        >
+          {inlineActive ? (
+            <CinemaVideoPlayer
+              src={showreel.videoUrl}
+              poster={showreel.posterUrl}
+              title={showreel.title}
+              aspectRatio="16/9"
+              startPlayingWithSound
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setInlineActive(true)}
+              onPointerEnter={() => setHovered(true)}
+              onPointerLeave={() => setHovered(false)}
+              aria-label={`Play ${showreel.title} (${showreel.duration})`}
+              data-cursor="media"
+              data-cursor-label="Play Reel"
+              className="group relative block aspect-video lg:aspect-[21/9] w-full overflow-hidden text-left outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+            >
+              <SmartImage
+                src={showreel.posterUrl}
+                alt={showreel.title}
+                aspectRatio="fill"
+                wrapperClassName="size-full"
+                className="size-full object-cover transition-transform duration-editorial ease-cinematic group-hover:scale-[1.025]"
+              />
 
-          <div
-            role="tablist"
-            aria-label="Select a production notebook frame"
-            className="grid grid-cols-4 gap-2 sm:gap-3"
-          >
-            {FRAMES.map((item, index) => (
-              <button
-                key={item.src}
-                type="button"
-                role="tab"
-                aria-selected={active === index}
-                aria-label={`Show frame ${index + 1}: ${item.label}`}
-                onClick={() => setActive(index)}
-                className={cn(
-                  "group relative aspect-[4/3] overflow-hidden border bg-obsidian outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-                  active === index
-                    ? "border-primary"
-                    : "border-border hover:border-foreground/40",
-                )}
-              >
-                <SmartImage
-                  src={item.src}
-                  alt=""
-                  aspectRatio="fill"
-                  wrapperClassName="size-full"
-                  className={cn(
-                    "size-full object-cover transition-all duration-ui",
-                    active === index
-                      ? "opacity-100"
-                      : "opacity-55 grayscale group-hover:opacity-85 group-hover:grayscale-0",
-                  )}
+              {/* Mount preview video lazily on hover so dual <video> range streams never collide */}
+              {richPointer && hasDirectVideo && hovered && (
+                <video
+                  ref={previewVideoRef}
+                  src={showreel.videoUrl}
+                  muted
+                  loop
+                  autoPlay
+                  playsInline
+                  aria-hidden="true"
+                  tabIndex={-1}
+                  className="pointer-events-none absolute inset-0 size-full object-cover opacity-95 transition-opacity duration-ui"
                 />
-                <span className="absolute left-2 top-2 font-mono text-xs text-foreground">
-                  0{index + 1}
+              )}
+
+              {/* Subtle bottom gradient scrim — keeps artwork bright and clear */}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian/70 via-obsidian/15 to-transparent transition-opacity duration-ui group-hover:opacity-60" />
+
+              {/* Center Cinema Play Button */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
+                <span className="flex size-18 sm:size-22 items-center justify-center rounded-full border border-foreground/45 bg-obsidian/70 text-foreground shadow-cinema backdrop-blur-md transition-all duration-ui ease-cinematic group-hover:scale-108 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
+                  <Play className="ml-1 size-7 sm:size-8 fill-current" />
                 </span>
-              </button>
-            ))}
-          </div>
+                <span className="font-mono text-xs tracking-[0.2em] text-foreground/90 uppercase drop-shadow">
+                  Play Showreel
+                </span>
+              </div>
+
+              {showreel.caption && (
+                <div className="pointer-events-none absolute inset-x-6 bottom-5 hidden items-end justify-between gap-6 sm:flex">
+                  <p className="max-w-xl font-sans text-sm text-foreground/85 drop-shadow">
+                    {showreel.caption}
+                  </p>
+                </div>
+              )}
+            </button>
+          )}
         </div>
       </Container>
-    </Section>
+    </section>
   );
 }

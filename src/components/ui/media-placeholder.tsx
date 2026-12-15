@@ -33,7 +33,7 @@ const MediaPlaceholder = React.forwardRef<HTMLDivElement, MediaPlaceholderProps>
   (
     {
       aspectRatio = "16/9",
-      label = "Image coming soon",
+      label = "Frame reserved in studio archive",
       compact = false,
       className,
       style,
@@ -55,8 +55,8 @@ const MediaPlaceholder = React.forwardRef<HTMLDivElement, MediaPlaceholderProps>
           ...style,
         }}
         className={cn(
-          "film-grain-subtle relative flex w-full items-center justify-center overflow-hidden rounded-sm border border-border",
-          "bg-[radial-gradient(ellipse_at_center,_rgba(201,162,77,0.08)_0%,_#111111_52%,_#090909_100%)]",
+          "relative flex w-full items-center justify-center overflow-hidden rounded-sm border border-border",
+          "bg-[radial-gradient(ellipse_at_center,_rgba(214,42,47,0.12)_0%,_#111111_52%,_#090909_100%)]",
           aspectRatio === "fill" && "h-full",
           className,
         )}
@@ -65,25 +65,25 @@ const MediaPlaceholder = React.forwardRef<HTMLDivElement, MediaPlaceholderProps>
         {/* Optical viewfinder corner marks */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-2.5 left-2.5 size-2.5 border-t border-l border-gold-500/35"
+          className="pointer-events-none absolute top-2.5 left-2.5 size-2.5 border-t border-l border-signal/45"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-2.5 right-2.5 size-2.5 border-t border-r border-gold-500/35"
+          className="pointer-events-none absolute top-2.5 right-2.5 size-2.5 border-t border-r border-signal/45"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-2.5 left-2.5 size-2.5 border-b border-l border-gold-500/35"
+          className="pointer-events-none absolute bottom-2.5 left-2.5 size-2.5 border-b border-l border-signal/45"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-2.5 right-2.5 size-2.5 border-b border-r border-gold-500/35"
+          className="pointer-events-none absolute bottom-2.5 right-2.5 size-2.5 border-b border-r border-signal/45"
         />
 
         {/* Subtle center optical crosshair line */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-6 top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-gold-500/12 to-transparent"
+          className="pointer-events-none absolute inset-x-6 top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-paper/15 to-transparent"
         />
 
         <div className="relative z-raised flex flex-col items-center justify-center gap-2 px-4 text-center">
@@ -91,12 +91,12 @@ const MediaPlaceholder = React.forwardRef<HTMLDivElement, MediaPlaceholderProps>
             aria-hidden="true"
             strokeWidth={1.25}
             className={cn(
-              "text-gold-500/55",
+              "text-paper/75",
               compact ? "size-4" : "size-5",
             )}
           />
           {!compact && label && (
-            <span className="font-sans text-xs font-normal tracking-[0.04em] text-ink-muted">
+            <span className="font-sans text-xs font-normal tracking-[0.04em] text-paper/80">
               {label}
             </span>
           )}

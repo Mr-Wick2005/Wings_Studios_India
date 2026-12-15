@@ -3,11 +3,12 @@ import { Link } from "react-router-dom";
 import {
   ArrowRight,
   Eye,
-  FileText,
   Film,
   Inbox,
+  LayoutTemplate,
   Plus,
   Settings,
+  UserCircle,
   Video,
 } from "lucide-react";
 
@@ -56,7 +57,7 @@ export default function DashboardScreen() {
           as="h1"
           size="h1"
           eyebrow="Studio Command Center"
-          lead="Manage productions, case studies, studio capabilities, page copy, and inbound briefs."
+          lead="Edit every text, photo, video, founder detail, project slate, and contact coordinate across the website."
         >
           Dashboard
         </Heading>
@@ -79,13 +80,13 @@ export default function DashboardScreen() {
 
       {/* KPI Summary Grid */}
       {loading || !counts ? (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-28 w-full" />
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>Total Projects</CardDescription>
@@ -137,31 +138,43 @@ export default function DashboardScreen() {
       )}
 
       {/* Quick Actions */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {[
           {
+            label: "Landing & Page Sections",
+            desc: "Hero photo/video, Reel, Credits, Stats, About, Journal & CTA",
+            to: "/admin/landing",
+            icon: LayoutTemplate,
+          },
+          {
+            label: "Founder Profile",
+            desc: "Update Founder portrait (left) and biography text (right)",
+            to: "/admin/founder",
+            icon: UserCircle,
+          },
+          {
             label: "Projects & Case Studies",
-            desc: "Upload WebP stills, reorder, publish",
+            desc: "Upload stills & MP4 videos, reorder, publish",
             to: "/admin/projects",
             icon: Film,
           },
           {
             label: "Showreel Stage",
-            desc: "Update master showreel & poster",
+            desc: "Upload master showreel video & poster frame",
             to: "/admin/showreel",
             icon: Video,
           },
           {
-            label: "Hero & Page Copy",
-            desc: "Edit headlines, stats, pillars & CTAs",
-            to: "/admin/content",
-            icon: FileText,
-          },
-          {
-            label: "Brand & SEO Settings",
-            desc: "Contact details, logo, favicon, OG image",
+            label: "Contact & Brand Settings",
+            desc: "Phones, email, address, logo, socials & SEO",
             to: "/admin/settings",
             icon: Settings,
+          },
+          {
+            label: "Enquiries Inbox",
+            desc: "Review incoming production briefs from /contact",
+            to: "/admin/enquiries",
+            icon: Inbox,
           },
         ].map((item) => {
           const Icon = item.icon;
@@ -228,7 +241,7 @@ export default function DashboardScreen() {
                         {enq.review_status}
                       </Badge>
                     </div>
-                    <p className="truncate font-sans text-xs text-ink-muted max-w-xl">
+                    <p className="max-w-xl truncate font-sans text-xs text-ink-muted">
                       {enq.project_type} · {enq.email} — {enq.message}
                     </p>
                   </div>

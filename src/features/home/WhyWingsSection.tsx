@@ -16,13 +16,13 @@ export function WhyWingsSection({ pillars }: WhyWingsSectionProps) {
 
   return (
     <Section spacing="lg" tone="obsidian" divider="bottom">
-      <Container className="layout-grid lg:items-start">
+      <Container className="grid gap-12 lg:grid-cols-12 lg:items-start">
         {/* Left Sticky Thesis */}
         <div className="lg:col-span-5 lg:sticky lg:top-28 flex flex-col gap-5 lg:pr-8">
           <span className="font-mono text-xs tracking-[0.18em] text-primary uppercase">
             07 // Why Wings Studios
           </span>
-          <h2 className="max-w-[13ch] font-display text-3xl font-semibold leading-[1.02] tracking-[-0.04em] text-foreground text-balance sm:text-4xl xl:text-5xl">
+          <h2 className="font-display text-editorial-chapter font-semibold text-foreground text-balance">
             Built for Producers Who Refuse Generic Frames.
           </h2>
           <p className="max-w-[44ch] font-sans text-base leading-relaxed text-ink-secondary">
@@ -33,11 +33,11 @@ export function WhyWingsSection({ pillars }: WhyWingsSectionProps) {
         </div>
 
         {/* Right Architectural Chapters */}
-        <div className="grid gap-3 lg:col-span-7">
+        <div className="lg:col-span-7 divide-y divide-border border-y border-border">
           {pillars.map((pillar, idx) => (
             <article
               key={pillar.id}
-              className="group grid gap-4 border border-border bg-surface-1 px-5 py-6 transition-[border-color,box-shadow] hover:border-primary hover:shadow-gold-rim sm:grid-cols-12 sm:items-baseline sm:gap-6 sm:px-7"
+              className="group grid gap-4 py-8 sm:grid-cols-12 sm:items-baseline sm:gap-6 transition-colors"
             >
               <span className="sm:col-span-2 font-mono text-xs tracking-[0.18em] text-primary">
                 0{idx + 1}

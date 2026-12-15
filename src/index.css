@@ -7,31 +7,41 @@
 @layer base {
   * {
     border-color: var(--border);
-    outline-color: color-mix(in oklab, var(--ring) 55%, transparent);
+    outline-color: var(--accent);
+  }
+
+  /* Part 15 Accessibility: Crisp 2px signal-red keyboard focus outline everywhere */
+  :where(
+      a,
+      button,
+      input,
+      textarea,
+      select,
+      summary,
+      [role="button"],
+      [role="tab"],
+      [role="menuitem"],
+      [tabindex]:not([tabindex="-1"])
+    ):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   html {
     font-size: 16px;
-    background-color: var(--background);
-    color: var(--foreground);
-    scroll-behavior: smooth;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
+    background-color: #050608;
+    color: var(--ink-text);
   }
 
   body {
-    min-width: 20rem;
-    overflow-x: clip;
-    background-color: var(--background);
-    color: var(--foreground);
+    background-color: transparent;
+    color: var(--ink-text);
     font-family: var(--font-sans-family);
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    overflow-x: clip;
   }
 
   h1,
@@ -39,148 +49,400 @@
   h3,
   h4 {
     font-family: var(--font-display-family);
-    letter-spacing: -0.028em;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 0.93;
+    text-transform: uppercase;
   }
 
   ::selection {
-    background-color: rgba(240, 75, 53, 0.34);
-    color: var(--foreground);
+    background-color: var(--accent);
+    color: #ffffff;
   }
 }
 
-/* Oversized editorial display typography utilities */
-.text-editorial-hero {
-  font-size: clamp(3rem, 7vw, 7rem);
-  line-height: 0.96;
-  letter-spacing: -0.048em;
+/* ==========================================================================
+   LIQUID-GLASS / TRANSLUCENT CINEMA UTILITIES
+   ========================================================================== */
+.glass-panel {
+  background: var(--glass-panel-bg);
+  border: 1px solid var(--glass-border-crisp);
+  box-shadow: var(--glass-specular-top), var(--glass-shadow);
 }
 
-.text-editorial-statement {
-  font-size: clamp(2.5rem, 4.5vw, 4rem);
-  line-height: 1;
-  letter-spacing: -0.042em;
+.glass-panel-strong {
+  background: var(--glass-panel-strong-bg);
+  border: 1px solid var(--glass-border-crisp);
+  box-shadow: var(--glass-specular-top), var(--glass-shadow);
 }
 
-.text-editorial-chapter {
-  font-size: clamp(2.5rem, 4.5vw, 4rem);
-  line-height: 1.02;
-  letter-spacing: -0.04em;
+.glass-chip {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
-.text-editorial-poster {
-  font-size: clamp(2.5rem, 4vw, 3.5rem);
-  line-height: 1.04;
-  letter-spacing: -0.03em;
-}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass-panel {
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+  }
 
-.layout-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  column-gap: var(--grid-column-gap);
-  row-gap: var(--grid-row-gap);
-}
+  .glass-panel-strong {
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+  }
 
-.copy-measure {
-  max-width: var(--copy-measure);
-}
-
-@media (min-width: 64rem) {
-  .layout-grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+  .glass-chip {
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
   }
 }
 
-.split-word {
-  display: inline-block;
-  white-space: nowrap;
+.text-glass-shadow {
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.48);
 }
 
-.film-frame {
-  position: relative;
-}
-
-.film-frame::before,
-.film-frame::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  pointer-events: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  border-color: var(--primary);
-  opacity: 0.85;
-}
-
-.film-frame::before {
+/* Skip-to-main keyboard navigation link */
+.skip-to-content {
+  position: fixed;
   top: 0.75rem;
   left: 0.75rem;
-  border-top: 1px solid;
-  border-left: 1px solid;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border-radius: 2px;
+  background-color: var(--accent);
+  color: #ffffff;
+  font-family: var(--font-mono-family);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: translateY(-200%);
+  transition: transform 150ms ease;
 }
 
-.film-frame::after {
-  right: 0.75rem;
-  bottom: 0.75rem;
-  border-right: 1px solid;
-  border-bottom: 1px solid;
+.skip-to-content:focus,
+.skip-to-content:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
 }
 
-.bone-panel {
-  background: var(--palette-ink-100);
-  color: var(--palette-ink-950);
+/* ==========================================================================
+   THREE-VOICE TYPOGRAPHIC SCALE UTILITIES
+   ========================================================================== */
+.type-display-hero {
+  font-family: var(--font-display-family);
+  font-size: clamp(3.5rem, 8.8vw, 9.2rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.45);
 }
 
-/* Subtle cinema film-grain overlay (GPU-friendly SVG fractalNoise) */
-@keyframes grain {
-  0%,
-  100% {
-    transform: translate(0, 0);
+.type-display-xl {
+  font-family: var(--font-display-family);
+  font-size: clamp(2.85rem, 6.2vw, 6.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.018em;
+  text-transform: uppercase;
+  text-shadow: 0 3px 22px rgba(0, 0, 0, 0.42);
+}
+
+.type-display-lg {
+  font-family: var(--font-display-family);
+  font-size: clamp(2.25rem, 4.4vw, 4.5rem);
+  line-height: 0.93;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.38);
+}
+
+.type-display-md {
+  font-family: var(--font-display-family);
+  font-size: clamp(1.75rem, 2.8vw, 2.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.type-mono-label {
+  font-family: var(--font-mono-family);
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.type-body {
+  font-family: var(--font-sans-family);
+  font-size: clamp(1rem, 1.05vw, 1.125rem);
+  line-height: 1.55;
+}
+
+/* Legacy editorial utilities kept for /admin or compatibility */
+.text-editorial-hero {
+  font-size: clamp(3rem, 7.2vw, 7rem);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+}
+.text-editorial-statement {
+  font-size: clamp(2.2rem, 4.4vw, 4.4rem);
+  line-height: 0.94;
+  letter-spacing: -0.018em;
+}
+.text-editorial-chapter {
+  font-size: clamp(2.1rem, 4.2vw, 4.2rem);
+  line-height: 0.94;
+  letter-spacing: -0.016em;
+}
+.text-editorial-poster {
+  font-size: clamp(1.75rem, 3vw, 2.8rem);
+  line-height: 0.96;
+  letter-spacing: -0.015em;
+}
+
+/* ==========================================================================
+   ANIMATED 12 FPS CINEMA FILM GRAIN OVERLAY (4.5% OPACITY)
+   ========================================================================== */
+@keyframes film-grain-12fps {
+  0% {
+    transform: translate3d(0%, 0%, 0);
+  }
+  10% {
+    transform: translate3d(-4%, -5%, 0);
   }
   20% {
-    transform: translate(-4%, 3%);
+    transform: translate3d(-8%, 3%, 0);
+  }
+  30% {
+    transform: translate3d(4%, -8%, 0);
   }
   40% {
-    transform: translate(3%, -5%);
+    transform: translate3d(-3%, 7%, 0);
+  }
+  50% {
+    transform: translate3d(-7%, -3%, 0);
   }
   60% {
-    transform: translate(-3%, 4%);
+    transform: translate3d(6%, 4%, 0);
+  }
+  70% {
+    transform: translate3d(2%, -6%, 0);
   }
   80% {
-    transform: translate(4%, -2%);
+    transform: translate3d(-5%, 5%, 0);
+  }
+  90% {
+    transform: translate3d(5%, 1%, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0%, 0);
   }
 }
 
-.film-grain,
-.film-grain-subtle {
-  position: relative;
-}
-
-.film-grain::before,
-.film-grain-subtle::before {
-  content: "";
-  position: absolute;
-  inset: -35%;
-  width: 170%;
-  height: 170%;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
-  background-repeat: repeat;
-  opacity: 0.42;
+.global-film-grain {
+  position: fixed;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
   pointer-events: none;
-  z-index: var(--z-raised);
+  z-index: var(--z-grain);
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  animation: film-grain-12fps 0.83s steps(10) infinite;
+  will-change: transform;
 }
 
-.film-grain-subtle::before {
-  opacity: 0.32;
+/* Keep low-end Android & touch mobile GPUs cool with static film texture */
+@media (pointer: coarse), (max-width: 768px) {
+  .global-film-grain {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: none;
+    will-change: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .film-grain::before,
-  .film-grain-subtle::before {
+  .global-film-grain {
     animation: none;
+    will-change: auto;
   }
 }
 
+/* ==========================================================================
+   PULSING REC DOT & VIEWFINDER DRIFT & PROJECTOR FLICKER
+   ========================================================================== */
+@keyframes rec-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(0.84);
+  }
+}
+
+.animate-rec-pulse {
+  animation: rec-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes viewfinder-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  33% {
+    transform: translate3d(8px, -6px, 0);
+  }
+  66% {
+    transform: translate3d(-6px, 7px, 0);
+  }
+}
+
+.animate-viewfinder-drift {
+  animation: viewfinder-drift 5.4s ease-in-out infinite;
+}
+
+@keyframes projector-flicker {
+  0%,
+  18%,
+  24%,
+  52%,
+  60%,
+  84%,
+  100% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 0.91;
+  }
+  56% {
+    opacity: 0.93;
+  }
+  87% {
+    opacity: 0.9;
+  }
+}
+
+.animate-projector-flicker {
+  animation: projector-flicker 1.15s steps(9) infinite;
+}
+
+@keyframes nle-wave-shimmer {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.72);
+  }
+}
+
+.animate-wave-bar {
+  transform-origin: center;
+  animation: nle-wave-shimmer 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rec-pulse,
+  .animate-viewfinder-drift,
+  .animate-projector-flicker,
+  .animate-wave-bar {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   NEGATIVE-TO-POSITIVE CONTACT SHEET PHOTO DEVELOP EFFECT
+   ========================================================================== */
+.photo-negative {
+  filter: invert(1) sepia(0.6) contrast(1.1) hue-rotate(-15deg);
+  transition: filter 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .photo-negative,
+.group:focus-within .photo-negative,
+.photo-negative[data-developed="true"] {
+  filter: none;
+}
+
+/* ==========================================================================
+   CLAPPERBOARD DIAGONAL STRIPES (Authentic solid black & white film slate)
+   ========================================================================== */
+.clapper-stripes {
+  background-color: var(--ink);
+  background-image: repeating-linear-gradient(
+    -52deg,
+    #ffffff 0px,
+    #ffffff 15px,
+    #0a0a0a 15px,
+    #0a0a0a 30px
+  );
+}
+
+.clapper-stripes-bottom {
+  background-color: var(--ink);
+  background-image: repeating-linear-gradient(
+    52deg,
+    #ffffff 0px,
+    #ffffff 15px,
+    #0a0a0a 15px,
+    #0a0a0a 30px
+  );
+}
+
+/* ==========================================================================
+   35MM SPROCKET STRIP PERFORATION PATTERN (Framer Film Negative aesthetic)
+   ========================================================================== */
+.film-sprockets {
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0px,
+    transparent 8px,
+    var(--film-negative-dot) 8px,
+    var(--film-negative-dot) 20px,
+    transparent 20px,
+    transparent 36px
+  );
+}
+
+/* Crisp Framer Film Negative rail using rounded square dots */
+.film-negative-carrier {
+  background: var(--film-negative-bg);
+  border-top: 1px solid var(--film-negative-border);
+  border-bottom: 1px solid var(--film-negative-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    0 28px 72px -18px rgba(0, 0, 0, 0.62);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .film-negative-carrier {
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+  }
+}
+
+/* ==========================================================================
+   OUTLINED DISPLAY NUMERAL
+   ========================================================================== */
+.outlined-numeral {
+  -webkit-text-stroke: 1.5px rgba(245, 241, 234, 0.42);
+  color: transparent;
+}
+
+/* ==========================================================================
+   SHIMMER SKELETON
+   ========================================================================== */
 @keyframes shimmer-sweep {
   0% {
     transform: translateX(-100%);
@@ -197,7 +459,7 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(241, 238, 232, 0.06) 50%,
+    rgba(245, 241, 234, 0.08) 50%,
     transparent 100%
   );
   animation: shimmer-sweep 1.8s var(--ease-standard) infinite;
@@ -209,16 +471,15 @@
   }
 }
 
-/* Cinematic cursor (src/components/motion/CinematicCursor.tsx). */
-html.has-cinematic-cursor,
-html.has-cinematic-cursor * {
-  cursor: none;
+/* ==========================================================================
+   CURSOR STATES
+   ========================================================================== */
+[data-cursor="drag"] {
+  cursor: grab;
 }
-
-html.has-cinematic-cursor :is(input, textarea, [contenteditable="true"]) {
-  cursor: text;
+[data-cursor="drag"]:active {
+  cursor: grabbing;
 }
-
-html.has-cinematic-cursor :is(video, iframe, input[type="range"]) {
-  cursor: auto;
+[data-cursor="play"] {
+  cursor: pointer;
 }

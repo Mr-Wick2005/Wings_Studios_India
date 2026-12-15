@@ -35,11 +35,11 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:text-gold-300 hover:underline px-0 h-auto",
       },
       size: {
-        sm: "h-[var(--control-height-sm)] px-4 text-sm gap-2",
-        md: "h-[var(--control-height-md)] px-5 text-sm",
-        default: "h-[var(--control-height-md)] px-5 text-sm",
-        lg: "h-[var(--control-height-lg)] px-7 text-base",
-        icon: "size-11 p-0",
+        sm: "h-8 px-3.5 text-xs gap-1.5",
+        md: "h-10 px-5 text-sm",
+        default: "h-10 px-5 text-sm",
+        lg: "h-12 px-7 text-base",
+        icon: "size-10 p-0",
       },
     },
     defaultVariants: {

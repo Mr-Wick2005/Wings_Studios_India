@@ -3,14 +3,18 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
 import { Button, Container, Section } from "@/components/ui";
-import { getDisplayProcessSteps } from "@/lib/content/process-display";
 import { loadGsap } from "@/lib/motion/gsap";
 import { REDUCED_MOTION_QUERY } from "@/lib/motion/use-motion-preferences";
 import type { ProcessStep, SiteContent } from "@/types/content";
 
 /* ==========================================================================
    SECTION 06 — OUR PROCESS
-   Cinematic 6-stage production timeline.
+   Cinematic 5-stage production timeline:
+     01 — Discovery & Creative Brief
+     02 — Script, Storyboard & AI Previsualization
+     03 — Principal Photography
+     04 — Editorial, VFX & Colour Grading
+     05 — Final Master Delivery
    Horizontal architectural track on desktop with GSAP scroll-scrubbed progress
    bar; vertical chronological rail on mobile. 100% readable without animation.
    ========================================================================== */
@@ -28,7 +32,7 @@ export function ProcessTimelineSection({
   const fillLineRef = useRef<HTMLDivElement>(null);
   const mobileFillRef = useRef<HTMLDivElement>(null);
 
-  const timelineSteps = getDisplayProcessSteps(steps);
+  const ordered = [...steps].sort((a, b) => a.order - b.order);
 
   useEffect(() => {
     const scope = sectionRef.current;
@@ -67,14 +71,14 @@ export function ProcessTimelineSection({
       disposed = true;
       teardown?.();
     };
-  }, [timelineSteps.length]);
+  }, [ordered.length]);
 
-  if (timelineSteps.length === 0) return null;
+  if (ordered.length === 0) return null;
 
   return (
     <Section spacing="lg" tone="obsidian" divider="bottom">
       <div ref={sectionRef}>
-        <Container className="flex flex-col gap-10 lg:gap-14">
+        <Container className="flex flex-col gap-14 lg:gap-20">
           {/* Header */}
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div className="flex flex-col gap-3 max-w-2xl">
@@ -86,7 +90,7 @@ export function ProcessTimelineSection({
               </h2>
               <p className="font-sans text-base sm:text-lg leading-relaxed text-ink-secondary">
                 {content["home.process.subcopy"] ||
-                "Every commission moves through six transparent production stages with clear creative sign-offs and technical QC."}
+                  "Every commission moves through five transparent production gates with clear creative sign-offs and technical QC."}
               </p>
             </div>
 
@@ -103,7 +107,7 @@ export function ProcessTimelineSection({
             {/* Desktop Horizontal Track Bar */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-0 right-0 top-1.5 hidden h-px bg-border xl:block"
+              className="pointer-events-none relative mb-10 hidden h-px w-full bg-border lg:block"
             >
               <div
                 ref={fillLineRef}
@@ -115,7 +119,7 @@ export function ProcessTimelineSection({
             {/* Mobile Vertical Rail */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-4 left-3.5 top-3 w-px bg-border xl:hidden"
+              className="pointer-events-none absolute bottom-4 left-3.5 top-3 w-px bg-border lg:hidden"
             >
               <div
                 ref={mobileFillRef}
@@ -124,23 +128,22 @@ export function ProcessTimelineSection({
               />
             </div>
 
-            <ol className="grid gap-10 md:grid-cols-2 md:gap-x-8 xl:grid-cols-6 xl:gap-6">
-              {timelineSteps.map((step) => (
+            <ol className="grid gap-10 lg:grid-cols-5 lg:gap-7">
+              {ordered.map((step) => (
                 <li
                   key={step.id}
-                  data-reveal={step.order % 2 === 0 ? "slide-right" : "slide-left"}
-                  className="relative flex flex-col gap-4 pl-10 xl:pl-0"
+                  className="relative flex flex-col gap-4 pl-10 lg:pl-0"
                 >
                   {/* Node Marker */}
                   <div className="flex items-center gap-3">
                     <span
                       aria-hidden="true"
-                      className="absolute left-2 top-1.5 size-3 rounded-full border-2 border-primary bg-obsidian xl:static"
+                      className="absolute left-2 top-1.5 size-3 rounded-full border-2 border-primary bg-obsidian lg:static lg:-mt-[2.85rem]"
                     />
                     <span className="font-mono text-xs font-semibold tracking-[0.18em] text-primary uppercase">
                       {step.number}
                     </span>
-                    <span className="font-mono text-[11px] tracking-[0.14em] text-ink-subtle uppercase">
+                    <span className="font-mono text-[10px] tracking-[0.14em] text-ink-subtle uppercase">
                       {step.durationBadge.split("·")[1]?.trim() || "GATE"}
                     </span>
                   </div>
